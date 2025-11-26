@@ -1,8 +1,6 @@
 import 'dart:async';
 import 'package:get/get.dart';
 
-import '../../../routes/app_pages.dart';
-
 class SplashController extends GetxController {
   // Observable for progress
   final RxDouble progress = 0.0.obs;
@@ -40,10 +38,10 @@ class SplashController extends GetxController {
   void _navigateToMainScreen() {
     print('⏰ Setting up navigation timer (2 seconds)');
     Timer(const Duration(seconds: 2), () {
-      print('🚪 Timer completed, navigating to onboarding...');
+      print('🚪 Timer completed, navigating to utilities...');
       try {
-        Get.offNamed(Routes.ONBOARDING);
-        print('✅ Navigation to ${Routes.ONBOARDING} successful');
+        Get.offNamed('/utilities');
+        print('✅ Navigation to /utilities successful');
       } catch (e) {
         print('❌ Navigation failed: $e');
       }

@@ -6,6 +6,10 @@ import '../modules/onboarding/bindings/onboarding_binding.dart';
 import '../modules/onboarding/views/onboarding_view.dart';
 import '../modules/login/bindings/login_binding.dart';
 import '../modules/login/views/login_view.dart';
+import '../modules/utilities/bindings/utilities_binding.dart';
+import '../modules/utilities/views/utilities_view.dart';
+import '../modules/utilities/bindings/events_list_binding.dart';
+import '../modules/utilities/views/events_list_view.dart';
 
 part 'app_routes.dart';
 
@@ -29,6 +33,16 @@ class AppPages {
       name: _Paths.LOGIN,
       page: () => const LoginView(),
       binding: LoginBinding(),
+    ),
+    GetPage(
+      name: _Paths.UTILITIES,
+      page: () => const UtilitiesView(),
+      binding: UtilitiesBinding(),
+    ),
+    GetPage(
+      name: _Paths.EVENTS_LIST,
+      page: () => const EventsListView(),
+      binding: EventsListBinding(),
     ),
   ];
 }

@@ -4,7 +4,6 @@ import 'package:get/get.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/constants/app_colors.dart';
-import '../../../routes/app_pages.dart';
 
 class SplashView extends StatefulWidget {
   const SplashView({super.key});
@@ -23,8 +22,8 @@ class _SplashViewState extends State<SplashView> {
 
   void _navigateToNext() {
     Timer(const Duration(seconds: 2), () {
-      print('🚪 Navigating to onboarding...');
-      Get.offNamed(Routes.ONBOARDING);
+      print('🚪 Navigating to utilities...');
+      Get.offNamed('/utilities');
     });
   }
 

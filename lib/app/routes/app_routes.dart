@@ -7,6 +7,8 @@ abstract class Routes {
   static const SPLASH = _Paths.SPLASH;
   static const ONBOARDING = _Paths.ONBOARDING;
   static const LOGIN = _Paths.LOGIN;
+  static const UTILITIES = _Paths.UTILITIES;
+  static const EVENTS_LIST = _Paths.EVENTS_LIST;
 }
 
 abstract class _Paths {
@@ -14,4 +16,6 @@ abstract class _Paths {
   static const SPLASH = '/splash';
   static const ONBOARDING = '/onboarding';
   static const LOGIN = '/login';
+  static const UTILITIES = '/utilities';
+  static const EVENTS_LIST = '/events-list';
 }
