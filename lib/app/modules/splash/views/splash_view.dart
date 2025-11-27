@@ -22,8 +22,8 @@ class _SplashViewState extends State<SplashView> {
 
   void _navigateToNext() {
     Timer(const Duration(seconds: 2), () {
-      print('🚪 Navigating to utilities...');
-      Get.offNamed('/utilities');
+      print('🚪 Navigating to main...');
+      Get.offNamed('/main');
     });
   }
 
@@ -75,7 +75,7 @@ class _SplashViewState extends State<SplashView> {
                   // Splash Icon
                   ClipOval(
                     child: Image.asset(
-                      'assets/icons/splash.png',
+                      'assets/icons/logo.png',
                       width: 80.w,
                       height: 80.w,
                       fit: BoxFit.contain,

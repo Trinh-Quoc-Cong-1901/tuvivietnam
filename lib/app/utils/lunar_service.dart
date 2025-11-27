@@ -19,28 +19,56 @@ class LunarDate {
 }
 
 class LunarService {
+  // Cache for lunar dates to improve performance
+  static final Map<String, LunarDate> _lunarDateCache = {};
+
   /// Convert solar (dương lịch) date to lunar (âm lịch) date
-  static LunarDate getSolarToLunar(DateTime solarDate, [int timeZone = 7]) {
+  static LunarDate getSolarToLunar(DateTime solarDate) {
+    // Create cache key
+    final localDate = solarDate.toLocal();
+    final key = '${localDate.year}-${localDate.month}-${localDate.day}';
+
+    // Check cache first
+    if (_lunarDateCache.containsKey(key)) {
+      return _lunarDateCache[key]!;
+    }
+
     try {
       final lunarInfo = convertSolar2Lunar(
-        solarDate.day,
-        solarDate.month,
-        solarDate.year,
-        timeZone,
+        localDate.day,
+        localDate.month,
+        localDate.year,
       );
 
       if (lunarInfo.isEmpty || lunarInfo.length < 3) {
         throw Exception('Invalid result from solar to lunar conversion');
       }
 
-      return LunarDate(
+      final lunarDate = LunarDate(
         day: lunarInfo[0],
         month: lunarInfo[1],
         year: lunarInfo[2],
         isLeapMonth: lunarInfo.length > 3 && lunarInfo[3] == 1,
       );
+
+      // Cache the result
+      _lunarDateCache[key] = lunarDate;
+
+      return lunarDate;
     } catch (e) {
-      throw Exception('Failed to convert solar date to lunar date: $e');
+      // If conversion fails, return a fallback lunar date
+      // This prevents crashes in the UI
+      final fallback = LunarDate(
+        day: 1,
+        month: 1,
+        year: localDate.year - 621, // Approximate lunar year
+        isLeapMonth: false,
+      );
+
+      // Cache the fallback to avoid repeated calculations
+      _lunarDateCache[key] = fallback;
+
+      return fallback;
     }
   }
 
@@ -50,7 +78,6 @@ class LunarService {
     int lunarMonth,
     int lunarYear, [
     bool isLeapMonth = false,
-    int timeZone = 7,
   ]) {
     try {
       final solarDate = convertLunar2Solar(
@@ -58,7 +85,6 @@ class LunarService {
         lunarMonth,
         lunarYear,
         isLeapMonth,
-        timeZone,
       );
 
       if (solarDate[0] == 0 && solarDate[1] == 0 && solarDate[2] == 0) {
@@ -69,5 +95,16 @@ class LunarService {
     } catch (e) {
       throw Exception('Failed to convert lunar date to solar date: $e');
     }
+  }
+
+  /// Clear the lunar date cache
+  /// Useful for memory management in long-running apps
+  static void clearCache() {
+    _lunarDateCache.clear();
+  }
+
+  /// Get cache size (for debugging)
+  static int getCacheSize() {
+    return _lunarDateCache.length;
   }
 }

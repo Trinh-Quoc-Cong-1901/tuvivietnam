@@ -1,0 +1,1827 @@
+[
+  {
+    "id": "1",
+    "quote": "Bất cứ ai yêu nhiều, sẽ thực hiện được nhiều, và có thể hoàn thành được nhiều, và những gì làm bằng tình yêu đều được làm tốt.",
+    "author": "Van Gogh"
+  },
+  {
+    "id": "2",
+    "quote": "Một nghệ sĩ không được trả công cho sức lao động của mình mà là cho tầm nhìn của mình.",
+    "author": "James Whistler"
+  },
+  {
+    "id": "3",
+    "quote": "Bạn trở thành những gì bạn nghĩ tới",
+    "author": "Earl Nightingale"
+  },
+  {
+    "id": "4",
+    "quote": "Một người tẻ nhạt là người mở miệng ra và khoe khoang thành tích của mình.",
+    "author": "Henry Ford"
+  },
+  {
+    "id": "5",
+    "quote": "Hãy làm tất cả những điều tốt mà bạn có thể, và gây ít ồn ào về nó nhất có thể.",
+    "author": "Charles Dickens"
+  },
+  {
+    "id": "6",
+    "quote": "Chỉ những người dám thất bại lớn mới có thể đạt được thành công lớn.",
+    "author": "Robert F. Kennedy"
+  },
+  {
+    "id": "7",
+    "quote": "Đừng bao giờ nghi ngờ động cơ của người khác. Trí tuệ của anh ta thì có, nhưng động cơ thì không.",
+    "author": "Dwight D. Eisenhower"
+  },
+  {
+    "id": "8",
+    "quote": "Đầu tiên hãy tự nhủ với bản thân bạn muốn trở thành người như thế nào; và sau đó làm những gì bạn phải làm.",
+    "author": "Epictetus"
+  },
+  {
+    "id": "9",
+    "quote": "Sự tự tin không đến từ việc luôn luôn đúng mà là không sợ mắc lỗi.",
+    "author": "Anonymous"
+  },
+  {
+    "id": "10",
+    "quote": "Một số người sẽ không bao giờ học được điều gì vì họ hiểu mọi thứ quá nhanh.",
+    "author": "Alexander Pope"
+  },
+  {
+    "id": "11",
+    "quote": "Người đàn ông đã bắt đầu sống nghiêm túc hơn bên trong sẽ bắt đầu sống đơn giản hơn bên ngoài.",
+    "author": "Ernest Hemingway"
+  },
+  {
+    "id": "12",
+    "quote": "Để thịnh vượng 1 năm, hãy trồng lúa. Để thịnh vượng 10 năm, hãy trồng cây. Để thịnh vượng 100 năm, hãy trồng người.",
+    "author": "Chinese proverb"
+  },
+  {
+    "id": "13",
+    "quote": "Tôi là một nô lệ của bút và mực",
+    "author": "Honore de Balzac"
+  },
+  {
+    "id": "14",
+    "quote": "Vấn đề khi nói quá nhanh là bạn có thể nói ra điều gì đó mà bạn chưa kịp nghĩ tới.",
+    "author": "Ann Landers"
+  },
+  {
+    "id": "15",
+    "quote": "Chớ từ chối làm điều lành cho người đáng hưởng, khi tay bạn có quyền làm điều đó.",
+    "author": "Proverbs 3:27"
+  },
+  {
+    "id": "16",
+    "quote": "Lãnh đạo thực sự là trở thành người mà những người khác sẽ vui vẻ và tự tin làm theo.",
+    "author": "John C. Maxwell"
+  },
+  {
+    "id": "17",
+    "quote": "Con người, hơn cả đồ vật, cần được phục hồi, làm mới, hồi sinh, đòi lại, và cứu chuộc; đừng bao giờ vứt bỏ bất kỳ ai.",
+    "author": "Audrey Hepburn"
+  },
+  {
+    "id": "18",
+    "quote": "Điều tồi tệ duy nhất hơn việc sinh ra đã bị mù là sống với thị giác nhưng không có tầm nhìn!",
+    "author": "Helen Keller"
+  },
+  {
+    "id": "19",
+    "quote": "Người đàn ông đang bơi ngược dòng biết rõ sức mạnh của dòng chảy đó.",
+    "author": "Woodrow Wilson"
+  },
+  {
+    "id": "20",
+    "quote": "Hãy chỉ cho tôi một người đàn ông hoàn toàn mãn nguyện và tôi sẽ chỉ cho bạn một kẻ thất bại.",
+    "author": "Thomas Edison"
+  },
+  {
+    "id": "21",
+    "quote": "Nhiều người chết ở tuổi hai mươi lăm và không được chôn cất cho đến khi họ bảy mươi lăm tuổi.",
+    "author": "Benjamin Franklin"
+  },
+  {
+    "id": "22",
+    "quote": "Phần lớn sự căng thẳng mà mọi người cảm thấy không đến từ việc có quá nhiều việc để làm. Nó đến từ việc không hoàn thành những gì họ đã bắt đầu.",
+    "author": "David Allen"
+  },
+  {
+    "id": "23",
+    "quote": "Một người đàn ông thực sự vĩ đại được biết đến qua ba dấu hiệu… sự rộng lượng trong ý tưởng, tính nhân đạo trong thực thi, sự điều độ trong thành công.",
+    "author": "Otto von Bismark"
+  },
+  {
+    "id": "24",
+    "quote": "Nỗ lực không ngừng – chứ không phải sức mạnh hay trí thông minh – là chìa khóa để khai mở tiềm năng của chúng ta.",
+    "author": "Winston Churchill"
+  },
+  {
+    "id": "25",
+    "quote": "Tôi tìm ra những gì thế giới cần, sau đó tôi tiến hành phát minh.",
+    "author": "Thomas Edison"
+  },
+  {
+    "id": "26",
+    "quote": "Danh dự dễ giữ hơn nhiều so với phục hồi.",
+    "author": "Thomas Paine"
+  },
+  {
+    "id": "27",
+    "quote": "Lãnh đạo là một con đường hai chiều, lòng trung thành hướng lên và lòng trung thành hướng xuống.",
+    "author": "Grace Murray Hopper"
+  },
+  {
+    "id": "28",
+    "quote": "Nếu bạn có thể tìm thấy một con đường không có chướng ngại vật nào, thì có lẽ nó không dẫn đến đâu cả.",
+    "author": "Frank A. Clark"
+  },
+  {
+    "id": "29",
+    "quote": "Cách chúng ta dành những ngày của mình là cách chúng ta dành cả cuộc đời mình",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "30",
+    "quote": "Suy nghĩ tiêu cực sẽ luôn làm cho đôi giày của bạn cảm thấy nặng nề.",
+    "author": "Dr. Jeff Brown"
+  },
+  {
+    "id": "31",
+    "quote": "Hành động, không phải lời nói, sẽ nói lên con người tôi.",
+    "author": "John Fletcher"
+  },
+  {
+    "id": "32",
+    "quote": "Kỹ năng kỹ thuật là làm chủ sự phức tạp, trong khi sáng tạo là làm chủ sự đơn giản.",
+    "author": "Erik Christopher Zeeman"
+  },
+  {
+    "id": "33",
+    "quote": "Bạn phải học các quy tắc của trò chơi. Và sau đó bạn phải chơi giỏi hơn bất kỳ ai khác.",
+    "author": "Albert Einstein"
+  },
+  {
+    "id": "34",
+    "quote": "Sức mạnh của sự quan sát chính xác thường được gọi là hoài nghi bởi những người không có nó.",
+    "author": "George Bernard Shaw"
+  },
+  {
+    "id": "35",
+    "quote": "Lạc quan là phẩm chất gắn liền với thành công và hạnh phúc nhiều hơn bất kỳ phẩm chất nào khác.",
+    "author": "Brian Tracy"
+  },
+  {
+    "id": "36",
+    "quote": "Nhiệm vụ của người lãnh đạo là đưa người của mình từ nơi họ đang ở đến nơi họ chưa từng đến.",
+    "author": "Henry Kissinger"
+  },
+  {
+    "id": "37",
+    "quote": "Hãy là một môn đệ của kỷ luật.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "38",
+    "quote": "Thông tin là oxy của thời đại hiện đại.",
+    "author": "Ronald Reagan"
+  },
+  {
+    "id": "39",
+    "quote": "Dịch vụ không phải là một phòng ban. Nó là một lối sống.",
+    "author": "Larry Taylor"
+  },
+  {
+    "id": "40",
+    "quote": "Tuổi trẻ dễ bị lừa dối vì họ nhanh chóng hy vọng.",
+    "author": "Aristotle"
+  },
+  {
+    "id": "41",
+    "quote": "Hãy làm điều đúng đắn. Chứ không phải điều dễ dàng.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "42",
+    "quote": "Tôi thà chết còn hơn làm điều gì đó mà tôi biết là tội lỗi, hoặc chống lại ý muốn của Chúa.",
+    "author": "Joan of Arc"
+  },
+  {
+    "id": "43",
+    "quote": "Những người không có kiên nhẫn thật đáng thương! Vết thương nào đã từng lành mà không phải từ từ.",
+    "author": "William Shakespeare"
+  },
+  {
+    "id": "44",
+    "quote": "Không có bí mật nào dẫn đến thành công. Nó là kết quả của sự chuẩn bị, làm việc chăm chỉ, và học hỏi từ thất bại.",
+    "author": "Colin Powell"
+  },
+  {
+    "id": "45",
+    "quote": "Đừng sợ hãi những nỗi sợ của bạn. Chúng không ở đó để dọa bạn. Chúng ở đó để cho bạn biết rằng có điều gì đó đáng giá.",
+    "author": "C. JoyBell C."
+  },
+  {
+    "id": "46",
+    "quote": "Hãy sống trong hiện tại một cách biết ơn.",
+    "author": "Maya Angelou"
+  },
+  {
+    "id": "47",
+    "quote": "Bạn không bao giờ quá già để đặt một mục tiêu khác hoặc mơ một giấc mơ mới.",
+    "author": "C. S. Lewis"
+  },
+  {
+    "id": "48",
+    "quote": "Quá may mắn để phải căng thẳng… Lặp lại theo tôi.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "49",
+    "quote": "Nếu bạn muốn sống một cuộc đời hạnh phúc, hãy gắn nó với một mục tiêu, chứ không phải với con người hay đồ vật.",
+    "author": "Einstein"
+  },
+  {
+    "id": "50",
+    "quote": "Thứ phục hồi tối thượng cho cơ thể là tập thể dục, và trong tất cả các bài tập thì đi bộ là tốt nhất.",
+    "author": "Thomas Jefferson"
+  },
+  {
+    "id": "51",
+    "quote": "Bạn được tạo ra cho sự vĩ đại: Đừng chấp nhận một bản thân kém hơn.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "52",
+    "quote": "Niềm vui thực sự đến khi bạn truyền cảm hứng, khuyến khích và hướng dẫn người khác trên một con đường mang lại lợi ích cho họ.",
+    "author": "Zig Ziglar"
+  },
+  {
+    "id": "53",
+    "quote": "Chaplin nói với Einstein, \"Mọi người cổ vũ tôi vì tất cả họ đều hiểu tôi, và họ cổ vũ ông vì không ai hiểu ông.\" (1931)",
+    "author": "Chaplin (trích dẫn về Einstein)"
+  },
+  {
+    "id": "54",
+    "quote": "Hãy giải phóng nỗi sợ hãi của bạn và tìm thấy Dòng chảy của bạn.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "55",
+    "quote": "Một tâm trí tiêu cực không bao giờ có thể sống một cuộc sống tích cực.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "56",
+    "quote": "Đừng nản lòng. Thường thì chính chiếc chìa khóa cuối cùng trong chùm mới mở được khóa.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "57",
+    "quote": "Để không thể bị thay thế, người ta phải luôn khác biệt.",
+    "author": "Coco Chanel"
+  },
+  {
+    "id": "58",
+    "quote": "Những người thất bại hình dung ra những hình phạt của thất bại. Những người chiến thắng hình dung ra những phần thưởng của thành công.",
+    "author": "Rob Gilbert"
+  },
+  {
+    "id": "59",
+    "quote": "Nếu bạn không thay đổi hướng đi, bạn có thể kết thúc ở nơi bạn đang hướng tới.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "60",
+    "quote": "Nếu bạn đang làm việc với một điều gì đó thú vị mà bạn thực sự quan tâm, bạn không cần phải bị thúc đẩy. Tầm nhìn sẽ kéo bạn đi.",
+    "author": "Steve Jobs"
+  },
+  {
+    "id": "61",
+    "quote": "Chúng ta thậm chí còn chưa đến gần việc hoàn thành giấc mơ cơ bản về những gì máy tính cá nhân (PC) có thể trở thành.",
+    "author": "Bill Gates"
+  },
+  {
+    "id": "62",
+    "quote": "Niềm tin khiến mọi thứ trở nên khả thi, chứ không phải dễ dàng.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "63",
+    "quote": "Kiến thức là có giới hạn. Cảm hứng bao trùm thế giới.",
+    "author": "Albert Einstein"
+  },
+  {
+    "id": "64",
+    "quote": "Tôi là một nghệ sĩ đủ giỏi để tự do dựa vào trí tưởng tượng của mình",
+    "author": "Albert Einstein"
+  },
+  {
+    "id": "65",
+    "quote": "Hôm nay là một ngày tốt để có một ngày tốt lành.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "66",
+    "quote": "Hãy đi xa nhất có thể trong tầm nhìn của bạn; khi bạn đến đó, bạn sẽ có thể nhìn xa hơn.",
+    "author": "J.P. Morgan"
+  },
+  {
+    "id": "67",
+    "quote": "Thử thách làm cho cuộc sống thú vị, tuy nhiên, vượt qua chúng là điều làm cho cuộc sống có ý nghĩa.",
+    "author": "Mark Twain"
+  },
+  {
+    "id": "68",
+    "quote": "Châm ngôn của tôi: Làm việc chăm chỉ là nàng thơ. Kiên trì, quyết tâm, và một cái nhìn tích cực.",
+    "author": "Roger DeBlanck"
+  },
+  {
+    "id": "69",
+    "quote": "Người trẻ biết các quy tắc, nhưng người già biết các ngoại lệ.",
+    "author": "Oliver Wendell Holmes"
+  },
+  {
+    "id": "70",
+    "quote": "Những suy nghĩ vĩ đại chỉ nói với tâm trí sâu sắc, nhưng những hành động vĩ đại nói với toàn nhân loại.",
+    "author": "Teddy Roosevelt"
+  },
+  {
+    "id": "71",
+    "quote": "Thói quen, nếu không được chống lại, sẽ sớm trở thành một nhu cầu thiết yếu.",
+    "author": "Augustine of Hippo"
+  },
+  {
+    "id": "72",
+    "quote": "Đừng phẫn uất về việc già đi. Nhiều người bị từ chối đặc quyền này.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "73",
+    "quote": "Tôi đã làm phép tính và cơ hội thắng xổ số của bạn là như nhau dù bạn có chơi hay không.",
+    "author": "Fran Lebowitz"
+  },
+  {
+    "id": "74",
+    "quote": "Hãy thành thật với công việc của bạn, lời nói của bạn và bạn bè của bạn.",
+    "author": "Henry David Thoreau"
+  },
+  {
+    "id": "75",
+    "quote": "Bạn phải kỳ vọng điều gì đó từ bản thân trước khi bạn có thể thực hiện chúng.",
+    "author": "Michael Jordan"
+  },
+  {
+    "id": "76",
+    "quote": "Bạn có thể đứng thẳng mà không cần đứng lên người khác. Bạn có thể là người chiến thắng mà không có nạn nhân.",
+    "author": "Harriet Woods"
+  },
+  {
+    "id": "77",
+    "quote": "Nếu bạn nỗ lực làm việc, kết quả sẽ đến.",
+    "author": "Michael Jordan"
+  },
+  {
+    "id": "78",
+    "quote": "Các giải thưởng sẽ bị ăn mòn; bạn bè không bám bụi.",
+    "author": "Jesse Owens"
+  },
+  {
+    "id": "79",
+    "quote": "Tại sao bạn lại chọn thất bại trong khi thành công là một lựa chọn?",
+    "author": "Jillian Michaels"
+  },
+  {
+    "id": "80",
+    "quote": "Khi bạn muốn thắng một trận đấu, bạn phải dạy. Khi bạn thua một trận đấu, bạn phải học.",
+    "author": "Tom Landry"
+  },
+  {
+    "id": "81",
+    "quote": "Cái giá của sự xuất sắc là kỷ luật. Cái giá của sự tầm thường là thất vọng.",
+    "author": "William Arthur Ward"
+  },
+  {
+    "id": "82",
+    "quote": "Kinh nghiệm cho bạn biết phải làm gì; sự tự tin cho phép bạn làm điều đó.",
+    "author": "Stan Smith"
+  },
+  {
+    "id": "83",
+    "quote": "Người chiến thắng là người nhận ra tài năng Chúa ban, phát triển tài năng đó thành kỹ năng, và sử dụng kỹ năng đó để đạt được mục tiêu cuối cùng của mình.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "84",
+    "quote": "Nếu bạn không thể chơi giỏi hơn họ, hãy làm việc chăm chỉ hơn họ.",
+    "author": "Ben Hogan"
+  },
+  {
+    "id": "85",
+    "quote": "Tại sao phải so sánh bản thân với người khác? Không ai trên toàn thế giới có thể làm tốt hơn việc trở thành bạn, ngoài chính bạn.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "86",
+    "quote": "Những thay đổi NHỎ có thể tạo ra sự khác biệt LỚN.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "87",
+    "quote": "Có 2 loại người: Những người thực sự khao khát thành công, và những người đang cố gắng tránh thất bại. Họ tạo ra những kết quả rất khác nhau.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "88",
+    "quote": "Ý chí tinh thần là một cơ bắp cần được luyện tập, giống như cơ bắp của cơ thể.",
+    "author": "Lynn Jennings"
+  },
+  {
+    "id": "89",
+    "quote": "Hãy tiếp tục thúc đẩy bản thân tiến lên. Làm bất cứ điều gì cần thiết. Bạn sẽ sớm vượt qua chướng ngại vật cuối cùng và hạ cánh ngay nơi bạn muốn.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "90",
+    "quote": "Bạn luôn có thể trở nên tốt hơn.",
+    "author": "Tiger Woods"
+  },
+  {
+    "id": "91",
+    "quote": "Sự khác biệt giữa thử và chiến thắng là một chút UMPH.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "92",
+    "quote": "Biển lặng không bao giờ tạo ra được người đi biển lành nghề.",
+    "author": "Tục ngữ Anh"
+  },
+  {
+    "id": "93",
+    "quote": "Tinh thần khởi nghiệp là khả năng sáng tạo và xây dựng từ một tầm nhìn. Đó là một hành động sáng tạo, mang tính nhân văn.",
+    "author": "Dr. Jeffry Timmons"
+  },
+  {
+    "id": "94",
+    "quote": "Người thực sự giàu có là người mà con cái chạy vào vòng tay anh ta khi tay anh ta không có gì.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "95",
+    "quote": "Kiến thức mà không có công bằng nên được gọi là sự xảo quyệt hơn là sự khôn ngoan.",
+    "author": "Plato"
+  },
+  {
+    "id": "96",
+    "quote": "Một ngày trọn vẹn sẽ mang lại giấc ngủ ngon.",
+    "author": "Leonardo da Vinci"
+  },
+  {
+    "id": "97",
+    "quote": "Các quyết định được cho là được đưa ra, không phải bởi cảm xúc hay logic, mà bởi nơi chúng ta cảm thấy bình yên, cảm hứng.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "98",
+    "quote": "Một đội sẽ luôn trân trọng một cá nhân tuyệt vời nếu anh ta sẵn sàng hy sinh vì tập thể.",
+    "author": "Kareem Abdul Jabbar"
+  },
+  {
+    "id": "99",
+    "quote": "Cảm hứng thực sự tồn tại, nhưng nó phải xuất hiện khi bạn đang làm việc.",
+    "author": "Pablo Picasso"
+  },
+  {
+    "id": "100",
+    "quote": "Kiến thức là sức mạnh. Thông tin là sự giải phóng. Giáo dục là tiền đề của sự tiến bộ trong mọi xã hội, trong mọi gia đình.",
+    "author": "Kofi Annan"
+  },
+  {
+    "id": "101",
+    "quote": "Các nhà lãnh đạo được tạo ra, và họ được tạo ra bằng nỗ lực và làm việc chăm chỉ.",
+    "author": "Vince Lombardi"
+  },
+  {
+    "id": "102",
+    "quote": "Tình yêu luôn mang đến những khó khăn, điều đó đúng, nhưng mặt tốt của nó là nó mang lại năng lượng.",
+    "author": "Vincent Van Gogh"
+  },
+  {
+    "id": "103",
+    "quote": "Tiền bạc không phải là thứ có ý nghĩa sâu sắc hay giá trị nhất mà tôi từng có.",
+    "author": "Steve Jobs"
+  },
+  {
+    "id": "104",
+    "quote": "Cơ hội sẽ tăng lên khi bạn nắm bắt được chúng.",
+    "author": "Sun Tzu"
+  },
+  {
+    "id": "105",
+    "quote": "Chất lượng có nghĩa là làm đúng khi không ai chú ý.",
+    "author": "Henry Ford"
+  },
+  {
+    "id": "106",
+    "quote": "Thành công là có tiền bạc và danh vọng, nhưng sự xuất sắc là trở thành phiên bản tốt nhất của chính mình.",
+    "author": "Mike Ditka"
+  },
+  {
+    "id": "107",
+    "quote": "Đánh giá một người qua câu hỏi của họ hơn là câu trả lời của họ.",
+    "author": "Voltaire"
+  },
+  {
+    "id": "108",
+    "quote": "Thất bại luôn xảy ra. Nó xảy ra hàng ngày trong quá trình luyện tập. Điều khiến bạn tốt hơn chính là cách bạn phản ứng với nó.",
+    "author": "Mia Hamm"
+  },
+  {
+    "id": "109",
+    "quote": "Năng lực là những gì bạn có khả năng làm. Động lực quyết định những gì bạn làm. Thái độ quyết định bạn làm tốt đến mức nào.",
+    "author": "Lou Holtz"
+  },
+  {
+    "id": "110",
+    "quote": "Các nhà lãnh đạo cần phải lạc quan. Tầm nhìn của họ phải vượt ra ngoài hiện tại.",
+    "author": "Rudy Giuliani"
+  },
+  {
+    "id": "111",
+    "quote": "Sự vắng mặt đối với tình yêu cũng giống như gió đối với lửa; nó dập tắt cái nhỏ, nó thắp sáng cái lớn.",
+    "author": "Roger de Rabutin"
+  },
+  {
+    "id": "112",
+    "quote": "Những gì chúng ta thấy ở người khác thì chúng ta cũng có ở chính mình.",
+    "author": "William Hazlitt"
+  },
+  {
+    "id": "113",
+    "quote": "Luôn giữ mặt hướng về phía ánh nắng – và bóng tối sẽ khuất sau lưng bạn.",
+    "author": "Walt Whitman"
+  },
+  {
+    "id": "114",
+    "quote": "Bất kể chuyện gì xảy ra trong cuộc sống, tôi biết rằng 'Chuyện này rồi cũng sẽ qua thôi'.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "115",
+    "quote": "Diều bay cao nhất khi ngược gió – chứ không phải xuôi gió.",
+    "author": "Winston Churchill"
+  },
+  {
+    "id": "116",
+    "quote": "Đào sâu. Chơi lớn.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "117",
+    "quote": "Hãy lao động để giữ cho ngọn lửa thiên thượng nhỏ bé gọi là lương tâm luôn sống động trong lồng ngực bạn.",
+    "author": "George Washington"
+  },
+  {
+    "id": "118",
+    "quote": "Người thành công và người thất bại không khác nhau nhiều về năng lực, mà khác nhau ở khát khao đạt được tiềm năng của mình.\nBiết thôi chưa đủ; chúng ta phải vận dụng. Quyết tâm thôi chưa đủ; chúng ta phải hành động.",
+    "author": "John Maxwell, Johann Wolfgang\nvon Goethe (Gộp chung)"
+  },
+  {
+    "id": "119",
+    "quote": "Người lãnh đạo không tạo ra người theo sau, họ tạo ra nhiều người lãnh đạo hơn.",
+    "author": "Tom Peters"
+  },
+  {
+    "id": "120",
+    "quote": "Bất kể bạn làm gì, sẽ luôn có người nói rằng có điều gì đó không tốt về nó.",
+    "author": "Tom Clancy"
+  },
+  {
+    "id": "121",
+    "quote": "Học tập không bao giờ làm tâm trí kiệt sức.",
+    "author": "Leonardo da Vinci"
+  },
+  {
+    "id": "122",
+    "quote": "Chấp nhận những gì bạn không thể thay đổi. Thay đổi những gì bạn không thể chấp nhận.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "123",
+    "quote": "Hãy buông bỏ những thất vọng và trở ngại trong cuộc sống và bám vào lời hứa của Chúa dành cho tương lai của bạn.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "124",
+    "quote": "Giữ mình bận rộn và biến sự lạc quan thành một lối sống có thể khôi phục niềm tin vào bản thân bạn.",
+    "author": "Lucille Ball"
+  },
+  {
+    "id": "125",
+    "quote": "Người muốn lay chuyển thế giới thì trước tiên hãy lay chuyển chính mình.",
+    "author": "Socrates"
+  },
+  {
+    "id": "126",
+    "quote": "Tầm nhìn mà không có hành động thực tế chỉ là ảo tưởng.",
+    "author": "Thomas Edison"
+  },
+  {
+    "id": "127",
+    "quote": "Hãy để việc tinh chỉnh và cải thiện cuộc sống của bạn khiến bạn bận rộn đến mức không còn thời gian để chỉ trích người khác.",
+    "author": "H. Jackson Brown Jr."
+  },
+  {
+    "id": "128",
+    "quote": "Kỷ luật là làm những gì bạn thực sự không muốn làm, để bạn có thể làm những gì bạn thực sự muốn làm.",
+    "author": "John C. Maxwell"
+  },
+  {
+    "id": "129",
+    "quote": "Cuộc sống là sự thay đổi. Trưởng thành là một lựa chọn. Hãy chọn một cách khôn ngoan.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "130",
+    "quote": "Thành công là thứ bạn không thể trả tiền để có được. Bạn phải mua nó theo hình thức trả góp và thanh toán hàng ngày.",
+    "author": "Zig Ziglar"
+  },
+  {
+    "id": "131",
+    "quote": "Chín mươi chín phần trăm thất bại đến từ những người có thói quen bào chữa.",
+    "author": "George W. Carver"
+  },
+  {
+    "id": "132",
+    "quote": "Cuộc sống có thể được thúc đẩy bởi mục tiêu cũng như bởi động lực.",
+    "author": "Viktor Frankl"
+  },
+  {
+    "id": "133",
+    "quote": "Không có con chim nào có thể bay cao nếu nó bay bằng đôi cánh của chính mình.",
+    "author": "William Blake"
+  },
+  {
+    "id": "134",
+    "quote": "Lãnh đạo là công việc khó khăn nhưng không hề phức tạp.",
+    "author": "Michael McKinney"
+  },
+  {
+    "id": "135",
+    "quote": "Cho dù mọi thứ trông như thế nào, hãy biết rằng Chúa vẫn đang kiểm soát. Hãy giữ bình yên, biết rằng Ngài sẽ luôn ở bên bạn.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "136",
+    "quote": "Lời khuyên: Là điều chúng ta hỏi khi chúng ta đã biết câu trả lời nhưng lại ước mình không biết.",
+    "author": "Erica Jong"
+  },
+  {
+    "id": "137",
+    "quote": "Không ai tiến lên bằng cách sao chép hiện trạng.",
+    "author": "Tom Kelley"
+  },
+  {
+    "id": "138",
+    "quote": "Cuộc sống giống như một cây đàn piano. Những gì bạn nhận được từ nó phụ thuộc vào cách bạn chơi nó.",
+    "author": "Tom Lehrer"
+  },
+  {
+    "id": "139",
+    "quote": "Thành công là tổng hợp của những nỗ lực nhỏ, lặp đi lặp lại ngày này qua ngày khác.",
+    "author": "Robert Collier"
+  },
+  {
+    "id": "140",
+    "quote": "Không ai chết đuối trong mồ hôi của chính mình.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "141",
+    "quote": "Khó khăn tăng lên khi chúng ta càng tiến gần mục tiêu.",
+    "author": "Von Goethe"
+  },
+  {
+    "id": "142",
+    "quote": "Kỷ luật tự đặt ra tốt hơn kỷ luật do người khác áp đặt.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "143",
+    "quote": "Các nhà lãnh đạo được tạo ra chứ không phải sinh ra - được tạo ra thông qua nỗ lực chăm chỉ, đó là cái giá mà mọi người phải trả để đạt được bất kỳ mục tiêu có giá trị nào.",
+    "author": "Lombardi"
+  },
+  {
+    "id": "144",
+    "quote": "Thành công là yêu chính mình, yêu những việc mình làm và yêu cách mình làm.",
+    "author": "Maya Angelou"
+  },
+  {
+    "id": "145",
+    "quote": "Sự bất mãn là nhu cầu cần thiết đầu tiên của sự tiến bộ.",
+    "author": "Thomas A. Edison"
+  },
+  {
+    "id": "146",
+    "quote": "Hành động là chìa khóa cơ bản cho mọi thành công.",
+    "author": "Pablo Picasso"
+  },
+  {
+    "id": "147",
+    "quote": "Không ai có quyền tiêu thụ hạnh phúc mà không tạo ra nó.",
+    "author": "Helen Keller"
+  },
+  {
+    "id": "148",
+    "quote": "Góc độ tốt nhất để tiếp cận bất kỳ vấn đề nào là góc độ \"thử\"",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "149",
+    "quote": "Sự nghi ngờ của chúng ta là kẻ phản bội và khiến chúng ta đánh mất điều tốt đẹp mà chúng ta thường có thể đạt được, vì sợ phải cố gắng.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "150",
+    "quote": "Chưa có ai trở nên nghèo đi vì cho đi.",
+    "author": "Anne Frank"
+  },
+  {
+    "id": "151",
+    "quote": "Thất bại là một sự kiện, không phải một con người. Hôm qua đã kết thúc vào đêm qua.",
+    "author": "Zig Ziglar"
+  },
+  {
+    "id": "152",
+    "quote": "Bạn có thể không bao giờ biết kết quả nào đến từ hành động của mình, nhưng nếu bạn không làm gì, sẽ không có kết quả nào cả.",
+    "author": "Gandhi"
+  },
+  {
+    "id": "153",
+    "quote": "Không có bông tuyết nào rơi nhầm chỗ cả.",
+    "author": "Câu nói Thiền (Zen saying)"
+  },
+  {
+    "id": "154",
+    "quote": "Cách tốt nhất để thoát ra luôn là đi xuyên qua.",
+    "author": "Robert Frost"
+  },
+  {
+    "id": "155",
+    "quote": "Người khôn ngoan nói vì họ có điều muốn nói; kẻ khờ nói vì họ phải nói điều gì đó.",
+    "author": "Plato"
+  },
+  {
+    "id": "156",
+    "quote": "Không ai có thể giới hạn những gì tôi làm.",
+    "author": "Michael Phelps"
+  },
+  {
+    "id": "157",
+    "quote": "Tôi có quá nhiều đam mê lớn trong đời. Chúng cản trở công việc. Tôi không thể tập trung hoàn toàn vào một việc duy nhất.",
+    "author": "Omar Sharif"
+  },
+  {
+    "id": "158",
+    "quote": "Không ai trong chúng ta thông minh bằng tất cả chúng ta (cộng lại).",
+    "author": "Ken Blanchard"
+  },
+  {
+    "id": "159",
+    "quote": "Người bình thường chỉ nghĩ đến việc tiêu tốn thời gian. Người vĩ đại nghĩ đến việc sử dụng nó.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "160",
+    "quote": "Không thể điều khiển được sự việc, tôi tự điều khiển chính mình.",
+    "author": "Michel de Montaigne"
+  },
+  {
+    "id": "161",
+    "quote": "Đam mê là thói xấu hoặc đức tính ở mức độ cao nhất.",
+    "author": "von Goethe"
+  },
+  {
+    "id": "162",
+    "quote": "Đừng để những điều không quan trọng khiến bạn mất đi những điều quan trọng.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "163",
+    "quote": "Không gì trên thế giới này có thể thay thế cho sự bền bỉ.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "164",
+    "quote": "Vấn đề của hầu hết chúng ta là chúng ta thà bị hủy hoại bởi lời khen còn hơn được cứu rỗi bởi lời phê bình.",
+    "author": "Norman Peale"
+  },
+  {
+    "id": "165",
+    "quote": "Không có gì là lãng phí thời gian nếu bạn sử dụng kinh nghiệm một cách khôn ngoan.",
+    "author": "Auguste Rodin"
+  },
+  {
+    "id": "166",
+    "quote": "Bạn không thể để người khác nói cho bạn biết bạn là ai. Bạn phải tự mình quyết định điều đó.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "167",
+    "quote": "Không có gì dễ dàng đối với người không muốn làm.",
+    "author": "Nikki Giovanni"
+  },
+  {
+    "id": "168",
+    "quote": "Sự chuẩn bị tốt nhất cho ngày mai là làm công việc hôm nay một cách xuất sắc.",
+    "author": "William Osler"
+  },
+  {
+    "id": "169",
+    "quote": "Sự độc đáo chỉ đơn giản là một cặp mắt tươi mới.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "170",
+    "quote": "Chiến thắng không phải là tất cả, nhưng khao khát chiến thắng mới là tất cả.",
+    "author": "Vince Lombardi"
+  },
+  {
+    "id": "171",
+    "quote": "Không gì khó khăn hơn, và vì thế quý giá hơn, khả năng đưa ra quyết định.",
+    "author": "Napoleon Bonaparte"
+  },
+  {
+    "id": "172",
+    "quote": "Cơ hội thường xuất hiện dưới hình thức bất hạnh hoặc thất bại tạm thời.",
+    "author": "Napoleon Hill"
+  },
+  {
+    "id": "173",
+    "quote": "Thất bại bắt đầu bằng sự lơ là. Thành công là sự tận tâm với các chi tiết.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "174",
+    "quote": "Đừng để cuộc sống làm bạn nản lòng; mọi người đạt được vị trí của mình đều phải bắt đầu từ nơi họ đã từng ở.",
+    "author": "Richard Evans"
+  },
+  {
+    "id": "175",
+    "quote": "Người khôn ngoan là người biết rằng lợi nhuận không phải lúc nào cũng là ưu tiên hàng đầu của họ.",
+    "author": "William Ward"
+  },
+  {
+    "id": "176",
+    "quote": "Không có gì mạnh mẽ hơn ảnh hưởng thầm lặng của một tấm gương tốt.",
+    "author": "James Kent"
+  },
+  {
+    "id": "177",
+    "quote": "Bạn không thể dự đoán, bạn có thể chuẩn bị.",
+    "author": "Howard Marks"
+  },
+  {
+    "id": "178",
+    "quote": "Chỉ có 3 từ trong tiếng Anh kết thúc bằng 'ceed': proceed, exceed, và succeed (tiếp tục, vượt quá, và thành công).",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "179",
+    "quote": "Nỗi sợ hãi đánh bại nhiều người hơn bất kỳ thứ gì khác trên thế giới.",
+    "author": "Ralph Waldo Emerson"
+  },
+  {
+    "id": "180",
+    "quote": "Tôi không biết chìa khóa dẫn đến thành công, nhưng chìa khóa dẫn đến thất bại là cố gắng làm hài lòng tất cả mọi người.",
+    "author": "Bill Cosby"
+  },
+  {
+    "id": "181",
+    "quote": "Không có gì chứng minh rõ ràng hơn khả năng lãnh đạo người khác của một người bằng những việc anh ta làm hàng ngày để lãnh đạo chính mình.",
+    "author": "Thomas J. Watson"
+  },
+  {
+    "id": "182",
+    "quote": "Đừng tìm lỗi. Hãy tìm cách khắc phục.",
+    "author": "Henry Ford"
+  },
+  {
+    "id": "183",
+    "quote": "Một bí quyết thành công trong cuộc sống là con người phải sẵn sàng nắm bắt cơ hội khi nó đến.",
+    "author": "Benjamin Disraeli"
+  },
+  {
+    "id": "184",
+    "quote": "Đừng tìm lỗi. Hãy tìm cách khắc phục.",
+    "author": "Henry Ford"
+  },
+  {
+    "id": "185",
+    "quote": "Đừng chạy trốn thử thách. Hãy chạy về phía nó vì cách duy nhất để thoát khỏi nỗi sợ hãi là giẫm đạp nó dưới chân bạn.",
+    "author": "Nadia Comaneci"
+  },
+  {
+    "id": "186",
+    "quote": "Cơ hội giống như bình minh. Nếu bạn chờ quá lâu, bạn sẽ bỏ lỡ chúng.",
+    "author": "William Arthur Ward"
+  },
+  {
+    "id": "187",
+    "quote": "Hãy kết giao với những người có phẩm chất tốt vì thà ở một mình còn hơn ở trong đám bạn xấu.",
+    "author": "George Washington"
+  },
+  {
+    "id": "188",
+    "quote": "Đừng đánh giá thấp bản thân bạn. Không có gì trong một con sâu bướm báo hiệu rằng nó sẽ trở thành một con bướm.",
+    "author": "R. B. Fuller"
+  },
+  {
+    "id": "189",
+    "quote": "Hội họa chỉ là một cách khác để viết nhật ký.",
+    "author": "Pablo Picasso"
+  },
+  {
+    "id": "190",
+    "quote": "Hãy ghi nhớ rằng quyết tâm thành công của chính bạn quan trọng hơn bất kỳ điều gì khác.",
+    "author": "Abraham Lincoln"
+  },
+  {
+    "id": "191",
+    "quote": "Đừng chờ đợi. Thời điểm sẽ không bao giờ là hoàn hảo cả.",
+    "author": "Napoleon Hill"
+  },
+  {
+    "id": "192",
+    "quote": "Chỉ những người cố gắng làm điều phi lý mới đạt được điều không thể.",
+    "author": "Albert Einstein"
+  },
+  {
+    "id": "193",
+    "quote": "Bộ não là một cơ quan tuyệt vời. Nó bắt đầu ngay khi bạn thức dậy và không dừng lại cho đến khi bạn vào văn phòng.",
+    "author": "Robert Frost"
+  },
+  {
+    "id": "194",
+    "quote": "Người khác có thể ngăn cản bạn tạm thời – bạn là người duy nhất có thể làm điều đó vĩnh viễn.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "195",
+    "quote": "Bóng chày là chín mươi phần trăm tinh thần và nửa còn lại là thể chất.",
+    "author": "Yogi Berra"
+  },
+  {
+    "id": "196",
+    "quote": "Giấc mơ là cực kỳ quan trọng. Bạn không thể làm được trừ khi bạn hình dung ra nó.",
+    "author": "George Lucas"
+  },
+  {
+    "id": "197",
+    "quote": "Sáng tạo không phải là một động cơ, nó chỉ đơn giản là một thái độ cởi mở.",
+    "author": "Eleanor Blair"
+  },
+  {
+    "id": "198",
+    "quote": "Người khác nói bạn không thể, nhưng Chúa nói bạn có thể.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "199",
+    "quote": "Đau đớn khiến tôi trưởng thành. Trưởng thành là điều tôi muốn. Do đó, đối với tôi đau đớn là niềm vui.",
+    "author": "Arnold Schwarzenegger"
+  },
+  {
+    "id": "200",
+    "quote": "Nơi mà tinh thần không làm việc cùng với bàn tay, thì không có nghệ thuật.",
+    "author": "Leonardo da Vinci"
+  },
+  {
+    "id": "201",
+    "quote": "Trước khi bạn hành động, hãy lắng nghe. Trước khi bạn phản ứng, hãy suy nghĩ. Trước khi bạn chỉ trích, hãy chờ đợi. Trước khi bạn cầu nguyện, hãy tha thứ. Trước khi bạn bỏ cuộc, hãy cố gắng.",
+    "author": "E. Hemingway"
+  },
+  {
+    "id": "202",
+    "quote": "Niềm tin của chúng tôi là nếu chúng tôi tiếp tục đặt những sản phẩm tuyệt vời trước mặt khách hàng, họ sẽ tiếp tục mở ví của mình.",
+    "author": "S. Jobs"
+  },
+  {
+    "id": "203",
+    "quote": "Sự kiên nhẫn và tính kiên trì của mục đích có giá trị hơn gấp đôi trọng lượng của sự thông minh.",
+    "author": "Thomas Huxley"
+  },
+  {
+    "id": "204",
+    "quote": "Đừng lo lắng về việc người khác đánh cắp ý tưởng của bạn. Nếu ý tưởng của bạn đủ tốt, bạn sẽ phải thúc đẩy chúng vào mọi người.",
+    "author": "H. Aiken"
+  },
+  {
+    "id": "205",
+    "quote": "Hãy có khả năng ở một mình. Đừng đánh mất lợi thế của sự cô độc, và sự bầu bạn của chính mình.",
+    "author": "Thomas Browne"
+  },
+  {
+    "id": "206",
+    "quote": "Cách tốt nhất để dự đoán tương lai là tạo ra nó.",
+    "author": "Peter Drucker"
+  },
+  {
+    "id": "207",
+    "quote": "Vinh quang lớn nhất của chúng ta không phải là ở việc không bao giờ gục ngã, mà là ở việc đứng dậy mỗi khi chúng ta gục ngã.",
+    "author": "Khổng Tử (Confucius)"
+  },
+  {
+    "id": "208",
+    "quote": "Lúc đầu, họ sẽ hỏi bạn tại sao bạn làm điều đó. Sau này, họ sẽ hỏi bạn đã làm điều đó như thế nào!",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "209",
+    "quote": "Tập thể dục vào buổi sáng trước khi não bạn kịp nhận ra bạn đang làm gì.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "210",
+    "quote": "Tôi không muốn nhảy qua thanh xà cao 7 feet: Tôi nhìn xung quanh để tìm thanh xà cao 1 feet mà tôi có thể bước qua.",
+    "author": "Warren Buffett"
+  },
+  {
+    "id": "211",
+    "quote": "Bạn chỉ cần bước từng bước một và tiếp tục tiến về phía trước. Đeo kính che mắt và cày thẳng về phía trước.",
+    "author": "George Lucas"
+  },
+  {
+    "id": "212",
+    "quote": "Công việc của chúng ta trong cuộc sống không phải là vượt lên người khác mà là vượt lên chính mình.",
+    "author": "E. Joseph Cossman"
+  },
+  {
+    "id": "213",
+    "quote": "Hãy mạnh mẽ về thể chất, trong sạch về tinh thần, cao thượng về lý tưởng.",
+    "author": "James Naismith"
+  },
+  {
+    "id": "214",
+    "quote": "Sự vỡ tan của một con sóng không thể giải thích toàn bộ đại dương.",
+    "author": "Vladimir Nabokov"
+  },
+  {
+    "id": "215",
+    "quote": "Bất cứ khi nào bạn có ý nghĩ rằng bạn đã 'ổn định' hoặc bất cứ điều gì đã 'ổn định' cho cả đời, hãy sẵn sàng cho một sự thay đổi đột ngột.",
+    "author": "Henry Ford"
+  },
+  {
+    "id": "216",
+    "quote": "Điểm yếu lớn nhất của chúng ta nằm ở việc bỏ cuộc. Cách chắc chắn nhất để thành công là luôn cố gắng thêm một lần nữa.",
+    "author": "Edison"
+  },
+  {
+    "id": "217",
+    "quote": "Khao khát vươn tới các vì sao là đầy tham vọng. Khao khát chạm đến trái tim là khôn ngoan.",
+    "author": "Maya Angelou"
+  },
+  {
+    "id": "218",
+    "quote": "Thành công của chúng ta trong cuộc sống tỷ lệ thuận với khả năng chịu đựng nỗi đau và sự sẵn lòng vượt qua nó.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "219",
+    "quote": "Bạn không bao giờ đạt được thành công trừ khi bạn thích những gì bạn đang làm.",
+    "author": "Dale Carnegie"
+  },
+  {
+    "id": "220",
+    "quote": "Nhà vô địch tự tạo ra may mắn cho mình.",
+    "author": "Red Blaik"
+  },
+  {
+    "id": "221",
+    "quote": "Trước khi chuẩn bị cải thiện thế giới, trước tiên hãy nhìn quanh nhà bạn ba lần.",
+    "author": "Tục ngữ Trung Quốc"
+  },
+  {
+    "id": "222",
+    "quote": "Thái độ quan trọng hơn sự thật.",
+    "author": "Dr. Karl Menninger"
+  },
+  {
+    "id": "223",
+    "quote": "Bạn phải bỏ ra nhiều nỗ lực nhỏ mà không ai thấy hoặc đánh giá cao trước khi bạn đạt được bất cứ điều gì đáng giá.",
+    "author": "Brian Tracy"
+  },
+  {
+    "id": "224",
+    "quote": "Suy nghĩ của chúng ta giống như những dòng nước tạo ra con đường dẫn đến tương lai của chúng ta.",
+    "author": "Tamela"
+  },
+  {
+    "id": "225",
+    "quote": "Cơ hội tốt nhất sẽ chẳng có ý nghĩa gì nếu bạn không hành động.",
+    "author": "Dr. Karl Menninger"
+  },
+  {
+    "id": "226",
+    "quote": "Hãy kỳ vọng điều tốt nhất. Chuẩn bị cho điều tồi tệ nhất. Tận dụng những gì đến.",
+    "author": "Zig Ziglar"
+  },
+  {
+    "id": "227",
+    "quote": "Người yêu nhiều, thực hiện được nhiều, và có thể hoàn thành được nhiều, và những gì làm bằng tình yêu đều được làm tốt.",
+    "author": "Vincent van Gogh"
+  },
+  {
+    "id": "228",
+    "quote": "Điều tuyệt vời nhất về tương lai là nó chỉ đến mỗi lần một ngày.",
+    "author": "Abraham Lincoln"
+  },
+  {
+    "id": "229",
+    "quote": "Đừng trừng phạt người đi trước vì những lỗi lầm mà người đi sau mắc phải.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "230",
+    "quote": "Thời điểm tốt nhất để trồng cây là 20 năm trước. Thời điểm tốt thứ hai là ngay bây giờ.",
+    "author": "Tục ngữ Trung Quốc"
+  },
+  {
+    "id": "231",
+    "quote": "Đến một thời điểm nào đó trong cuộc đời, bạn sẽ có được thứ mình muốn hoặc có lý do tại sao bạn không có được.",
+    "author": "Andy Roddick"
+  },
+  {
+    "id": "232",
+    "quote": "Hãy quyết đoán. Một quyết định sai lầm thường ít tai hại hơn sự thiếu quyết đoán.",
+    "author": "Bernhard Langer"
+  },
+  {
+    "id": "233",
+    "quote": "Cách tốt nhất để thuyết phục mọi người là bằng đôi tai của bạn – bằng cách lắng nghe họ.",
+    "author": "Dean Rusk"
+  },
+  {
+    "id": "234",
+    "quote": "Lòng can đảm không chỉ đơn giản là một trong những đức tính, mà là hình thức của mọi đức tính tại điểm thử thách.",
+    "author": "C. S. Lewis"
+  },
+  {
+    "id": "235",
+    "quote": "Đức tin là bước đi đầu tiên ngay cả khi bạn không nhìn thấy toàn bộ cầu thang.",
+    "author": "MLK (Martin Luther King Jr.)"
+  },
+  {
+    "id": "236",
+    "quote": "Xin là khởi đầu của sự nhận lại. Đừng mang theo một chiếc thìa cà phê khi ra biển.",
+    "author": "Jim Rohn"
+  },
+  {
+    "id": "237",
+    "quote": "Bạn không thể sử dụng hết sự sáng tạo. Bạn càng sử dụng nhiều, bạn càng có nhiều.",
+    "author": "Maya Angelou"
+  },
+  {
+    "id": "238",
+    "quote": "Những điều lớn nhất luôn là điều dễ làm nhất vì không có sự cạnh tranh.",
+    "author": "Sir W.C. Van Horne"
+  },
+  {
+    "id": "239",
+    "quote": "Đừng để nỗi sợ thất bại lớn hơn sự phấn khích khi chiến thắng.",
+    "author": "Robert Kiyosaki"
+  },
+  {
+    "id": "240",
+    "quote": "Kẻ thù chính của sự sáng tạo là lý lẽ \"tốt\".",
+    "author": "Pablo Picasso"
+  },
+  {
+    "id": "241",
+    "quote": "Con người bạn nói lên rất nhiều điều; thực sự chẳng có lý do gì cho lời nói của bạn cả.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "242",
+    "quote": "Hãy là chính mình. Mọi người khác đã có chủ rồi.",
+    "author": "Oscar Wilde"
+  },
+  {
+    "id": "243",
+    "quote": "Sự khác biệt giữa một ông chủ và một nhà lãnh đạo: Ông chủ nói, ‘Đi đi!’, nhà lãnh đạo nói, ‘Chúng ta cùng đi!’",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "244",
+    "quote": "Bạn tìm thấy sự bình yên trong tâm trí khi bạn biết rằng đó là 100% nỗ lực bạn đã bỏ ra, dù thắng hay thua.",
+    "author": "Gordie Howe"
+  },
+  {
+    "id": "245",
+    "quote": "Người chiến thắng so sánh thành tích của họ với mục tiêu của họ; kẻ thất bại so sánh thành tích của họ với người khác.",
+    "author": "Nido Quebin"
+  },
+  {
+    "id": "246",
+    "quote": "Sự nghi ngờ lớn lên cùng với kiến thức.",
+    "author": "Johann Wolfgang von Goethe"
+  },
+  {
+    "id": "247",
+    "quote": "Sự khác biệt giữa một người thành công không phải là thiếu sức mạnh hay kiến thức, mà là thiếu ý chí.",
+    "author": "Vince Lombardi"
+  },
+  {
+    "id": "248",
+    "quote": "Hãy mạnh dạn, và những thế lực hùng mạnh sẽ đến giúp đỡ bạn.",
+    "author": "Basil King"
+  },
+  {
+    "id": "249",
+    "quote": "Lời bào chữa là dành cho những người không thực sự khao khát nó.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "250",
+    "quote": "Tôi ghét từng phút tập luyện, nhưng tôi đã nói: \"Đừng bỏ cuộc. Chịu đựng bây giờ và sống phần đời còn lại như một nhà vô địch.\"",
+    "author": "Muhammad Ali"
+  },
+  {
+    "id": "251",
+    "quote": "Không có công việc, tất cả cuộc sống sẽ mục ruỗng. Nhưng khi công việc vô hồn, cuộc sống sẽ ngột ngạt và chết dần.",
+    "author": "Albert Camus"
+  },
+  {
+    "id": "252",
+    "quote": "Sự khác biệt giữa sự xuất sắc và sự tầm thường là sự cam kết.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "253",
+    "quote": "Hãy là một thước đo chất lượng. Một số người không quen với môi trường mà sự xuất sắc được mong đợi.",
+    "author": "Steve Jobs"
+  },
+  {
+    "id": "254",
+    "quote": "Tôi không biết tương lai của mình nắm giữ điều gì, nhưng tôi biết ai nắm giữ tương lai của tôi.",
+    "author": "Tim Tebow"
+  },
+  {
+    "id": "255",
+    "quote": "Sự khác biệt giữa thiên tài và sự ngu ngốc là thiên tài có giới hạn của nó.",
+    "author": "Albert Einstein"
+  },
+  {
+    "id": "256",
+    "quote": "Tin xấu không phải là rượu vang. Nó không cải thiện theo thời gian.",
+    "author": "Colin Powell"
+  },
+  {
+    "id": "257",
+    "quote": "Chiến thắng có nghĩa là bạn sẵn lòng đi xa hơn, làm việc chăm chỉ hơn và cho đi nhiều hơn bất kỳ ai khác.",
+    "author": "Vince Lombardi"
+  },
+  {
+    "id": "258",
+    "quote": "Khoảng cách giữa tôi là ai và tôi muốn trở thành ai chỉ được phân cách bởi hành động và lời nói của tôi.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "259",
+    "quote": "Giao tiếp không phải là nói ra những gì chúng ta nghĩ. Đó là đảm bảo người khác nghe được những gì chúng ta muốn nói.",
+    "author": "Simon Sinek"
+  },
+  {
+    "id": "260",
+    "quote": "Đừng dừng lại khi nó đau, hãy dừng lại khi bạn đã xong!",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "261",
+    "quote": "Những người chiến thắng, hình dung giấc mơ của họ trước tiên. Họ muốn nó bằng cả trái tim và mong đợi nó trở thành sự thật. Không có cách sống nào khác.",
+    "author": "Joe Montana"
+  },
+  {
+    "id": "262",
+    "quote": "Con chim dậy sớm có thể bắt được sâu, nhưng con chuột thứ hai mới lấy được phô mai.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "263",
+    "quote": "Sáng tạo là dễ lây lan.",
+    "author": "Albert Einstein"
+  },
+  {
+    "id": "264",
+    "quote": "Bạn không thể làm được nhiều việc trong đời nếu bạn chỉ làm việc vào những ngày bạn cảm thấy tốt.",
+    "author": "Jerry West"
+  },
+  {
+    "id": "265",
+    "quote": "Khăn tắm ở đó dày đến nỗi tôi khó mà đóng vali lại được.",
+    "author": "Yogi Berra"
+  },
+  {
+    "id": "266",
+    "quote": "Khi tâm trí bạn bảo bỏ cuộc, hy vọng thì thầm thêm một lần thử nữa.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "267",
+    "quote": "Các giải thưởng trở nên gỉ sét. Bạn bè không bám bụi.",
+    "author": "Jesse Owens"
+  },
+  {
+    "id": "268",
+    "quote": "Trước khi bạn hành động, hãy lắng nghe. Trước khi bạn phản ứng, hãy suy nghĩ. Trước khi bạn chỉ trích, hãy chờ đợi. Trước khi bạn cầu nguyện, hãy tha thứ. Trước khi bạn bỏ cuộc, hãy cố gắng.",
+    "author": "E. Hemingway"
+  },
+  {
+    "id": "269",
+    "quote": "Vấn đề của việc nghèo là nó chiếm hết thời gian của bạn.",
+    "author": "Willem de Kooning"
+  },
+  {
+    "id": "270",
+    "quote": "Đừng khó chịu khi người khác biết nhiều hơn bạn. Đó không phải là lỗi của họ.",
+    "author": "Ken Stanley"
+  },
+  {
+    "id": "271",
+    "quote": "Ít sợ hãi hơn, hy vọng nhiều hơn, ăn ít hơn, nhai nhiều hơn, ít than vãn hơn, thở nhiều hơn, nói ít hơn, nói nhiều hơn, ít ghét bỏ hơn, yêu thương nhiều hơn.",
+    "author": "Tục ngữ Thụy Điển"
+  },
+  {
+    "id": "272",
+    "quote": "Vấn đề của việc không có mục tiêu là bạn có thể dành cả đời chạy lên chạy xuống trên sân mà không bao giờ ghi bàn.",
+    "author": "Bill Copeland"
+  },
+  {
+    "id": "273",
+    "quote": "Sáng tạo là cho phép bản thân mắc lỗi. Nghệ thuật là biết nên giữ lại lỗi nào.",
+    "author": "Scott Adams"
+  },
+  {
+    "id": "274",
+    "quote": "Nghệ thuật không bao giờ hoàn thành, chỉ bị bỏ rơi.",
+    "author": "Leonardo da Vinc"
+  },
+  {
+    "id": "275",
+    "quote": "Vấn đề với các câu trích dẫn trên internet là bạn không bao giờ có thể chắc chắn ai thực sự đã nói chúng.",
+    "author": "Abraham Lincoln"
+  },
+  {
+    "id": "276",
+    "quote": "Bạn có trong mình sức mạnh, sự kiên nhẫn và niềm đam mê để vươn tới các vì sao nhằm thay đổi thế giới.",
+    "author": "Harriet Tubman"
+  },
+  {
+    "id": "277",
+    "quote": "Khi bạn hết chất lượng, bạn hết kinh doanh.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "278",
+    "quote": "Sự khôn ngoan chân thật nhất, nói chung, là một quyết tâm kiên định.",
+    "author": "Napoleon"
+  },
+  {
+    "id": "279",
+    "quote": "Tấm gương không phải là điều chính trong việc gây ảnh hưởng đến người khác, mà nó là điều duy nhất.",
+    "author": "Albert Schweitzer"
+  },
+  {
+    "id": "280",
+    "quote": "Dù bạn làm gì, sẽ luôn có người nói rằng có điều gì đó không tốt về nó.",
+    "author": "Tom Clancy"
+  },
+  {
+    "id": "281",
+    "quote": "Thất bại là học phí bạn trả cho thành công.",
+    "author": "Walter Brunell"
+  },
+  {
+    "id": "282",
+    "quote": "Sự thật không tốn bất cứ điều gì, nhưng một lời nói dối có thể khiến bạn mất mọi thứ.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "283",
+    "quote": "Bạn phải học luật chơi. Và sau đó bạn phải chơi giỏi hơn bất kỳ ai khác.",
+    "author": "Albert Einstein"
+  },
+  {
+    "id": "284",
+    "quote": "Hãy lo lắng về tính cách của bạn, chứ không phải danh tiếng của bạn. Tính cách của bạn là con người thật của bạn. Danh tiếng của bạn là điều mọi người nghĩ về bạn.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "285",
+    "quote": "Trước khi sự rực rỡ lớn bắt đầu, phải có sự hỗn loạn.",
+    "author": "Tục ngữ Trung Quốc"
+  },
+  {
+    "id": "286",
+    "quote": "Sự thật là, tôi đã gặp may. Nhưng giống như điệu waltz, cuộc sống có nhịp điệu thăng trầm riêng của nó.",
+    "author": "Len Goodman"
+  },
+  {
+    "id": "287",
+    "quote": "Nghệ thuật là một lời nói dối kể sự thật.",
+    "author": "Picasso"
+  },
+  {
+    "id": "288",
+    "quote": "Bạn không thể ném bùn vào người khác mà không bị bẩn tay. Hãy đối diện với vấn đề nhưng đừng tấn công cá nhân.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "289",
+    "quote": "Sáng tạo là nghĩ ra những điều mới. Đổi mới là làm những điều mới.",
+    "author": "Theodore Levitt"
+  },
+  {
+    "id": "290",
+    "quote": "Hai kẻ sát nhân song sinh của thành công là sự thiếu kiên nhẫn và lòng tham.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "291",
+    "quote": "Đừng đặt giới hạn cho bất cứ điều gì. Bạn càng mơ lớn, bạn càng đi xa.",
+    "author": "Michael Phelps"
+  },
+  {
+    "id": "292",
+    "quote": "Không có tham vọng, người ta không bắt đầu điều gì. Không có làm việc, người ta không hoàn thành điều gì.",
+    "author": "Emerson"
+  },
+  {
+    "id": "293",
+    "quote": "Quyền lực mà không có trí tuệ giống như một chiếc rìu nặng không có lưỡi sắc, thích hợp để đập dập hơn là đánh bóng.",
+    "author": "Anne Bradstreet"
+  },
+  {
+    "id": "294",
+    "quote": "Hai chiến binh mạnh mẽ nhất là sự kiên nhẫn và thời gian.",
+    "author": "Leo Tolstoy"
+  },
+  {
+    "id": "295",
+    "quote": "Thất bại sẽ không bao giờ vượt qua tôi nếu quyết tâm thành công của tôi đủ mạnh mẽ.",
+    "author": "Og Mandino"
+  },
+  {
+    "id": "296",
+    "quote": "Trí óc thiếu sáng tạo có thể phát hiện câu trả lời sai, nhưng phải cần một trí óc rất sáng tạo để phát hiện câu hỏi sai.",
+    "author": "Antony Jay"
+  },
+  {
+    "id": "297",
+    "quote": "Trước khi bạn là một nhà lãnh đạo, thành công là tất cả về bản thân bạn. Sau đó, đó là tất cả về việc phát triển người khác.",
+    "author": "Jack Welch"
+  },
+  {
+    "id": "298",
+    "quote": "Sự phóng đại là sự thật đã mất đi sự điềm tĩnh của nó.",
+    "author": "Khalil Gibran"
+  },
+  {
+    "id": "299",
+    "quote": "Bạn không cần phải nhìn thấy toàn bộ cầu thang; chỉ cần bước bước đầu tiên.",
+    "author": "MLK (Martin Luther King Jr.)"
+  },
+  {
+    "id": "300",
+    "quote": "Giá trị của một công ty là tổng của các vấn đề mà bạn giải quyết.",
+    "author": "Daniel Ek"
+  },
+  {
+    "id": "301",
+    "quote": "Đừng để những gì bạn không thể làm ngăn cản bạn làm những gì bạn có thể làm.",
+    "author": "John Wooden"
+  },
+  {
+    "id": "302",
+    "quote": "Bạn không thể làm gì về chiều dài cuộc đời mình, nhưng bạn có thể làm gì đó về chiều rộng và chiều sâu của nó.",
+    "author": "H.L. Mencken"
+  },
+  {
+    "id": "303",
+    "quote": "Giá trị của một ý tưởng nằm ở việc sử dụng nó.",
+    "author": "Thomas Edison"
+  },
+  {
+    "id": "304",
+    "quote": "Trí tuệ là biết điều gì cần làm tiếp theo, kỹ năng là biết cách làm, và đức hạnh là làm điều đó.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "305",
+    "quote": "Mọi người đều ủng hộ David, nhưng không ai cổ vũ cho Goliath.",
+    "author": "Wilt Chamberlain"
+  },
+  {
+    "id": "306",
+    "quote": "Bước đầu tiên hướng tới thành công trong bất kỳ nghề nghiệp nào là trở nên quan tâm đến nó.",
+    "author": "Sir William Osler"
+  },
+  {
+    "id": "307",
+    "quote": "Hãy cảm nhận nỗi sợ hãi và cứ làm đi.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "308",
+    "quote": "Không có kỷ luật, hoàn toàn không có cuộc sống.",
+    "author": "Katharine Hepburn"
+  },
+  {
+    "id": "309",
+    "quote": "Tầm nhìn của một nhà vô địch là cúi người, đầm đìa mồ hôi, gần như kiệt sức, khi không ai khác đang nhìn.",
+    "author": "Mia Hamm"
+  },
+  {
+    "id": "310",
+    "quote": "Sự xuất sắc không phải là một món quà, mà là một kỹ năng cần luyện tập.",
+    "author": "Plato"
+  },
+  {
+    "id": "311",
+    "quote": "Bạn không nhận được điều bạn ước, bạn nhận được điều bạn làm việc vì nó.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "312",
+    "quote": "Sáng tạo là trí thông minh đang vui đùa.",
+    "author": "Albert Einstein"
+  },
+  {
+    "id": "313",
+    "quote": "Cách để trở nên giàu có là đặt tất cả trứng của bạn vào một giỏ và sau đó trông chừng chiếc giỏ đó.",
+    "author": "Andrew Carnegie"
+  },
+  {
+    "id": "314",
+    "quote": "Thất bại chỉ là một phần của văn hóa đổi mới. Hãy chấp nhận nó và trở nên mạnh mẽ hơn.",
+    "author": "Albert Yu"
+  },
+  {
+    "id": "315",
+    "quote": "Mọi thứ bạn muốn đều nằm ở phía bên kia của nỗi sợ hãi.",
+    "author": "Jack Canfield"
+  },
+  {
+    "id": "316",
+    "quote": "Cách để bắt đầu là ngừng nói và bắt đầu làm.",
+    "author": "Walt Disney"
+  },
+  {
+    "id": "317",
+    "quote": "Bạn không học cách đi bằng cách tuân theo các quy tắc. Bạn học bằng cách làm, và bằng cách bị ngã.",
+    "author": "Richard Branson"
+  },
+  {
+    "id": "318",
+    "quote": "Chiến thắng có nghĩa là bạn sẵn lòng đi lâu hơn, làm việc chăm chỉ hơn và cho đi nhiều hơn bất kỳ ai khác.",
+    "author": "Vince Lombardi"
+  },
+  {
+    "id": "319",
+    "quote": "Bạn không thể suy nghĩ để thoát ra khỏi một cái hộp; bạn phải hành động.",
+    "author": "Tom Peters"
+  },
+  {
+    "id": "320",
+    "quote": "Những ngựa non hoang dã nhất tạo nên những con ngựa tốt nhất.",
+    "author": "Plutarch"
+  },
+  {
+    "id": "321",
+    "quote": "Làm việc chăm chỉ, tử tế, và những điều tuyệt vời sẽ xảy ra.",
+    "author": "Conan O’Brien"
+  },
+  {
+    "id": "322",
+    "quote": "Không hành động sinh ra nghi ngờ và sợ hãi. Hành động sinh ra sự tự tin và lòng can đảm. Đừng ngồi ở nhà và suy nghĩ về nó.",
+    "author": "Dale Carnegie"
+  },
+  {
+    "id": "323",
+    "quote": "Hãy nhớ: Công việc thuộc về công ty, bạn sở hữu thị trường ngách của mình.",
+    "author": "E. Nightingale"
+  },
+  {
+    "id": "324",
+    "quote": "Mọi thứ nên được làm đơn giản nhất có thể, nhưng không đơn giản hơn.",
+    "author": "Albert Einstein"
+  },
+  {
+    "id": "325",
+    "quote": "Đổi mới đòi hỏi một niềm tin cơ bản rằng các cá nhân là quan trọng.",
+    "author": "Robert Dennard"
+  },
+  {
+    "id": "326",
+    "quote": "Ý chí thành công là quan trọng, nhưng điều quan trọng hơn là ý chí chuẩn bị.",
+    "author": "Bobby Knight"
+  },
+  {
+    "id": "327",
+    "quote": "Các thử nghiệm tâm lý lặp lại đã chứng minh rằng việc nói với ai đó về mục tiêu của bạn làm cho nó ít có khả năng xảy ra hơn.",
+    "author": "Derek Sivers"
+  },
+  {
+    "id": "328",
+    "quote": "Bất cứ khi nào ai đó xúc phạm tôi, tôi cố gắng nâng tâm hồn mình lên cao đến mức, sự xúc phạm không thể chạm tới nó.",
+    "author": "Rene Descartes"
+  },
+  {
+    "id": "329",
+    "quote": "Lòng tự thương hại là kẻ thù tồi tệ nhất của chúng ta và nếu chúng ta khuất phục nó, chúng ta sẽ không bao giờ có thể làm được điều gì khôn ngoan trên thế giới này.",
+    "author": "Helen Keller"
+  },
+  {
+    "id": "330",
+    "quote": "Bạn không thể để lời khen hay lời phê bình ảnh hưởng đến bạn. Bị cuốn vào một trong hai là một điểm yếu.",
+    "author": "John Wooden"
+  },
+  {
+    "id": "331",
+    "quote": "Hãy coi việc xây chuồng gà cũng đáng khao khát như xây một nhà thờ lớn.",
+    "author": "Frank Lloyd Wright"
+  },
+  {
+    "id": "332",
+    "quote": "Mọi người đều có một mục đích riêng biệt; bạn có nghĩ rằng bạn ở đây do nhầm lẫn không?",
+    "author": "Eli Singer"
+  },
+  {
+    "id": "333",
+    "quote": "Người khôn ngoan phải nhớ rằng trong khi anh ta là hậu duệ của quá khứ, anh ta là cha mẹ của tương lai.",
+    "author": "Herbert Spencer"
+  },
+  {
+    "id": "334",
+    "quote": "Không có gì sẽ được thử làm nếu tất cả các phản đối có thể phải được khắc phục trước tiên.",
+    "author": "Samuel Johnson"
+  },
+  {
+    "id": "335",
+    "quote": "Về lý thuyết, không có sự khác biệt giữa lý thuyết và thực hành. Trên thực tế thì có.",
+    "author": "Yogi Berra"
+  },
+  {
+    "id": "336",
+    "quote": "Hãy tập trung vào vẻ đẹp của cuộc sống. Ngắm nhìn các vì sao, và thấy mình đang chạy cùng với chúng.",
+    "author": "Marcus Aurelius"
+  },
+  {
+    "id": "337",
+    "quote": "Hãy kẹp mọi lời phê bình giữa hai lớp khen ngợi dày.",
+    "author": "Mary Kay Ash"
+  },
+  {
+    "id": "338",
+    "quote": "Tôn trọng tất cả… Không sợ hãi bất kỳ ai.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "339",
+    "quote": "Đầu vào quyết định cái nhìn; cái nhìn quyết định đầu ra; đầu ra quyết định tương lai của bạn.",
+    "author": "Zig Ziglar"
+  },
+  {
+    "id": "340",
+    "quote": "Độc giả không tìm kiếm nội dung. Họ đang tìm kiếm kiến thức.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "341",
+    "quote": "Kim cương thô đôi khi có thể bị nhầm là những viên sỏi vô giá trị.",
+    "author": "Thomas Browne"
+  },
+  {
+    "id": "342",
+    "quote": "Những người trí thức giải quyết vấn đề; những thiên tài ngăn chặn chúng.",
+    "author": "Albert Einstein"
+  },
+  {
+    "id": "343",
+    "quote": "Kinh nghiệm là con của suy nghĩ, và suy nghĩ là con của hành động.",
+    "author": "Benjamin Disraeli"
+  },
+  {
+    "id": "344",
+    "quote": "Hãy nhớ rằng hạnh phúc là một cách du hành, chứ không phải là một điểm đến.",
+    "author": "Roy Goodman"
+  },
+  {
+    "id": "345",
+    "quote": "Thu nhập hiếm khi vượt quá sự phát triển cá nhân.",
+    "author": "Jim Rohn"
+  },
+  {
+    "id": "346",
+    "quote": "Tự kỷ luật là khi lương tâm bảo bạn làm điều gì đó và bạn không cãi lại.",
+    "author": "W.K. Hope"
+  },
+  {
+    "id": "347",
+    "quote": "Thay vì lo lắng về những gì mọi người nói về bạn, hãy dành thời gian cố gắng hoàn thành điều gì đó mà họ sẽ ngưỡng mộ.",
+    "author": "Dale Carnegie"
+  },
+  {
+    "id": "348",
+    "quote": "Chạy trốn khỏi vấn đề của bạn là một cuộc đua bạn sẽ không bao giờ thắng.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "349",
+    "quote": "Lòng tự thương hại là kẻ thù tồi tệ nhất của chúng ta và nếu chúng ta khuất phục nó, chúng ta sẽ không bao giờ có thể làm được điều gì khôn ngoan trên thế giới này.",
+    "author": "Helen Keller"
+  },
+  {
+    "id": "350",
+    "quote": "Không thành vấn đề bạn đi chậm như thế nào miễn là bạn không dừng lại.",
+    "author": "Khổng Tử (Confucius)"
+  },
+  {
+    "id": "351",
+    "quote": "Đừng giả vờ cho đến khi bạn làm được. Hãy giả vờ cho đến khi bạn trở thành nó.",
+    "author": "Amy Cuddy"
+  },
+  {
+    "id": "352",
+    "quote": "Nghệ thuật đòi hỏi sự quan sát không ngừng.",
+    "author": "Van Gogh"
+  },
+  {
+    "id": "353",
+    "quote": "Thay vì than phiền rằng bụi hồng đầy gai, hãy vui vì bụi gai có hoa hồng.",
+    "author": "Tục ngữ"
+  },
+  {
+    "id": "354",
+    "quote": "Khoa học là kiến thức được tổ chức. Trí tuệ là một cuộc sống được tổ chức.",
+    "author": "Immanuel Kant"
+  },
+  {
+    "id": "355",
+    "quote": "Thực tại là sản phẩm của những giấc mơ, quyết định và hành động của chúng ta.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "356",
+    "quote": "Mục đích là một đức tính mềm mỏng – nhưng nó là thứ mang lại sự thép trong cột sống của bạn.",
+    "author": "Rich Karlgaard"
+  },
+  {
+    "id": "357",
+    "quote": "Giữa mùa đông, cuối cùng tôi đã học được rằng trong tôi có một mùa hè bất khả chiến bại.",
+    "author": "Albert Camus"
+  },
+  {
+    "id": "358",
+    "quote": "Hào phóng là cho đi nhiều hơn những gì bạn có thể, và kiêu hãnh là nhận ít hơn những gì bạn cần.",
+    "author": "Khalil Gibran"
+  },
+  {
+    "id": "359",
+    "quote": "Hãy thể hiện đẳng cấp, có sự tự tin và thể hiện tính cách. Nếu bạn làm được, chiến thắng sẽ tự đến.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "360",
+    "quote": "Bản năng là chiếc mũi của tâm trí.",
+    "author": "Madame De Girardin"
+  },
+  {
+    "id": "361",
+    "quote": "Rất thường xuyên, sự thay đổi của bản thân được cần đến nhiều hơn là sự thay đổi cảnh quan.",
+    "author": "A. C. Benson"
+  },
+  {
+    "id": "362",
+    "quote": "Đừng đi theo nơi con đường có thể dẫn đến. Thay vào đó, hãy đi nơi không có lối đi và để lại một lối mòn.",
+    "author": "Emerson"
+  },
+  {
+    "id": "363",
+    "quote": "Hãy sử dụng tài năng mà bạn sở hữu: khu rừng sẽ rất im lặng nếu không có con chim nào hót ngoại trừ những con hót hay nhất.",
+    "author": "Khuyết danh"
+  },
+  {
+    "id": "364",
+    "quote": "Mọi việc luôn có vẻ bất khả thi cho đến khi nó được thực hiện.",
+    "author": "Nelson Mandela"
+  },
+  {
+    "id": "365",
+    "quote": "Chỉ làm một lần điều mà người khác nói bạn không thể làm, và bạn sẽ không bao giờ chú ý đến những giới hạn của họ nữa.",
+    "author": "James R. Cook"
+  }
+]

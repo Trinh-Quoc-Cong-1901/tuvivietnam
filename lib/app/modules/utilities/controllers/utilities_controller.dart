@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:convert';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../data/services/event_api_service.dart';
@@ -40,6 +43,26 @@ class HoroscopeInfo {
   });
 }
 
+class Quote {
+  final String id;
+  final String quote;
+  final String author;
+
+  Quote({
+    required this.id,
+    required this.quote,
+    required this.author,
+  });
+
+  factory Quote.fromJson(Map<String, dynamic> json) {
+    return Quote(
+      id: json['id'] as String,
+      quote: json['quote'] as String,
+      author: json['author'] as String,
+    );
+  }
+}
+
 /// Utilities controller for features screen
 /// Controller cho màn hình tiện ích
 class UtilitiesController extends GetxController {
@@ -62,6 +85,20 @@ class UtilitiesController extends GetxController {
   // Loading states
   final isLoadingEvents = false.obs;
   final isLoadingHoroscope = false.obs;
+  final isLoadingQuotes = false.obs;
+
+  // Quotes data
+  final quotes = <Quote>[].obs;
+  final dailyQuote = Rx<Quote?>(null);
+
+  // Tet countdown variables
+  final tetCountdownDays = 0.obs;
+  final tetCountdownHours = 0.obs;
+  final tetCountdownMinutes = 0.obs;
+  final tetCountdownSeconds = 0.obs;
+
+  // Timer for countdown
+  Timer? _countdownTimer;
 
   // Event API service
   late final EventApiService _eventApiService;
@@ -71,6 +108,7 @@ class UtilitiesController extends GetxController {
     super.onInit();
     _eventApiService = EventApiService();
     initializeData();
+    startTetCountdown();
 
     // Test API sau 2 giây
     Future.delayed(Duration(seconds: 2), () {
@@ -85,6 +123,7 @@ class UtilitiesController extends GetxController {
     await initializeAttendedDates();
     loadUpcomingEvents();
     loadHoroscopeData();
+    await loadQuotes();
   }
 
   /// Update attendance progress based on current count
@@ -214,6 +253,67 @@ class UtilitiesController extends GetxController {
     }
   }
 
+  /// Load quotes from JSON file
+  /// Tải danh ngôn từ file JSON
+  Future<void> loadQuotes() async {
+    try {
+      isLoadingQuotes.value = true;
+
+      // Load quotes from JSON file
+      final String jsonString = await rootBundle.loadString('assets/data/quotes.json');
+      final List<dynamic> jsonList = json.decode(jsonString);
+
+      // Convert to Quote objects
+      final List<Quote> loadedQuotes = jsonList.map((json) => Quote.fromJson(json)).toList();
+      quotes.assignAll(loadedQuotes);
+
+      // Set daily quote based on current day
+      setDailyQuote();
+    } catch (e) {
+      // Fallback quote if loading fails
+      dailyQuote.value = Quote(
+        id: '1',
+        quote: 'Cuộc sống đầy áp những việc không như ý, chúng ta chẳng thể nào né tránh. Điều duy nhất có thể làm là thay đổi góc nhìn về nó.',
+        author: 'Unknown',
+      );
+
+      Get.snackbar(
+        'Lỗi tải dữ liệu',
+        'Không thể tải danh ngôn. Sử dụng danh ngôn mặc định.',
+        snackPosition: SnackPosition.TOP,
+      );
+    } finally {
+      isLoadingQuotes.value = false;
+    }
+  }
+
+  /// Set daily quote based on current day
+  /// Đặt danh ngôn hàng ngày dựa trên ngày hiện tại
+  void setDailyQuote() {
+    if (quotes.isEmpty) return;
+
+    // Lấy ngày hiện tại trong năm (1-365/366)
+    final now = DateTime.now();
+    final dayOfYear = now.difference(DateTime(now.year, 1, 1)).inDays + 1;
+
+    // Tính ID quote: bắt đầu từ 1, khi đến 366 thì quay lại 1
+    int targetId = dayOfYear;
+    if (targetId > 365) {
+      targetId = 1; // Khi đến ngày 366 (năm nhuận) thì quay lại ID 1
+    }
+
+    // Tìm quote với ID tương ứng
+    final targetQuote = quotes.firstWhereOrNull((quote) => quote.id == targetId.toString());
+
+    if (targetQuote != null) {
+      dailyQuote.value = targetQuote;
+    } else {
+      // Nếu không tìm thấy ID chính xác, fallback theo index
+      final quoteIndex = (targetId - 1) % quotes.length;
+      dailyQuote.value = quotes[quoteIndex];
+    }
+  }
+
   /// Handle date selection in calendar
   /// Xử lý chọn ngày trong lịch
   void selectDate(DateTime date) {
@@ -337,6 +437,7 @@ class UtilitiesController extends GetxController {
     await Future.wait([
       loadUpcomingEvents(),
       loadHoroscopeData(),
+      loadQuotes(),
     ]);
   }
 
@@ -369,6 +470,41 @@ class UtilitiesController extends GetxController {
     return days;
   }
 
+  /// Start Tet countdown timer
+  /// Bắt đầu timer đếm ngược Tết
+  void startTetCountdown() {
+    // Calculate initial countdown
+    updateTetCountdown();
+
+    // Start timer to update every second
+    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      updateTetCountdown();
+    });
+  }
+
+  /// Update Tet countdown values
+  /// Cập nhật các giá trị đếm ngược Tết
+  void updateTetCountdown() {
+    // Ngày Tết Nguyên Đán 2026 (17/02/2026)
+    final tetDate = DateTime(2026, 2, 17);
+    final now = DateTime.now();
+    final difference = tetDate.difference(now);
+
+    if (difference.isNegative) {
+      // Tết đã qua, hiển thị 0
+      tetCountdownDays.value = 0;
+      tetCountdownHours.value = 0;
+      tetCountdownMinutes.value = 0;
+      tetCountdownSeconds.value = 0;
+      _countdownTimer?.cancel();
+    } else {
+      tetCountdownDays.value = difference.inDays;
+      tetCountdownHours.value = difference.inHours % 24;
+      tetCountdownMinutes.value = difference.inMinutes % 60;
+      tetCountdownSeconds.value = difference.inSeconds % 60;
+    }
+  }
+
   /// Test API call để debug
   Future<void> testApiCall() async {
     print('🧪 Testing API call directly...');
@@ -381,6 +517,12 @@ class UtilitiesController extends GetxController {
     } catch (e) {
       print('❌ Direct API test failed: $e');
     }
+  }
+
+  @override
+  void onClose() {
+    _countdownTimer?.cancel();
+    super.onClose();
   }
 
 }
