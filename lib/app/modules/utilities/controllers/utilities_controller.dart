@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../data/services/event_api_service.dart';
 import '../../../data/models/event_model.dart' as models;
+import '../widgets/congratulations_dialog.dart';
 
 /// Models for utilities screen data
 /// Models cho dữ liệu màn hình tiện ích
@@ -378,11 +380,19 @@ class UtilitiesController extends GetxController {
       // Save to storage
       await saveAttendanceDates();
 
-      Get.snackbar(
-        'Điểm danh thành công',
-        'Bạn đã điểm danh cho ngày hôm nay!',
-        snackPosition: SnackPosition.TOP,
-      );
+      // Check if reached 20 days milestone
+      if (attendanceCount.value == totalAttendanceTarget.value) {
+        // Show congratulations dialog
+        Future.delayed(Duration(milliseconds: 500), () {
+          CongratulationsDialogHelper.show();
+        });
+      } else {
+        Get.snackbar(
+          'Điểm danh thành công',
+          'Bạn đã điểm danh cho ngày hôm nay!',
+          snackPosition: SnackPosition.TOP,
+        );
+      }
     } else {
       Get.snackbar(
         'Đã điểm danh',
@@ -518,6 +528,7 @@ class UtilitiesController extends GetxController {
       print('❌ Direct API test failed: $e');
     }
   }
+
 
   @override
   void onClose() {

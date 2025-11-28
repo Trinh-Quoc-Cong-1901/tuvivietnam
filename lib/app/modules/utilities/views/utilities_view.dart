@@ -22,21 +22,21 @@ class UtilitiesView extends GetView<UtilitiesController> {
               // Layer 1: Pattern background image
               Positioned(
                 top: 68.h,
-                left: 0,
-                right: 0,
+                left: -600.w,
+                right: -600.w,
                 child: Image.asset(
                   'assets/images/pattern.png',
                   width: double.infinity,
-                  height: 820.h,
+                  height: 842.h,
                 ),
               ),
               // Layer 2: Background hình tròn lớn
               Positioned(
                 top: 229.h, // Điều chỉnh để phù hợp với header mới
-                left: -586.5.w,
+                left: -706.5.w,
                 child: Container(
-                  width: 1600.w,
-                  height: 1600.w,
+                  width: 1800.w,
+                  height: 1800.w,
                   decoration: BoxDecoration(
                     color: Color(0xFFF9FAFB),
                     shape: BoxShape.circle,
@@ -137,6 +137,20 @@ class UtilitiesView extends GetView<UtilitiesController> {
                 height: 1.5,
                 fontWeight: FontWeight.w400,
                 fontFamily: 'Times New Roman',
+              ),
+            ),
+            SizedBox(height: 12.h),
+            // Author name on the right
+            Align(
+              alignment: Alignment.centerRight,
+              child: Text(
+                '- ${quote.author} -',
+                style: TextStyle(
+                  fontSize: 17.sp,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.textPrimary,
+                  fontFamily: 'Times New Roman',
+                ),
               ),
             ),
           ],

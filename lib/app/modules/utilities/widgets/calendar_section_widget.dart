@@ -26,15 +26,20 @@ class CalendarSectionWidget extends StatelessWidget {
             SizedBox(height: 5.h),
             // Calendar container
             Container(
-              margin: EdgeInsets.symmetric(horizontal: 16.w),
+              margin: EdgeInsets.fromLTRB(16.w, 0, 16.w, 12.h), // Add bottom margin for shadow
               decoration: BoxDecoration(
                 color: AppColors.white,
                 borderRadius: BorderRadius.circular(16.r),
+                border: Border.all(
+                  color: Color(0xFFD9D9D9),
+                  width: 1.w,
+                ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.1),
-                    blurRadius: 8,
+                    color: Colors.black.withValues(alpha: 0.05),
+                    blurRadius: 12,
                     offset: Offset(0, 2),
+                    spreadRadius: 0,
                   ),
                 ],
               ),

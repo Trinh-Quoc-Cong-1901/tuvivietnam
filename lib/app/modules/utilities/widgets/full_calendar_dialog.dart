@@ -47,19 +47,19 @@ class FullCalendarDialog extends StatelessWidget {
                     children: [
                       SizedBox(height: 6.h),
                       // Space for header
-                      SizedBox(height: 12.h),
+                      SizedBox(height: 28.h),
                       ProgressSectionWidget(
                         controller: controller,
                         textColor: AppColors.textPrimary,
                         progressBackgroundColor: Color(0xFFF0F0F0),
                       ),
-                      SizedBox(height: 16.h),
+                      SizedBox(height: 6.h),
                       _buildCalendarHeader(),
-                      SizedBox(height: 12.h),
+                      SizedBox(height: 6.h),
                       _buildFullCalendarGrid(),
-                      SizedBox(height: 16.h),
+                      SizedBox(height: 12.h),
                       _buildPremiumButton(),
-                      SizedBox(height: 20.h),
+                      SizedBox(height: 4.h),
                     ],
                   ),
                 ),
@@ -134,8 +134,6 @@ class FullCalendarDialog extends StatelessWidget {
             children: [
               IconButton(
                 onPressed: controller.previousMonth,
-                padding: EdgeInsets.all(4.w),
-                constraints: BoxConstraints(minWidth: 32.w, minHeight: 32.h),
                 icon: Icon(
                   Icons.chevron_left,
                   color: AppColors.textPrimary,
@@ -144,8 +142,6 @@ class FullCalendarDialog extends StatelessWidget {
               ),
               IconButton(
                 onPressed: controller.nextMonth,
-                padding: EdgeInsets.all(4.w),
-                constraints: BoxConstraints(minWidth: 32.w, minHeight: 32.h),
                 icon: Icon(
                   Icons.chevron_right,
                   color: AppColors.textPrimary,
@@ -181,7 +177,7 @@ class FullCalendarDialog extends StatelessWidget {
             ),
           )).toList(),
         ),
-        SizedBox(height: 8.h),
+        SizedBox(height: 4.h),
         // Calendar days grid
         Obx(() => _buildCalendarDaysGrid()),
       ],
@@ -247,8 +243,8 @@ class FullCalendarDialog extends StatelessWidget {
     return GestureDetector(
       onTap: () => controller.markAttendanceForDate(date),
       child: Container(
-        height: 40.h,
-        margin: EdgeInsets.all(2.w),
+        height: 35.h,
+        margin: EdgeInsets.symmetric(horizontal: 4.w, vertical: 4.h),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: isAttended
@@ -281,26 +277,46 @@ class FullCalendarDialog extends StatelessWidget {
   /// Tạo button đăng ký premium
   Widget _buildPremiumButton() {
     return SizedBox(
-      width: double.infinity,
-      child: ElevatedButton(
-        onPressed: () {
-          // Handle premium registration
-          Get.back();
-        },
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          padding: EdgeInsets.symmetric(vertical: 12.h),
-          shape: RoundedRectangleBorder(
+      width: 255.w,
+      child: GestureDetector(
+        onTap: controller.markAttendanceForToday,
+        child: Container(
+          padding: EdgeInsets.symmetric(vertical: 6.h),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [AppColors.primary, AppColors.primary],
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+            ),
             borderRadius: BorderRadius.circular(12.r),
+            border: Border.all(
+              width: 2.w,
+              color: Colors.white.withValues(alpha: 0.12),
+            ),
+            boxShadow: [
+              // Drop shadow
+              BoxShadow(
+                color: Color(0x0D0A0D12), // #0A0D12 với 5% opacity
+                offset: Offset(0, 1.h),
+                blurRadius: 2.r,
+                spreadRadius: 0,
+              ),
+            ],
           ),
-        ),
-        child: Text(
-          'Đăng ký Premium nhận thêm',
-          style: TextStyle(
-            fontSize: 16.sp,
-            fontWeight: FontWeight.w600,
-            color: AppColors.white,
-          ),
+          child: Obx(() {
+            final isAttendedToday = controller.isDateAttended(DateTime.now());
+            return Text(
+              isAttendedToday
+                  ? 'Đăng ký Premium nhận thêm'
+                  : 'Điểm danh nhận lá số',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w600,
+                color: AppColors.white,
+              ),
+            );
+          }),
         ),
       ),
     );
