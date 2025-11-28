@@ -11,6 +11,7 @@ abstract class Routes {
   static const UTILITIES = _Paths.UTILITIES;
   static const EVENTS_LIST = _Paths.EVENTS_LIST;
   static const EVENT_COUNTDOWN = _Paths.EVENT_COUNTDOWN;
+  static const PROFILE_DETAILS = _Paths.PROFILE_DETAILS;
 }
 
 abstract class _Paths {
@@ -22,4 +23,5 @@ abstract class _Paths {
   static const UTILITIES = '/utilities';
   static const EVENTS_LIST = '/events-list';
   static const EVENT_COUNTDOWN = '/event-countdown';
+  static const PROFILE_DETAILS = '/profile-details';
 }

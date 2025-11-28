@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../controllers/event_countdown_controller.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/widgets/custom_back_button.dart';
+import '../../../core/widgets/pattern_background.dart';
 
 /// Event Countdown View
 /// Màn hình đếm ngược sự kiện
@@ -17,23 +18,8 @@ class EventCountdownView extends GetView<EventCountdownController> {
       backgroundColor: AppColors.primary,
       body: Stack(
         children: [
-          // Pattern positioned at top-left
-          Positioned(
-            top: -562.w,
-            left: 58.w,
-            child: Opacity(
-              opacity: 1,
-              child: Image.asset(
-                'assets/images/pattern.png',
-                width: 842.w,
-                height: 842.w,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return SizedBox(width: 200.w, height: 200.w);
-                },
-              ),
-            ),
-          ),
+          // Pattern background
+          PatternBackground.eventCountdown(),
           // Main content
           SafeArea(
             child: Column(
