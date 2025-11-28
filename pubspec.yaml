@@ -20,6 +20,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0
+  flutter_launcher_icons: ^0.13.1
 
 flutter:
   uses-material-design: true
@@ -30,4 +31,13 @@ flutter:
     - assets/icons/
     - assets/icons/2x/
     - assets/icons/3x/
+    - assets/data/
+
+flutter_launcher_icons:
+  ios: true
+  android: "ic_launcher"
+  image_path: "assets/icons/logo.png"  # Path to your icon image
+  adaptive_icon_foreground: "assets/icons/logo.png"  # Path to foreground image
+  adaptive_icon_background: "#6172F3"  # Background color
+  min_sdk_android: 21
 

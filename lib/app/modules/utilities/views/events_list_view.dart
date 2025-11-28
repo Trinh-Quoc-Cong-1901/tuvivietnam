@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../controllers/events_list_controller.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/custom_back_button.dart';
 
 class EventsListView extends GetView<EventsListController> {
   const EventsListView({super.key});
@@ -49,26 +50,7 @@ class EventsListView extends GetView<EventsListController> {
     return Row(
       children: [
         // Back button
-        GestureDetector(
-          onTap: () => Get.back(),
-          child: Container(
-            width: 38.w,
-            height: 38.w,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12.r),
-              border: Border.all(
-                color: Color(0xFFD0D5DD),
-                width: 1.w,
-              ),
-            ),
-            child: Icon(
-              Icons.chevron_left,
-              color: AppColors.textPrimary,
-              size: 24.sp,
-            ),
-          ),
-        ),
+        CustomBackButton(),
         Expanded(
           child: Text(
             'Sự Kiện',
@@ -126,26 +108,7 @@ class EventsListView extends GetView<EventsListController> {
     return Row(
       children: [
         // Back button
-        GestureDetector(
-          onTap: controller.toggleSearchMode,
-          child: Container(
-            width: 38.w,
-            height: 38.w,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12.r),
-              border: Border.all(
-                color: Color(0xFFD0D5DD),
-                width: 1.w,
-              ),
-            ),
-            child: Icon(
-              Icons.chevron_left,
-              color: AppColors.textPrimary,
-              size: 24.sp,
-            ),
-          ),
-        ),
+        CustomBackButton(onTap: controller.toggleSearchMode),
         SizedBox(width: 12.w),
         // Search input with focus-sensitive border
         Expanded(
@@ -411,106 +374,109 @@ class EventsListView extends GetView<EventsListController> {
 
     final colorScheme = eventColorSchemes[index % eventColorSchemes.length];
 
-    return Column(
-      children: [
-        Padding(
-          padding: EdgeInsets.all(16.w),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Event title and lunar date row
-              Row(
-                children: [
-                  // Event title
-                  Expanded(
-                    child: Text(
-                      event.title,
+    return GestureDetector(
+      onTap: () => Get.toNamed('/event-countdown', arguments: event),
+      child: Column(
+        children: [
+          Padding(
+            padding: EdgeInsets.all(16.w),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Event title and lunar date row
+                Row(
+                  children: [
+                    // Event title
+                    Expanded(
+                      child: Text(
+                        event.title,
+                        style: TextStyle(
+                          fontSize: 18.sp,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.textPrimary,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    SizedBox(width: 12.w),
+                    // Lunar date on the right - always show
+                    Text(
+                      lunarDateString.isNotEmpty ? lunarDateString : '',
                       style: TextStyle(
-                        fontSize: 18.sp,
+                        fontSize: 16.sp,
+                        color: Color(0xFF2D31A6),
                         fontWeight: FontWeight.w500,
-                        color: AppColors.textPrimary,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  SizedBox(width: 12.w),
-                  // Lunar date on the right - always show
-                  Text(
-                    lunarDateString.isNotEmpty ? lunarDateString : '',
-                    style: TextStyle(
-                      fontSize: 16.sp,
-                      color: Color(0xFF2D31A6),
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 8.h),
-              // Event details row (days until and solar date)
-              Row(
-                children: [
-                  Text(
-                    '$daysUntil ngày nữa',
-                    style: TextStyle(
-                      fontSize: 14.sp,
-                      color: Color(0xFF434343),
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  SizedBox(width: 12.w),
-                  // Solar date badge with color
-                  Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 8.w,
-                      vertical: 4.h,
-                    ),
-                    decoration: BoxDecoration(
-                      color: colorScheme['background'],
-                      borderRadius: BorderRadius.circular(16.r),
-                      border: Border.all(
-                        color: colorScheme['border']!,
-                        width: 1.w,
                       ),
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // Dot indicator
-                        Container(
-                          width: 6.w,
-                          height: 6.w,
-                          decoration: BoxDecoration(
-                            color: colorScheme['text'],
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        SizedBox(width: 6.w),
-                        // Solar date
-                        Text(
-                          solarDateString,
-                          style: TextStyle(
-                            fontSize: 12.sp,
-                            color: colorScheme['text'],
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
+                  ],
+                ),
+                SizedBox(height: 8.h),
+                // Event details row (days until and solar date)
+                Row(
+                  children: [
+                    Text(
+                      '$daysUntil ngày nữa',
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        color: Color(0xFF434343),
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                    SizedBox(width: 12.w),
+                    // Solar date badge with color
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 8.w,
+                        vertical: 4.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colorScheme['background'],
+                        borderRadius: BorderRadius.circular(16.r),
+                        border: Border.all(
+                          color: colorScheme['border']!,
+                          width: 1.w,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          // Dot indicator
+                          Container(
+                            width: 6.w,
+                            height: 6.w,
+                            decoration: BoxDecoration(
+                              color: colorScheme['text'],
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          SizedBox(width: 6.w),
+                          // Solar date
+                          Text(
+                            solarDateString,
+                            style: TextStyle(
+                              fontSize: 12.sp,
+                              color: colorScheme['text'],
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
-        ),
-        // Divider between items (except for last item)
-        if (!isLast)
-          Container(
-            height: 1.h,
-            color: Color(0xFFF0F0F0),
-            margin: EdgeInsets.symmetric(horizontal: 16.w),
-          ),
-      ],
+          // Divider between items (except for last item)
+          if (!isLast)
+            Container(
+              height: 1.h,
+              color: Color(0xFFF0F0F0),
+              margin: EdgeInsets.symmetric(horizontal: 16.w),
+            ),
+        ],
+      ),
     );
   }
 
