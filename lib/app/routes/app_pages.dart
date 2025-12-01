@@ -14,6 +14,8 @@ import '../modules/utilities/bindings/events_list_binding.dart';
 import '../modules/utilities/views/events_list_view.dart';
 import '../modules/utilities/bindings/event_countdown_binding.dart';
 import '../modules/utilities/views/event_countdown_view.dart';
+import '../modules/profile_details/bindings/profile_details_binding.dart';
+import '../modules/profile_details/views/profile_details_view.dart';
 
 part 'app_routes.dart';
 
@@ -57,6 +59,11 @@ class AppPages {
       name: _Paths.EVENT_COUNTDOWN,
       page: () => const EventCountdownView(),
       binding: EventCountdownBinding(),
+    ),
+    GetPage(
+      name: _Paths.PROFILE_DETAILS,
+      page: () => const ProfileDetailsView(),
+      binding: ProfileDetailsBinding(),
     ),
   ];
 }

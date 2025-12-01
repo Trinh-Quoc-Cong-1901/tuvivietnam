@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../controllers/utilities_controller.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/pattern_background.dart';
 import '../widgets/tet_countdown_widget.dart';
 import '../widgets/horoscope_widget.dart';
 import '../widgets/calendar_section_widget.dart';
