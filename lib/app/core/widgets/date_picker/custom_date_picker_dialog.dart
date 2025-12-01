@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../services/lunar_service.dart';
+import '../../../utils/lunar_service.dart' as lunar;
 
 /// Custom date picker dialog for la so tu vi with lunar/solar support
 class CustomDatePickerDialog extends StatefulWidget {
@@ -55,6 +55,11 @@ class _CustomDatePickerDialogState extends State<CustomDatePickerDialog> {
     selectedDate = widget.initialDate ?? DateTime(2000, 1, 1);
     isLunar = widget.initialIsLunar;
 
+    // Normalize selectedDate based on calendar mode
+    if (isLunar) {
+      selectedDate = _convertSolarToLunarDate(selectedDate);
+    }
+
     // Calculate max allowed date based on calendar type
     _updateMaxAllowedDate();
 
@@ -79,11 +84,9 @@ class _CustomDatePickerDialogState extends State<CustomDatePickerDialog> {
   void _updateMaxAllowedDate() {
     final today = DateTime.now();
     if (isLunar) {
-      // For lunar mode: get today's lunar date
-      // User can't select lunar date beyond today's lunar equivalent
-      final lunarToday = LunarService.getSolarToLunar(today);
-      // Store as DateTime(year_solar, month_lunar, day_lunar)
-      maxAllowedDate = DateTime(today.year, lunarToday.month, lunarToday.day);
+      // For lunar mode: limit to today's lunar date
+      final lunarToday = lunar.LunarService.getSolarToLunar(today);
+      maxAllowedDate = DateTime(lunarToday.year, lunarToday.month, lunarToday.day);
     } else {
       // For solar mode: today
       maxAllowedDate = today;
@@ -112,21 +115,19 @@ class _CustomDatePickerDialogState extends State<CustomDatePickerDialog> {
   }
 
   void _updateDaysInMonth() {
-    final daysInMonth =
-        DateTime(selectedDate.year, selectedDate.month + 1, 0).day;
+    int daysInMonth;
 
-    // Filter days based on maxAllowedDate
-    if (selectedDate.year == maxAllowedDate.year &&
-        selectedDate.month == maxAllowedDate.month) {
-      // Same year and month: only show days up to maxAllowedDate.day
-      days = List.generate(
-        maxAllowedDate.day.clamp(1, daysInMonth),
-        (index) => index + 1,
-      );
+    if (isLunar) {
+      daysInMonth = _getDaysInLunarMonth(selectedDate.year, selectedDate.month);
     } else {
-      // Different year/month: show all days
-      days = List.generate(daysInMonth, (index) => index + 1);
+      daysInMonth = DateTime(selectedDate.year, selectedDate.month + 1, 0).day;
     }
+
+    final limitToMax = selectedDate.year == maxAllowedDate.year &&
+        selectedDate.month == maxAllowedDate.month;
+
+    final maxDay = limitToMax ? maxAllowedDate.day.clamp(1, daysInMonth) : daysInMonth;
+    days = List.generate(maxDay, (index) => index + 1);
   }
 
   /// Get valid months for current selected year
@@ -134,10 +135,10 @@ class _CustomDatePickerDialogState extends State<CustomDatePickerDialog> {
     if (selectedDate.year == maxAllowedDate.year) {
       // Current year: only show months up to maxAllowedDate.month
       return List.generate(maxAllowedDate.month, (index) => index + 1);
-    } else {
-      // Past years: show all 12 months
-      return List.generate(12, (index) => index + 1);
     }
+
+    // Past years: show all 12 months
+    return List.generate(12, (index) => index + 1);
   }
 
   /// Get valid month names for current selected year
@@ -176,10 +177,18 @@ class _CustomDatePickerDialogState extends State<CustomDatePickerDialog> {
 
   @override
   Widget build(BuildContext context) {
+    // Dialogs are laid out with loose (potentially unbounded) height constraints.
+    // Bounding the height keeps the internal flex widgets (Expanded in columns/rows)
+    // from throwing layout assertions.
+    final maxDialogHeight = MediaQuery.of(context).size.height * 0.8;
+
     return Dialog(
       backgroundColor: Colors.transparent,
       child: Container(
-        constraints: BoxConstraints(maxWidth: 340.w),
+        constraints: BoxConstraints(
+          maxWidth: 340.w,
+          maxHeight: maxDialogHeight,
+        ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(20.r),
           child: Container(
@@ -234,21 +243,23 @@ class _CustomDatePickerDialogState extends State<CustomDatePickerDialog> {
           SizedBox(height: 16.h),
           // Calendar type toggle
           Container(
-            width: 200.w,
-            height: 36.h,
+            width: 230.w,
+            height: 44.h,
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(18.r),
+              borderRadius: BorderRadius.circular(22.r),
               border: Border.all(
-                color: const Color(0xFF6290EE),
-                width: 1.5,
+                color: const Color(0xFFD9D9D9),
+                width: 1,
               ),
             ),
+            padding: EdgeInsets.all(4.w),
             child: Row(
               children: [
                 Expanded(
                   child: _buildCalendarTypeButton('Dương lịch', !isLunar),
                 ),
+                SizedBox(width: 4.w),
                 Expanded(
                   child: _buildCalendarTypeButton('Âm lịch', isLunar),
                 ),
@@ -267,6 +278,12 @@ class _CustomDatePickerDialogState extends State<CustomDatePickerDialog> {
           final newIsLunar = label == 'Âm lịch';
           if (isLunar != newIsLunar) {
             isLunar = newIsLunar;
+
+            // Convert currently selected date to the target calendar before clamping
+            selectedDate = isLunar
+                ? _convertSolarToLunarDate(selectedDate)
+                : _convertLunarToSolarDate(selectedDate);
+
             _updateMaxAllowedDate();
 
             // Adjust selectedDate to be within valid range
@@ -314,18 +331,20 @@ class _CustomDatePickerDialogState extends State<CustomDatePickerDialog> {
         });
       },
       child: Container(
+        height: double.infinity,
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFF6290EE) : Colors.transparent,
-          borderRadius: BorderRadius.circular(16.r),
+          color: selected ? const Color(0xFFEAF0FF) : Colors.transparent,
+          borderRadius: BorderRadius.circular(18.r),
         ),
         alignment: Alignment.center,
-        child: Text(
-          label,
+        child: AnimatedDefaultTextStyle(
+          duration: const Duration(milliseconds: 150),
           style: TextStyle(
-            fontSize: 14.sp,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-            color: selected ? Colors.white : Colors.black54,
+            fontSize: 15.sp,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            color: selected ? const Color(0xFF3F51B5) : const Color(0xFF4A4A4A),
           ),
+          child: Text(label),
         ),
       ),
     );
@@ -676,7 +695,10 @@ class _CustomDatePickerDialogState extends State<CustomDatePickerDialog> {
               ),
               child: ElevatedButton(
                 onPressed: () {
-                  widget.onDateSelected(selectedDate, isLunar);
+                  final resultDate = isLunar
+                      ? _convertLunarToSolarDate(selectedDate)
+                      : selectedDate;
+                  widget.onDateSelected(resultDate, isLunar);
                   Get.back();
                 },
                 style: ElevatedButton.styleFrom(
@@ -702,6 +724,39 @@ class _CustomDatePickerDialogState extends State<CustomDatePickerDialog> {
         ],
       ),
     );
+  }
+
+  /// Convert a solar date to a DateTime carrying lunar values
+  DateTime _convertSolarToLunarDate(DateTime solarDate) {
+    final lunarDate = lunar.LunarService.getSolarToLunar(solarDate);
+    return DateTime(lunarDate.year, lunarDate.month, lunarDate.day);
+  }
+
+  /// Convert a DateTime carrying lunar values to solar DateTime
+  DateTime _convertLunarToSolarDate(DateTime lunarDate) {
+    try {
+      return lunar.LunarService.getLunarToSolar(
+        lunarDate.day,
+        lunarDate.month,
+        lunarDate.year,
+        false,
+      );
+    } catch (_) {
+      return lunarDate; // Fallback: return as-is to avoid crash
+    }
+  }
+
+  /// Determine number of days in a lunar month by probing conversions
+  int _getDaysInLunarMonth(int year, int month) {
+    for (int day = 30; day >= 28; day--) {
+      try {
+        lunar.LunarService.getLunarToSolar(day, month, year, false);
+        return day;
+      } catch (_) {
+        continue;
+      }
+    }
+    return 29; // sensible default
   }
 
   Widget _buildActionButton({

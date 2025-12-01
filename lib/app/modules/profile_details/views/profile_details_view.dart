@@ -8,6 +8,7 @@ import '../../../core/widgets/custom_back_button.dart';
 import '../../../core/widgets/birth_hour_dropdown.dart';
 import '../../../core/widgets/year_dropdown.dart';
 import '../../../core/models/birth_hour.dart';
+import '../../../utils/lunar_service.dart' as lunar;
 
 class ProfileDetailsView extends GetView<ProfileDetailsController> {
   const ProfileDetailsView({super.key});
@@ -332,7 +333,7 @@ class ProfileDetailsView extends GetView<ProfileDetailsController> {
                   children: [
                     Expanded(
                       child: Text(
-                        controller.birthDateController.text,
+                        _displayBirthDate,
                         style: TextStyle(
                           fontSize: 16.sp,
                           color: AppColors.textPrimary,
@@ -340,7 +341,7 @@ class ProfileDetailsView extends GetView<ProfileDetailsController> {
                       ),
                     ),
                     Text(
-                      'Dương lịch',
+                      controller.selectedIsLunar.value ? 'Âm lịch' : 'Dương lịch',
                       style: TextStyle(
                         fontSize: 14.sp,
                         fontWeight: FontWeight.w500,
@@ -367,6 +368,16 @@ class ProfileDetailsView extends GetView<ProfileDetailsController> {
         ),
       ],
     );
+  }
+
+  /// Helper to format selected birth date reactively
+  String get _displayBirthDate {
+    final date = controller.selectedDate.value;
+    if (controller.selectedIsLunar.value) {
+      final lunarDate = lunar.LunarService.getSolarToLunar(date);
+      return '${lunarDate.day.toString().padLeft(2, '0')}/${lunarDate.month.toString().padLeft(2, '0')}/${lunarDate.year}';
+    }
+    return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
   }
 
   /// Build birth time section
