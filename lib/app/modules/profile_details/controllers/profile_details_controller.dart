@@ -16,6 +16,7 @@ class ProfileDetailsController extends GetxController {
   final selectedBirthHour = Rx<BirthHour?>(null);
   final selectedViewYear = '2025'.obs;
   final selectedDate = DateTime(2002, 6, 3).obs;
+  final selectedIsLunar = false.obs;
   final isEditing = false.obs;
   final focusedField = ''.obs;
 
@@ -47,6 +48,7 @@ class ProfileDetailsController extends GetxController {
     selectedBirthHour.value = BirthHour.findByName('Tý sớm');
     selectedViewYear.value = '2025';
     selectedDate.value = DateTime(2002, 6, 3);
+    selectedIsLunar.value = false;
   }
 
   /// Select birth date
@@ -54,13 +56,15 @@ class ProfileDetailsController extends GetxController {
   Future<void> selectBirthDate() async {
     final result = await Get.context?.showCustomDatePicker(
       initialDate: selectedDate.value,
-      initialIsLunar: false,
+      initialIsLunar: selectedIsLunar.value,
     );
 
-    if (result?.date != null && result!.date != selectedDate.value) {
-      selectedDate.value = result.date!;
-      birthDateController.text = '${result.date!.day.toString().padLeft(2, '0')}/${result.date!.month.toString().padLeft(2, '0')}/${result.date!.year}';
-    }
+    if (result?.date == null) return;
+
+    selectedDate.value = result!.date!;
+    selectedIsLunar.value = result.isLunar;
+    birthDateController.text =
+        '${result.date!.day.toString().padLeft(2, '0')}/${result.date!.month.toString().padLeft(2, '0')}/${result.date!.year}';
   }
 
   /// Update gender
