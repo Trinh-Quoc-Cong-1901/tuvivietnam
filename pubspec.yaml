@@ -28,7 +28,9 @@ flutter:
     - assets/images/
     - assets/images/2x/
     - assets/images/3x/
-    - assets/images/background_nangcap.jpg
+    - assets/images/lasotuvi/
+    - assets/images/lasotuvi/2x/
+    - assets/images/lasotuvi/3x/
     - assets/icons/
     - assets/icons/2x/
     - assets/icons/3x/

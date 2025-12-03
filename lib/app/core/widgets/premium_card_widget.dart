@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
-import '../../../core/constants/app_colors.dart';
+import '../constants/app_colors.dart';
 
 enum PremiumStatus {
   free,      // Miễn phí
@@ -176,6 +176,7 @@ class PremiumCardWidget extends StatelessWidget {
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 20.w),
       height: 120.h,
+      clipBehavior: Clip.none,
       decoration: BoxDecoration(
         image: DecorationImage(
           image: AssetImage('assets/images/background_nangcap.jpg'),
@@ -183,49 +184,68 @@ class PremiumCardWidget extends StatelessWidget {
         ),
         borderRadius: BorderRadius.circular(16.r),
       ),
-      child: Padding(
-        padding: EdgeInsets.all(16.w),
-        child: Row(
-          mainAxisSize: MainAxisSize.max,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            // Column 1: Text content
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    'Nâng cấp gói Premium',
-                    style: TextStyle(
-                      fontSize: 18.sp,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          // Main content
+          Padding(
+            padding: EdgeInsets.all(16.w),
+            child: Row(
+              mainAxisSize: MainAxisSize.max,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                // Column 1: Text content
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'Nâng cấp gói Premium',
+                        style: TextStyle(
+                          fontSize: 18.sp,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                      SizedBox(height: 4.h),
+                      Text(
+                        'Phân tích chuyên sâu &\nxóa quảng cáo xem tử vi',
+                        style: TextStyle(
+                          fontSize: 16.sp,
+                          color: Colors.white,
+                          height: 1.3,
+                        ),
+                      ),
+                    ],
                   ),
-                  SizedBox(height: 4.h),
-                  Text(
-                    'Phân tích chuyên sâu &\nxóa quảng cáo xem tử vi',
-                    style: TextStyle(
-                      fontSize: 16.sp,
-                      color: Colors.white,
-                      height: 1.3,
-                    ),
-                  ),
-                ],
-              ),
+                ),
+                SizedBox(width: 12.w),
+                // Column 2: Upgrade button
+                _buildButton(
+                  text: 'Nâng Cấp',
+                  onTap: onUpgradeTap,
+                  verticalPadding: 4.h,
+                  horizontalPadding: 12.w,
+                  centerText: false,
+                ),
+              ],
             ),
-            SizedBox(width: 12.w),
-            // Column 2: Upgrade button
-            _buildButton(
-              text: 'Nâng Cấp',
-              onTap: onUpgradeTap,
-              verticalPadding: 4.h,
-              horizontalPadding: 12.w,
-              centerText: false,
+          ),
+          // Crown icon positioned image
+          Positioned(
+            top: -50.h,
+            right: 0.w,
+            child: Image.asset(
+              'assets/images/vohan.png',
+              width: 82.w,
+              fit: BoxFit.contain,
+              errorBuilder: (context, error, stackTrace) {
+                return Container(); // Hide if image not found
+              },
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

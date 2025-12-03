@@ -1,34 +1,16 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/constants/app_colors.dart';
+import '../controllers/splash_controller.dart';
 
-class SplashView extends StatefulWidget {
+class SplashView extends GetView<SplashController> {
   const SplashView({super.key});
 
   @override
-  State<SplashView> createState() => _SplashViewState();
-}
-
-class _SplashViewState extends State<SplashView> {
-  @override
-  void initState() {
-    super.initState();
-    print('🚀 SplashView initState() called');
-    _navigateToNext();
-  }
-
-  void _navigateToNext() {
-    Timer(const Duration(seconds: 2), () {
-      print('🚪 Navigating to main...');
-      Get.offNamed('/main');
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
+    print('🏗️ SplashView build() called - using GetView<SplashController>');
     return Scaffold(
       body: Container(
         width: double.infinity,
@@ -99,7 +81,6 @@ class _SplashViewState extends State<SplashView> {
                       letterSpacing: 1.2,
                     ),
                   ),
-
                 ],
               ),
             ),

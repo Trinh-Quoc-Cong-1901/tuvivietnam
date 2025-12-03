@@ -21,29 +21,9 @@ class UtilitiesView extends GetView<UtilitiesController> {
           child: Stack(
             children: [
               // Layer 1: Pattern background image
-              Positioned(
-                top: 68.h,
-                left: -600.w,
-                right: -600.w,
-                child: Image.asset(
-                  'assets/images/pattern.png',
-                  width: double.infinity,
-                  height: 842.h,
-                ),
-              ),
+              PatternBackground.utilities(),
               // Layer 2: Background hình tròn lớn
-              Positioned(
-                top: 229.h, // Điều chỉnh để phù hợp với header mới
-                left: -706.5.w,
-                child: Container(
-                  width: 1800.w,
-                  height: 1800.w,
-                  decoration: BoxDecoration(
-                    color: Color(0xFFF9FAFB),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
+              PatternBackground.utilitiesCircle(),
               // Layer 3: Main content column (trên cùng)
               Column(
                 children: [

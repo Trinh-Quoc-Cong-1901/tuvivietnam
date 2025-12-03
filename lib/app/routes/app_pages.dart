@@ -10,12 +10,24 @@ import '../modules/main/bindings/main_binding.dart';
 import '../modules/main/views/main_view.dart';
 import '../modules/utilities/bindings/utilities_binding.dart';
 import '../modules/utilities/views/utilities_view.dart';
+import '../modules/horoscope_create/bindings/horoscope_create_binding.dart';
+import '../modules/horoscope_create/views/horoscope_create_view.dart';
+import '../modules/horoscope_result/bindings/horoscope_result_binding.dart';
+import '../modules/horoscope_result/views/horoscope_result_view.dart';
+import '../modules/horoscope_detail/bindings/horoscope_detail_binding.dart';
+import '../modules/horoscope_detail/views/horoscope_detail_view.dart';
 import '../modules/utilities/bindings/events_list_binding.dart';
 import '../modules/utilities/views/events_list_view.dart';
 import '../modules/utilities/bindings/event_countdown_binding.dart';
 import '../modules/utilities/views/event_countdown_view.dart';
 import '../modules/profile_details/bindings/profile_details_binding.dart';
 import '../modules/profile_details/views/profile_details_view.dart';
+import '../modules/horoscope_interpretation/bindings/horoscope_interpretation_binding.dart';
+import '../modules/horoscope_interpretation/views/horoscope_interpretation_view.dart';
+import '../modules/horoscope_palace_detail/bindings/horoscope_palace_detail_binding.dart';
+import '../modules/horoscope_palace_detail/views/horoscope_palace_detail_view.dart';
+import '../modules/premium_upgrade/bindings/premium_upgrade_binding.dart';
+import '../modules/premium_upgrade/views/premium_upgrade_view.dart';
 
 part 'app_routes.dart';
 
@@ -51,6 +63,21 @@ class AppPages {
       binding: UtilitiesBinding(),
     ),
     GetPage(
+      name: _Paths.HOROSCOPE_CREATE,
+      page: () => const HoroscopeCreateView(),
+      binding: HoroscopeCreateBinding(),
+    ),
+    GetPage(
+      name: _Paths.HOROSCOPE_RESULT,
+      page: () => const HoroscopeResultView(),
+      binding: HoroscopeResultBinding(),
+    ),
+    GetPage(
+      name: _Paths.HOROSCOPE_DETAIL,
+      page: () => const HoroscopeDetailView(),
+      binding: HoroscopeDetailBinding(),
+    ),
+    GetPage(
       name: _Paths.EVENTS_LIST,
       page: () => const EventsListView(),
       binding: EventsListBinding(),
@@ -64,6 +91,21 @@ class AppPages {
       name: _Paths.PROFILE_DETAILS,
       page: () => const ProfileDetailsView(),
       binding: ProfileDetailsBinding(),
+    ),
+    GetPage(
+      name: _Paths.HOROSCOPE_INTERPRETATION,
+      page: () => const HoroscopeInterpretationView(),
+      binding: HoroscopeInterpretationBinding(),
+    ),
+    GetPage(
+      name: _Paths.HOROSCOPE_PALACE_DETAIL,
+      page: () => const HoroscopePalaceDetailView(),
+      binding: HoroscopePalaceDetailBinding(),
+    ),
+    GetPage(
+      name: _Paths.PREMIUM_UPGRADE,
+      page: () => const PremiumUpgradeView(),
+      binding: PremiumUpgradeBinding(),
     ),
   ];
 }
