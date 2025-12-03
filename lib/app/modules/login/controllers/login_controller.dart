@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import '../../../core/services/storage_service.dart';
 
 /// Login controller for authentication screen
 /// Controller cho màn hình đăng nhập
@@ -6,6 +7,10 @@ class LoginController extends GetxController {
   // Loading state for buttons
   final isGoogleLoading = false.obs;
   final isAppleLoading = false.obs;
+  final isZaloLoading = false.obs;
+
+  // Mode toggle between sign in and sign up
+  final isSignUpMode = false.obs;
 
   @override
   void onInit() {
@@ -26,6 +31,9 @@ class LoginController extends GetxController {
 
       // TODO: Implement Google Sign In
       await Future.delayed(const Duration(seconds: 2)); // Simulate API call
+
+      // Save login status with fake token
+      await StorageService.saveLoginData('google_fake_token_123');
 
       // Navigate to main screen after successful login
       navigateToMainScreen();
@@ -50,6 +58,9 @@ class LoginController extends GetxController {
       // TODO: Implement Apple Sign In
       await Future.delayed(const Duration(seconds: 2)); // Simulate API call
 
+      // Save login status with fake token
+      await StorageService.saveLoginData('apple_fake_token_456');
+
       // Navigate to main screen after successful login
       navigateToMainScreen();
     } catch (e) {
@@ -64,6 +75,32 @@ class LoginController extends GetxController {
     }
   }
 
+  /// Handle Zalo Sign In
+  /// Xử lý đăng nhập bằng Zalo
+  Future<void> signInWithZalo() async {
+    try {
+      isZaloLoading.value = true;
+
+      // TODO: Implement Zalo Sign In
+      await Future.delayed(const Duration(seconds: 2)); // Simulate API call
+
+      // Save login status with fake token
+      await StorageService.saveLoginData('zalo_fake_token_789');
+
+      // Navigate to main screen after successful login
+      navigateToMainScreen();
+    } catch (e) {
+      // Handle error
+      Get.snackbar(
+        'Lỗi đăng nhập',
+        'Không thể đăng nhập bằng Zalo. Vui lòng thử lại.',
+        snackPosition: SnackPosition.TOP,
+      );
+    } finally {
+      isZaloLoading.value = false;
+    }
+  }
+
   /// Navigate to registration screen
   /// Điều hướng tới màn đăng ký
   void navigateToRegister() {
@@ -74,8 +111,13 @@ class LoginController extends GetxController {
   /// Navigate to main screen after successful login
   /// Điều hướng tới màn chính sau khi đăng nhập thành công
   void navigateToMainScreen() {
-    // TODO: Navigate to main/home screen
     Get.offAllNamed('/main');
+  }
+
+  /// Toggle between sign in and sign up mode
+  /// Chuyển đổi giữa chế độ đăng nhập và đăng ký
+  void toggleMode() {
+    isSignUpMode.value = !isSignUpMode.value;
   }
 
   /// Navigate to login screen (for existing users)

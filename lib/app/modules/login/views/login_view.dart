@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../controllers/login_controller.dart';
 import '../../../core/constants/app_colors.dart';
+import '../widgets/social_login_button.dart';
 
 class LoginView extends GetView<LoginController> {
   const LoginView({super.key});
@@ -107,7 +108,7 @@ class LoginView extends GetView<LoginController> {
                                           ),
                                           TextSpan(
                                             text: 'Xem Tử Vi',
-                                            style: TextStyle(color: AppColors.primary),
+                                            style: TextStyle(color: Color(0xFF3538CD)),
                                           ),
                                           TextSpan(
                                             text: ' -',
@@ -130,13 +131,17 @@ class LoginView extends GetView<LoginController> {
                                     SizedBox(height: 24.h),
 
                                     // Subtitle
-                                    Text(
-                                      'Chọn phương thức đăng ký',
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        fontSize: 16.sp,
-                                        color: AppColors.onboardingDescription,
-                                        fontWeight: FontWeight.w400,
+                                    Obx(
+                                      () => Text(
+                                        controller.isSignUpMode.value
+                                            ? 'Chọn phương thức đăng ký'
+                                            : 'Chọn phương thức đăng nhập',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontSize: 16.sp,
+                                          color: AppColors.onboardingDescription,
+                                          fontWeight: FontWeight.w500,
+                                        ),
                                       ),
                                     ),
 
@@ -144,58 +149,13 @@ class LoginView extends GetView<LoginController> {
 
                                     // Google Sign In Button
                                     Obx(
-                                      () => SizedBox(
-                                        height: 56.h,
-                                        child: ElevatedButton.icon(
-                                          onPressed: controller.isGoogleLoading.value
-                                              ? null
-                                              : controller.signInWithGoogle,
-                                          icon: controller.isGoogleLoading.value
-                                              ? SizedBox(
-                                                  width: 20.w,
-                                                  height: 20.w,
-                                                  child: CircularProgressIndicator(
-                                                    strokeWidth: 2,
-                                                    valueColor: AlwaysStoppedAnimation<Color>(
-                                                      AppColors.primary,
-                                                    ),
-                                                  ),
-                                                )
-                                              : Image.asset(
-                                                  'assets/icons/google.png',
-                                                  width: 24.w,
-                                                  height: 24.w,
-                                                  errorBuilder: (context, error, stackTrace) {
-                                                    return Icon(
-                                                      Icons.g_mobiledata,
-                                                      size: 24.sp,
-                                                      color: AppColors.error,
-                                                    );
-                                                  },
-                                                ),
-                                          label: Text(
-                                            controller.isGoogleLoading.value
-                                                ? 'Đang đăng ký...'
-                                                : 'Đăng ký bằng Google',
-                                            style: TextStyle(
-                                              fontSize: 16.sp,
-                                              fontWeight: FontWeight.w600,
-                                              color: AppColors.primary,
-                                            ),
-                                          ),
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor: AppColors.white,
-                                            foregroundColor: AppColors.primary,
-                                            elevation: 0,
-                                            side: BorderSide(
-                                              color: Color(0xFF8C8C8C),
-                                              width: 1.5,
-                                            ),
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius: BorderRadius.circular(16.r),
-                                            ),
-                                          ),
-                                        ),
+                                      () => SocialLoginButton(
+                                        socialType: SocialLoginType.google,
+                                        actionType: controller.isSignUpMode.value
+                                            ? ActionType.signUp
+                                            : ActionType.signIn,
+                                        onPressed: controller.signInWithGoogle,
+                                        isLoading: controller.isGoogleLoading.value,
                                       ),
                                     ),
 
@@ -203,87 +163,61 @@ class LoginView extends GetView<LoginController> {
 
                                     // Apple Sign In Button
                                     Obx(
-                                      () => SizedBox(
-                                        height: 56.h,
-                                        child: ElevatedButton.icon(
-                                          onPressed: controller.isAppleLoading.value
-                                              ? null
-                                              : controller.signInWithApple,
-                                          icon: controller.isAppleLoading.value
-                                              ? SizedBox(
-                                                  width: 20.w,
-                                                  height: 20.w,
-                                                  child: CircularProgressIndicator(
-                                                    strokeWidth: 2,
-                                                    valueColor: AlwaysStoppedAnimation<Color>(
-                                                      AppColors.primary,
-                                                    ),
-                                                  ),
-                                                )
-                                              : Image.asset(
-                                                  'assets/icons/apple.png',
-                                                  width: 24.w,
-                                                  height: 24.w,
-                                                  errorBuilder: (context, error, stackTrace) {
-                                                    return Icon(
-                                                      Icons.apple,
-                                                      size: 24.sp,
-                                                      color: AppColors.primary,
-                                                    );
-                                                  },
-                                                ),
-                                          label: Text(
-                                            controller.isAppleLoading.value
-                                                ? 'Đang đăng ký...'
-                                                : 'Đăng ký bằng Apple',
-                                            style: TextStyle(
-                                              fontSize: 16.sp,
-                                              fontWeight: FontWeight.w600,
-                                              color: AppColors.primary,
-                                            ),
-                                          ),
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor: AppColors.white,
-                                            foregroundColor: AppColors.primary,
-                                            elevation: 0,
-                                            side: BorderSide(
-                                              color: Color(0xFF8C8C8C),
-                                              width: 1.5,
-                                            ),
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius: BorderRadius.circular(16.r),
-                                            ),
-                                          ),
-                                        ),
+                                      () => SocialLoginButton(
+                                        socialType: SocialLoginType.apple,
+                                        actionType: controller.isSignUpMode.value
+                                            ? ActionType.signUp
+                                            : ActionType.signIn,
+                                        onPressed: controller.signInWithApple,
+                                        isLoading: controller.isAppleLoading.value,
+                                      ),
+                                    ),
+
+                                    SizedBox(height: 12.h),
+
+                                    // Zalo Sign In Button
+                                    Obx(
+                                      () => SocialLoginButton(
+                                        socialType: SocialLoginType.zalo,
+                                        actionType: controller.isSignUpMode.value
+                                            ? ActionType.signUp
+                                            : ActionType.signIn,
+                                        onPressed: controller.signInWithZalo,
+                                        isLoading: controller.isZaloLoading.value,
                                       ),
                                     ),
                                     SizedBox(height: 24.h),
                                     // Login link
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        Text(
-                                          'Bạn đã có tài khoản? ',
-                                          style: TextStyle(
-                                            fontSize: 16.sp,
-                                            color: AppColors.onboardingDescription,
-                                            fontWeight: FontWeight.w400,
-                                          ),
-                                        ),
-                                        GestureDetector(
-                                          onTap: controller.navigateToLoginScreen,
-                                          child: Text(
-                                            'Đăng nhập ngay',
+                                    Obx(
+                                      () => Row(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Text(
+                                            controller.isSignUpMode.value
+                                                ? 'Bạn đã có tài khoản? '
+                                                : 'Bạn chưa có tài khoản? ',
                                             style: TextStyle(
                                               fontSize: 16.sp,
-                                              color: AppColors.primary,
-                                              fontWeight: FontWeight.w600,
-                                              decoration: TextDecoration.underline,
-                                              decorationColor: AppColors.primary,
+                                              color: AppColors.onboardingDescription,
+                                              fontWeight: FontWeight.w400,
                                             ),
                                           ),
-                                        ),
-                                      ],
+                                          GestureDetector(
+                                            onTap: controller.toggleMode,
+                                            child: Text(
+                                              controller.isSignUpMode.value
+                                                  ? 'Đăng nhập ngay'
+                                                  : 'Đăng ký ngay',
+                                              style: TextStyle(
+                                                fontSize: 16.sp,
+                                                color: Color(0xFF444CE7),
+                                                fontWeight: FontWeight.w600,
+                                                decorationColor: AppColors.primary,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -297,7 +231,7 @@ class LoginView extends GetView<LoginController> {
                                         style: TextStyle(
                                           fontSize: 16.sp,
                                           color: Color(0xFF595959),
-                                          fontWeight: FontWeight.w400,
+                                          fontWeight: FontWeight.w500,
                                         ),
                                       ),
                                     ),

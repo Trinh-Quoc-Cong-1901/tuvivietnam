@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../widgets/logout_bottom_sheet.dart';
-import '../widgets/premium_card_widget.dart';
+import '../../../core/widgets/premium_card_widget.dart';
 
 /// Profile Controller
 /// Controller cho màn hình cá nhân

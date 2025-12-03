@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../core/services/storage_service.dart';
 
 class OnboardingController extends GetxController {
   final PageController pageController = PageController();
@@ -44,9 +45,13 @@ class OnboardingController extends GetxController {
     currentIndex.value = index;
   }
 
-  void navigateToMainScreen() {
-    // Navigate to login screen after onboarding
-    Get.offAllNamed('/login');
+  void navigateToMainScreen() async {
+    // Mark onboarding as completed and app as opened
+    await StorageService.markOnboardingCompleted();
+    await StorageService.markAppOpened();
+
+    // Navigate to utilities/main screen after onboarding
+    Get.offAllNamed('/utilities');
   }
 
   void onNextPressed() {

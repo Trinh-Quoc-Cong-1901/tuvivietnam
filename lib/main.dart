@@ -4,8 +4,15 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'app/routes/app_pages.dart';
 import 'app/core/constants/app_theme.dart';
+import 'app/core/services/storage_service.dart';
 
-void main() {
+void main() async {
+  // Ensure Flutter binding is initialized
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Initialize storage service
+  await StorageService.init();
+
   runApp(const MainApp());
 }
 

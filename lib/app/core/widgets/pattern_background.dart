@@ -36,13 +36,7 @@ class PatternBackground extends StatelessWidget {
           'assets/images/pattern.png',
           width: width ?? 842.w,
           height: height ?? 842.w,
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) {
-            return SizedBox(
-              width: width ?? 200.w,
-              height: height ?? 200.w,
-            );
-          },
+          
         ),
       ),
     );
@@ -67,7 +61,23 @@ class PatternBackground extends StatelessWidget {
       top: 68.h,
       left: -600.w,
       right: -600.w,
-      height: 842.h,
+      height: 820.h,
+    );
+  }
+
+  /// Circle background for utilities screen
+  static Widget utilitiesCircle() {
+    return Positioned(
+      top: 229.h, // Điều chỉnh để phù hợp với header mới
+      left: -706.5.w,
+      child: Container(
+        width: 1800.w,
+        height: 1800.w,
+        decoration: BoxDecoration(
+          color: const Color(0xFFF9FAFB),
+          shape: BoxShape.circle,
+        ),
+      ),
     );
   }
 
