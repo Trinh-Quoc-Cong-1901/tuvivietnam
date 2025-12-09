@@ -78,14 +78,16 @@ class ProfileController extends GetxController {
   /// Handle logout
   /// Xử lý đăng xuất
   void logout() {
-    LogoutBottomSheet.show(onLogout: () {
-      // TODO: Implement logout logic
-      Get.snackbar(
-        'Thành công',
-        'Đã đăng xuất thành công!',
-        snackPosition: SnackPosition.TOP,
-      );
-    });
+    LogoutBottomSheet.show(
+      onLogout: () {
+        // TODO: Implement logout logic
+        Get.snackbar(
+          'Thành công',
+          'Đã đăng xuất thành công!',
+          snackPosition: SnackPosition.TOP,
+        );
+        Get.offAllNamed('/login');
+      },
+    );
   }
-
 }
