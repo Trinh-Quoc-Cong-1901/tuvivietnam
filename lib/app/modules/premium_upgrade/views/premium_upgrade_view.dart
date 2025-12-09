@@ -252,120 +252,189 @@ class PremiumUpgradeView extends GetView<PremiumUpgradeController> {
   Widget _buildPlanCard(PremiumPlan plan, String selectedPlan) {
     // Convert plan type to string ID for comparison
     String planId;
+    int planNumber;
     switch (plan.type) {
       case PremiumPlanType.individual:
         planId = 'plan_1';
+        planNumber = 1;
         break;
       case PremiumPlanType.family:
         planId = 'plan_2';
+        planNumber = 2;
         break;
       case PremiumPlanType.extended:
         planId = 'plan_3';
+        planNumber = 3;
         break;
       case PremiumPlanType.lifetime:
         planId = 'plan_4';
+        planNumber = 4;
         break;
     }
 
     final isSelected = selectedPlan == planId;
 
     return GestureDetector(
-      onTap: () => controller.showPlanDetails(planId),
+      onTap: () => controller.selectPlan(planId),
       child: Container(
         margin: EdgeInsets.only(bottom: 8.h),
         padding: EdgeInsets.all(16.w),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF444CE7) : Colors.white,
+          gradient: isSelected
+              ? LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: plan.gradientColors,
+                )
+              : null,
+          color: isSelected ? null : Colors.white,
           borderRadius: BorderRadius.circular(16.r),
           border: Border.all(
-            color: isSelected ? const Color(0xFF444CE7) : const Color(0xFFE8E8E8),
+            color: isSelected ? Colors.transparent : const Color(0xFFE8E8E8),
             width: 1.w,
           ),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: plan.gradientColors.first.withValues(alpha: 0.3),
+                    blurRadius: 12,
+                    offset: const Offset(0, 6),
+                  ),
+                ]
+              : null,
         ),
-        child: Row(
+        child: Column(
           children: [
-            // Plan badge
-            Image.asset(
-              plan.iconPath,
-              width: 48.w,
-              height: 48.w,
-              fit: BoxFit.contain,
-            ),
+            Row(
+              children: [
+                // Plan number badge
+                Container(
+                  width: 44.w,
+                  height: 44.w,
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? Colors.white.withValues(alpha: 0.2)
+                        : const Color(0xFFF5F5F5),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Center(
+                    child: Text(
+                      planNumber.toString(),
+                      style: TextStyle(
+                        fontSize: 18.sp,
+                        fontWeight: FontWeight.w700,
+                        color: isSelected ? Colors.white : const Color(0xFF666666),
+                      ),
+                    ),
+                  ),
+                ),
 
-            SizedBox(width: 16.w),
+                SizedBox(width: 16.w),
 
-            Expanded(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Left side - Title and Subtitle
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          plan.title,
-                          style: TextStyle(
-                            fontSize: 18.sp,
-                            fontWeight: FontWeight.w700,
-                            color: isSelected ? Colors.white : const Color(0xFF2E2E2E),
-                          ),
+                Expanded(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Left side - Title and Subtitle
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              plan.title,
+                              style: TextStyle(
+                                fontSize: 18.sp,
+                                fontWeight: FontWeight.w700,
+                                color: isSelected ? Colors.white : const Color(0xFF2E2E2E),
+                              ),
+                            ),
+                            if (plan.subtitle != null && plan.subtitle!.isNotEmpty) ...[
+                              SizedBox(height: 2.h),
+                              Text(
+                                plan.subtitle!,
+                                style: TextStyle(
+                                  fontSize: 13.sp,
+                                  fontWeight: FontWeight.w500,
+                                  color: isSelected
+                                      ? Colors.white.withValues(alpha: 0.85)
+                                      : const Color(0xFF666666),
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
-                        if (plan.subtitle != null && plan.subtitle!.isNotEmpty) ...[
-                          SizedBox(height: 4.h),
+                      ),
+
+                      // Right side - Price and Description
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
                           Text(
-                            plan.subtitle!,
+                            plan.displayPrice,
                             style: TextStyle(
-                              fontSize: 14.sp,
+                              fontSize: 18.sp,
+                              fontWeight: FontWeight.w700,
+                              color: isSelected ? Colors.white : const Color(0xFF3538CD),
+                            ),
+                          ),
+                          SizedBox(height: 2.h),
+                          Text(
+                            plan.duration,
+                            style: TextStyle(
+                              fontSize: 13.sp,
                               fontWeight: FontWeight.w500,
                               color: isSelected
-                                  ? Colors.white.withValues(alpha: 0.9)
-                                  : const Color(0xFF595959),
+                                  ? Colors.white.withValues(alpha: 0.85)
+                                  : const Color(0xFF666666),
                             ),
                           ),
                         ],
-                      ],
-                    ),
-                  ),
-
-                  // Right side - Price and Description
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        plan.displayPrice,
-                        style: TextStyle(
-                          fontSize: 18.sp,
-                          fontWeight: FontWeight.w700,
-                          color: isSelected ? Colors.white : const Color(0xFF3538CD),
-                        ),
-                      ),
-                      SizedBox(height: 4.h),
-                      Text(
-                        plan.duration,
-                        style: TextStyle(
-                          fontSize: 14.sp,
-                          fontWeight: FontWeight.w500,
-                          color: isSelected
-                              ? Colors.white.withValues(alpha: 0.9)
-                              : const Color(0xFF595959),
-                        ),
                       ),
                     ],
                   ),
+                ),
+
+                if (!isSelected) ...[
+                  SizedBox(width: 12.w),
+                  // Dropdown icon for unselected plans
+                  Icon(
+                    Icons.keyboard_arrow_down,
+                    color: const Color(0xFF3538CD),
+                    size: 20.sp,
+                  ),
                 ],
-              ),
+              ],
             ),
 
-            SizedBox(width: 12.w),
-
-            // Dropdown icon
-            Icon(
-              Icons.keyboard_arrow_down,
-              color: isSelected ? Colors.white : const Color(0xFF3538CD),
-              size: 24.sp,
-            ),
+            // Features list for selected plan
+            if (isSelected && plan.features.isNotEmpty) ...[
+              SizedBox(height: 16.h),
+              ...plan.features.map((feature) => Padding(
+                    padding: EdgeInsets.only(bottom: 8.h),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.check_circle,
+                          color: Colors.white,
+                          size: 18.sp,
+                        ),
+                        SizedBox(width: 12.w),
+                        Expanded(
+                          child: Text(
+                            feature,
+                            style: TextStyle(
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.white,
+                              height: 1.3,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )),
+            ],
           ],
         ),
       ),

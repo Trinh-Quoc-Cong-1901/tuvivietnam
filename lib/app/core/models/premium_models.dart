@@ -54,6 +54,7 @@ class PremiumPlan {
   final String? badge;
   final String? subtitle;
   final List<PremiumPlanDetailGroup> detailGroups;
+  final List<String> features;
 
   /// ProductDetails từ store (null nếu chưa load hoặc store không available)
   ProductDetails? productDetails;
@@ -71,6 +72,7 @@ class PremiumPlan {
     this.badge,
     this.subtitle,
     required this.detailGroups,
+    this.features = const [],
     this.productDetails,
   });
 
@@ -105,6 +107,7 @@ class PremiumPlan {
       badge: badge,
       subtitle: subtitle,
       detailGroups: detailGroups,
+      features: features,
       productDetails: productDetails ?? this.productDetails,
     );
   }
@@ -116,7 +119,7 @@ class PremiumPlan {
         type: PremiumPlanType.individual,
         title: 'Gói Cá Nhân',
         subtitle: '',
-        price: '79.000₫',
+        price: '79.000 Đ',
         iconPath: 'assets/images/goi1.png',
         gradientColors: [const Color(0xFF6BA0F4), const Color(0xFF2E5BFF)],
         isPopular: true,
@@ -124,6 +127,12 @@ class PremiumPlan {
         originalPrice: 79000,
         discountedPrice: 79000,
         badge: 'Phổ biến',
+        features: [
+          'Tạo lá số và luận giải chi tiết',
+          'Luận giải trọn đời',
+          'Tử vi đại vận 10 năm',
+          'Tử vi tiểu vận trong năm',
+        ],
         detailGroups: [
           PremiumPlanDetailGroup(
             title: '',
@@ -150,15 +159,21 @@ class PremiumPlan {
 
       PremiumPlan(
         type: PremiumPlanType.family,
-        title: 'Gói Gia Đình',
+        title: 'Gói Cá Nhân',
         subtitle: 'Mua 5 tặng 2',
-        price: '299.000₫',
+        price: '299.000 Đ',
         iconPath: 'assets/images/goi2.png',
         gradientColors: [const Color(0xFF9C27B0), const Color(0xFFE91E63)],
         duration: '7 lá số',
         originalPrice: 553000,
         discountedPrice: 299000,
         badge: 'Tiết kiệm 46%',
+        features: [
+          'Tạo lá số và luận giải chi tiết',
+          'Luận giải trọn đời',
+          'Tử vi đại vận 10 năm',
+          'Tử vi tiểu vận trong năm',
+        ],
         detailGroups: [
           PremiumPlanDetailGroup(
             title: '',
@@ -184,13 +199,19 @@ class PremiumPlan {
         type: PremiumPlanType.extended,
         title: 'Gói Mở Rộng',
         subtitle: 'Mua 10 tặng 5',
-        price: '399.000₫',
+        price: '399.000 Đ',
         iconPath: 'assets/images/goi3.png',
         gradientColors: [const Color(0xFFFF9800), const Color(0xFFFF5722)],
         duration: '15 lá số',
         originalPrice: 1185000,
         discountedPrice: 399000,
         badge: 'Tiết kiệm 66%',
+        features: [
+          'Tạo lá số và luận giải chi tiết',
+          'Luận giải trọn đời',
+          'Tử vi đại vận 10 năm',
+          'Tử vi tiểu vận trong năm',
+        ],
         detailGroups: [
           PremiumPlanDetailGroup(
             title: '',
@@ -219,13 +240,19 @@ class PremiumPlan {
         type: PremiumPlanType.lifetime,
         title: 'Gói Trọn Đời',
         subtitle: 'Xem trọn đời',
-        price: '699.000₫',
+        price: '999.000 Đ',
         iconPath: 'assets/images/goi4.png',
         gradientColors: [const Color(0xFF9C27B0), const Color(0xFF673AB7)],
         duration: 'Không giới hạn',
-        originalPrice: 699000,
-        discountedPrice: 699000,
+        originalPrice: 999000,
+        discountedPrice: 999000,
         badge: 'Tốt nhất',
+        features: [
+          'Tạo lá số và luận giải chi tiết',
+          'Luận giải trọn đời',
+          'Tử vi đại vận 10 năm',
+          'Tử vi tiểu vận trong năm',
+        ],
         detailGroups: [
           PremiumPlanDetailGroup(
             title: '',
