@@ -1,422 +1,421 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'dart:developer' as developer;
 
 import '../controllers/premium_upgrade_controller.dart';
-import '../../../core/constants/app_colors.dart';
 import '../../../core/widgets/pattern_background.dart';
+import '../../../core/widgets/custom_back_button.dart';
+import '../../../core/models/premium_models.dart';
 
 class PremiumUpgradeView extends GetView<PremiumUpgradeController> {
   const PremiumUpgradeView({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.primary,
-      body: Stack(
-        children: [
-          // Background layers
-          PatternBackground.utilities(),
-          PatternBackground.utilitiesCircle(),
-          // Content
-          SafeArea(
-            child: Column(
+    developer.log('🏗️ PremiumUpgradeView: Building view...');
+
+    try {
+      return Obx(() {
+        final isLoading = controller.isLoading.value;
+
+        return Stack(
+          children: [
+            // Background with gradient and pattern
+            Stack(
               children: [
-                _buildHeader(),
-                Expanded(
-                  child: Container(
-                    margin: EdgeInsets.all(16.w),
-                    padding: EdgeInsets.all(20.w),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20.r),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildTitle(),
-                        SizedBox(height: 20.h),
-                        Expanded(
-                          child: _buildPremiumPlans(),
-                        ),
-                        SizedBox(height: 20.h),
-                        _buildUpgradeButton(),
+                Container(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Color(0xFF5B7EF4),
+                        Color(0xFF8F6EFF),
                       ],
                     ),
                   ),
                 ),
+                // Top pattern background inside gradient container
+                PatternBackground.topPattern(),
+              ],
+            ),
+            // Main content
+            Scaffold(
+              backgroundColor: Colors.transparent,
+              body: Column(
+                children: [
+                  // Custom header in gradient area
+                  SafeArea(
+                    bottom: false,
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Header with back button and title
+                          Row(
+                            children: [
+                              const TransparentBackButton(),
+                            ],
+                          ),
+
+                          SizedBox(height: 6.h),
+
+                          // Title and subtitle
+                          Text(
+                            'Nâng cấp Premium',
+                            style: TextStyle(
+                              fontSize: 24.sp,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                            ),
+                            textAlign: TextAlign.left,
+                          ),
+
+                          SizedBox(height: 6.h),
+
+                          Text(
+                            'Trải nghiệm tất cả các tính năng của xem lá số tử vi',
+                            style: TextStyle(
+                              fontSize: 18.sp,
+                              fontWeight: FontWeight.w400,
+                              color: Colors.white,
+                            ),
+                            textAlign: TextAlign.left,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+
+                  // White container with plans
+                  Expanded(
+                    child: Container(
+                      width: double.infinity,
+                      padding: EdgeInsets.all(20.w),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.only(
+                          topLeft: Radius.circular(24.r),
+                          topRight: Radius.circular(24.r),
+                        ),
+                      ),
+                      child: Column(
+                        children: [
+                          Expanded(
+                            child: SingleChildScrollView(
+                              physics: const BouncingScrollPhysics(),
+                              child: _buildPremiumPlans(),
+                            ),
+                          ),
+
+                          SizedBox(height: 20.h),
+
+                          _buildUpgradeButton(),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // Loading overlay
+            if (isLoading) ...[
+              Material(
+                color: Colors.transparent,
+                child: Container(
+                  color: Colors.black54,
+                  child: Center(
+                    child: Container(
+                      margin: EdgeInsets.symmetric(horizontal: 40.w),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 32.w,
+                        vertical: 40.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(24.r),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.1),
+                            blurRadius: 20,
+                            offset: const Offset(0, 10),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SizedBox(
+                            width: 56.w,
+                            height: 56.w,
+                            child: CircularProgressIndicator(
+                              valueColor: const AlwaysStoppedAnimation<Color>(
+                                Color(0xFF444CE7),
+                              ),
+                              strokeWidth: 4.w,
+                            ),
+                          ),
+
+                          SizedBox(height: 24.h),
+
+                          Text(
+                            'Đang xử lý thanh toán',
+                            style: TextStyle(
+                              fontSize: 18.sp,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFF2E2E2E),
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+
+                          SizedBox(height: 12.h),
+
+                          Text(
+                            'Vui lòng không thoát hoặc chuyển sang ứng dụng khác',
+                            style: TextStyle(
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.w500,
+                              color: const Color(0xFF757575),
+                              height: 1.4,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        );
+      });
+    } catch (e) {
+      developer.log('❌ PremiumUpgradeView: Build failed: $e');
+      developer.log('❌ Stack trace: ${StackTrace.current}');
+
+      return Scaffold(
+        backgroundColor: const Color(0xFFFFFBF0),
+        body: Center(
+          child: Container(
+            margin: EdgeInsets.all(20.w),
+            padding: EdgeInsets.all(20.w),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16.r),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.error, color: Colors.red, size: 48.sp),
+                SizedBox(height: 16.h),
+                Text(
+                  'Có lỗi xảy ra khi tải trang',
+                  style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600),
+                ),
+                SizedBox(height: 16.h),
+                ElevatedButton(
+                  onPressed: () => Get.back(),
+                  child: const Text('Quay lại'),
+                ),
               ],
             ),
           ),
-          // Loading overlay
-          _buildLoadingOverlay(),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHeader() {
-    return Padding(
-      padding: EdgeInsets.all(16.w),
-      child: Row(
-        children: [
-          IconButton(
-            onPressed: () => Get.back(),
-            icon: Container(
-              padding: EdgeInsets.all(8.w),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(12.r),
-              ),
-              child: Icon(
-                Icons.arrow_back_ios_new,
-                color: Colors.white,
-                size: 20.sp,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              'Nâng cấp Premium',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 20.sp,
-                color: Colors.white,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          SizedBox(width: 48.w), // Balance the back button
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTitle() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Trải nghiệm tất cả các tính năng của xem lá số tử vi',
-          style: TextStyle(
-            fontSize: 16.sp,
-            color: AppColors.textSecondary,
-            fontWeight: FontWeight.w400,
-          ),
         ),
-      ],
-    );
+      );
+    }
   }
 
   Widget _buildPremiumPlans() {
     return Obx(() {
       final plans = controller.premiumPlans;
+      final selectedPlan = controller.selectedPlan;
+      final isLoading = controller.isLoading.value;
 
-      return SingleChildScrollView(
-        child: Column(
-          children: plans.map((plan) => _buildPlanCard(plan)).toList(),
-        ),
+      return Column(
+        children: plans
+            .map(
+              (plan) => Opacity(
+                opacity: isLoading ? 0.5 : 1.0,
+                child: _buildPlanCard(plan, selectedPlan),
+              ),
+            )
+            .toList(),
       );
     });
   }
 
-  Widget _buildPlanCard(Map<String, dynamic> plan) {
-    return Obx(() {
-      final isPopular = plan['isPopular'] == true;
+  Widget _buildPlanCard(PremiumPlan plan, String selectedPlan) {
+    // Convert plan type to string ID for comparison
+    String planId;
+    switch (plan.type) {
+      case PremiumPlanType.individual:
+        planId = 'plan_1';
+        break;
+      case PremiumPlanType.family:
+        planId = 'plan_2';
+        break;
+      case PremiumPlanType.extended:
+        planId = 'plan_3';
+        break;
+      case PremiumPlanType.lifetime:
+        planId = 'plan_4';
+        break;
+    }
 
-      if (isPopular) {
-        // Featured card design for Gói Cá Nhân
-        return Container(
-          margin: EdgeInsets.only(bottom: 12.h),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF6290EE), Color(0xFF5062E5)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(16.r),
+    final isSelected = selectedPlan == planId;
+
+    return GestureDetector(
+      onTap: () => controller.showPlanDetails(planId),
+      child: Container(
+        margin: EdgeInsets.only(bottom: 8.h),
+        padding: EdgeInsets.all(16.w),
+        decoration: BoxDecoration(
+          color: isSelected ? const Color(0xFF444CE7) : Colors.white,
+          borderRadius: BorderRadius.circular(16.r),
+          border: Border.all(
+            color: isSelected ? const Color(0xFF444CE7) : const Color(0xFFE8E8E8),
+            width: 1.w,
           ),
-          child: InkWell(
-            onTap: () => controller.selectPlan(plan['id']),
-            borderRadius: BorderRadius.circular(16.r),
-            child: Padding(
-              padding: EdgeInsets.all(16.w),
-              child: Column(
+        ),
+        child: Row(
+          children: [
+            // Plan badge
+            Image.asset(
+              plan.iconPath,
+              width: 48.w,
+              height: 48.w,
+              fit: BoxFit.contain,
+            ),
+
+            SizedBox(width: 16.w),
+
+            Expanded(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      // Icon
-                      Container(
-                        width: 32.w,
-                        height: 32.w,
-                        decoration: BoxDecoration(
-                          color: Colors.orange,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Center(
-                          child: Text(
-                            '1',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16.sp,
-                            ),
-                          ),
-                        ),
-                      ),
-                      SizedBox(width: 12.w),
-                      // Title and price
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              plan['title'],
-                              style: TextStyle(
-                                fontSize: 18.sp,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white,
-                              ),
-                            ),
-                            Text(
-                              plan['subtitle'],
-                              style: TextStyle(
-                                fontSize: 14.sp,
-                                color: Colors.white.withValues(alpha: 0.9),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      // Price and arrow
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text(
-                            plan['price'],
-                            style: TextStyle(
-                              fontSize: 18.sp,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
-                            ),
-                          ),
-                          Icon(
-                            Icons.keyboard_arrow_up,
-                            color: Colors.white,
-                            size: 24.sp,
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 16.h),
-                  // Features
-                  ...List.generate(
-                    plan['features'].length,
-                    (index) => Padding(
-                      padding: EdgeInsets.only(bottom: 8.h),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.check,
-                            color: Colors.white,
-                            size: 16.sp,
-                          ),
-                          SizedBox(width: 8.w),
-                          Expanded(
-                            child: Text(
-                              plan['features'][index],
-                              style: TextStyle(
-                                fontSize: 14.sp,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      } else {
-        // Simple card design for other plans
-        return Container(
-          margin: EdgeInsets.only(bottom: 12.h),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16.r),
-            border: Border.all(
-              color: AppColors.grey.withValues(alpha: 0.3),
-              width: 1.w,
-            ),
-          ),
-          child: InkWell(
-            onTap: () => controller.selectPlan(plan['id']),
-            borderRadius: BorderRadius.circular(16.r),
-            child: Padding(
-              padding: EdgeInsets.all(16.w),
-              child: Row(
-                children: [
-                  // Icon with number
-                  Container(
-                    width: 32.w,
-                    height: 32.w,
-                    decoration: BoxDecoration(
-                      color: plan['id'] == 'family_5' ? Color(0xFFE3F2FD) :
-                             plan['id'] == 'extended_10' ? Color(0xFFFFF3E0) :
-                             Color(0xFFE8F5E8),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Center(
-                      child: plan['id'] == 'family_5'
-                          ? Icon(Icons.family_restroom, color: Colors.blue, size: 16.sp)
-                          : plan['id'] == 'extended_10'
-                          ? Icon(Icons.extension, color: Colors.orange, size: 16.sp)
-                          : Icon(Icons.all_inclusive, color: Colors.purple, size: 16.sp),
-                    ),
-                  ),
-                  SizedBox(width: 12.w),
-                  // Plan details
+                  // Left side - Title and Subtitle
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          plan['title'],
+                          plan.title,
                           style: TextStyle(
-                            fontSize: 16.sp,
+                            fontSize: 18.sp,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
+                            color: isSelected ? Colors.white : const Color(0xFF2E2E2E),
                           ),
                         ),
-                        if (plan['subtitle'] != null)
+                        if (plan.subtitle != null && plan.subtitle!.isNotEmpty) ...[
+                          SizedBox(height: 4.h),
                           Text(
-                            plan['subtitle'],
+                            plan.subtitle!,
                             style: TextStyle(
-                              fontSize: 12.sp,
-                              color: AppColors.textSecondary,
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.w500,
+                              color: isSelected
+                                  ? Colors.white.withValues(alpha: 0.9)
+                                  : const Color(0xFF595959),
                             ),
                           ),
+                        ],
                       ],
                     ),
                   ),
-                  // Price and count
+
+                  // Right side - Price and Description
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(
-                        plan['price'],
+                        plan.displayPrice,
                         style: TextStyle(
-                          fontSize: 16.sp,
+                          fontSize: 18.sp,
                           fontWeight: FontWeight.w700,
-                          color: plan['id'] == 'family_5' ? Colors.blue :
-                                 plan['id'] == 'extended_10' ? Colors.orange :
-                                 Colors.purple,
+                          color: isSelected ? Colors.white : const Color(0xFF3538CD),
                         ),
                       ),
-                      if (plan['originalPrice'] != null)
-                        Text(
-                          plan['originalPrice'],
-                          style: TextStyle(
-                            fontSize: 12.sp,
-                            color: AppColors.textSecondary,
-                          ),
+                      SizedBox(height: 4.h),
+                      Text(
+                        plan.duration,
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w500,
+                          color: isSelected
+                              ? Colors.white.withValues(alpha: 0.9)
+                              : const Color(0xFF595959),
                         ),
+                      ),
                     ],
                   ),
                 ],
               ),
             ),
-          ),
-        );
-      }
-    });
+
+            SizedBox(width: 12.w),
+
+            // Dropdown icon
+            Icon(
+              Icons.keyboard_arrow_down,
+              color: isSelected ? Colors.white : const Color(0xFF3538CD),
+              size: 24.sp,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _buildUpgradeButton() {
     return Obx(() {
       final isLoading = controller.isLoading.value;
+      final selectedPlan = controller.selectedPlan;
 
-      return SizedBox(
+      String buttonText;
+      bool isEnabled;
+
+      if (isLoading) {
+        buttonText = 'ĐANG XỬ LÝ...';
+        isEnabled = false;
+      } else {
+        buttonText = 'ĐĂNG KÝ NGAY';
+        isEnabled = selectedPlan.isNotEmpty;
+      }
+
+      return Container(
         width: double.infinity,
         height: 56.h,
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [Color(0xFF444CE7), Color(0xFF5B5FED)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(24.r),
+        ),
         child: ElevatedButton(
-          onPressed: isLoading ? null : controller.handleUpgrade,
+          onPressed: isEnabled ? controller.handleUpgrade : null,
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary,
+            backgroundColor: Colors.transparent,
+            shadowColor: Colors.transparent,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(24.r),
             ),
-            elevation: 0,
+            padding: EdgeInsets.zero,
+            disabledBackgroundColor: Colors.transparent,
           ),
-          child: isLoading
-              ? CircularProgressIndicator(
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                  strokeWidth: 2.w,
-                )
-              : Text(
-                  'ĐĂNG KÝ NGAY',
-                  style: TextStyle(
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                  ),
-                ),
-        ),
-      );
-    });
-  }
-
-  Widget _buildLoadingOverlay() {
-    return Obx(() {
-      if (!controller.isLoading.value) return const SizedBox.shrink();
-
-      return Container(
-        color: Colors.black54,
-        child: Center(
-          child: Container(
-            margin: EdgeInsets.symmetric(horizontal: 40.w),
-            padding: EdgeInsets.all(32.w),
-            decoration: BoxDecoration(
+          child: Text(
+            buttonText,
+            style: TextStyle(
+              fontSize: 16.sp,
+              fontWeight: FontWeight.w700,
               color: Colors.white,
-              borderRadius: BorderRadius.circular(24.r),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(
-                  width: 56.w,
-                  height: 56.w,
-                  child: CircularProgressIndicator(
-                    valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
-                    strokeWidth: 4.w,
-                  ),
-                ),
-                SizedBox(height: 24.h),
-                Text(
-                  'Đang xử lý thanh toán',
-                  style: TextStyle(
-                    fontSize: 18.sp,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                SizedBox(height: 12.h),
-                Text(
-                  'Vui lòng không thoát hoặc chuyển sang ứng dụng khác',
-                  style: TextStyle(
-                    fontSize: 14.sp,
-                    color: AppColors.textSecondary,
-                    height: 1.4,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ],
             ),
           ),
         ),

@@ -1,79 +1,83 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import '../../../core/models/premium_models.dart';
 
 class PremiumUpgradeController extends GetxController {
   // Observable variables
   final RxBool isLoading = false.obs;
-  final RxString selectedPlan = ''.obs;
+  final Rx<PremiumPlanType?> selectedPlanType = Rx<PremiumPlanType?>(null);
   final RxString source = ''.obs;
 
-  // Premium plans data (simplified)
-  final RxList<Map<String, dynamic>> premiumPlans = <Map<String, dynamic>>[
-    {
-      'id': 'individual',
-      'title': 'Gói Cá Nhân',
-      'price': '79.000 Đ',
-      'subtitle': '1 lá số',
-      'features': [
-        'Tạo lá số và luận giải chi tiết',
-        'Luận giải trọn đời',
-        'Tử vi đại vận 10 năm',
-        'Tử vi tiểu vận trong năm'
-      ],
-      'isPopular': true,
-    },
-    {
-      'id': 'family_5',
-      'title': 'Gói Gia Đình',
-      'price': '299.000 Đ',
-      'subtitle': 'Mua 5 tặng 2',
-      'originalPrice': '7 lá số',
-      'features': [],
-      'isPopular': false,
-    },
-    {
-      'id': 'extended_10',
-      'title': 'Gói Mở Rộng',
-      'price': '399.000 Đ',
-      'subtitle': 'Mua 10 tặng 5',
-      'originalPrice': '15 lá số',
-      'features': [],
-      'isPopular': false,
-    },
-    {
-      'id': 'lifetime',
-      'title': 'Gói Trọn Đời',
-      'price': '999.000 Đ',
-      'subtitle': 'Xem trọn đời',
-      'originalPrice': 'Không giới hạn',
-      'features': [],
-      'isPopular': false,
-    },
-  ].obs;
+  // Premium plans data
+  final RxList<PremiumPlan> premiumPlans = PremiumPlan.getDefaultPlans().obs;
 
   @override
   void onInit() {
     super.onInit();
+    print('🚀 PremiumUpgradeController: Initializing...');
 
-    // Get source from arguments
-    final args = Get.arguments as Map<String, dynamic>?;
-    source.value = args?['source'] as String? ?? '';
+    try {
+      // Get source from arguments
+      final args = Get.arguments as Map<String, dynamic>?;
+      source.value = args?['source'] as String? ?? '';
+      print('🚀 PremiumUpgradeController: Source = ${source.value}');
 
-    // Set default selected plan
-    selectedPlan.value = 'individual';
+      // Set default selected plan to individual plan
+      selectedPlanType.value = PremiumPlanType.individual;
+      print('🚀 PremiumUpgradeController: Default plan selected = ${selectedPlanType.value}');
+
+      print('✅ PremiumUpgradeController: Initialization completed successfully');
+    } catch (e) {
+      print('❌ PremiumUpgradeController: Initialization failed: $e');
+      print('❌ Stack trace: ${StackTrace.current}');
+    }
+  }
+
+  // Helper property to get selected plan as string for backward compatibility
+  String get selectedPlan {
+    switch (selectedPlanType.value) {
+      case PremiumPlanType.individual:
+        return 'plan_1';
+      case PremiumPlanType.family:
+        return 'plan_2';
+      case PremiumPlanType.extended:
+        return 'plan_3';
+      case PremiumPlanType.lifetime:
+        return 'plan_4';
+      case null:
+        return '';
+    }
   }
 
   void selectPlan(String planId) {
-    selectedPlan.value = planId;
+    switch (planId) {
+      case 'plan_1':
+        selectedPlanType.value = PremiumPlanType.individual;
+        break;
+      case 'plan_2':
+        selectedPlanType.value = PremiumPlanType.family;
+        break;
+      case 'plan_3':
+        selectedPlanType.value = PremiumPlanType.extended;
+        break;
+      case 'plan_4':
+        selectedPlanType.value = PremiumPlanType.lifetime;
+        break;
+      default:
+        selectedPlanType.value = null;
+    }
   }
 
-  Map<String, dynamic>? get currentSelectedPlan {
+  PremiumPlan? get currentSelectedPlan {
+    if (selectedPlanType.value == null) return null;
     return premiumPlans.firstWhereOrNull(
-      (plan) => plan['id'] == selectedPlan.value,
+      (plan) => plan.type == selectedPlanType.value,
     );
   }
 
   void handleUpgrade() {
-    if (selectedPlan.value.isEmpty) return;
+    if (selectedPlanType.value == null) return;
 
     isLoading.value = true;
 
@@ -93,8 +97,213 @@ class PremiumUpgradeController extends GetxController {
     });
   }
 
-  @override
-  void onClose() {
-    super.onClose();
+  /// Show plan details bottom sheet
+  void showPlanDetails(String planId) {
+    try {
+      // Convert string planId to PremiumPlanType
+      PremiumPlanType? planType;
+      switch (planId) {
+        case 'plan_1':
+          planType = PremiumPlanType.individual;
+          break;
+        case 'plan_2':
+          planType = PremiumPlanType.family;
+          break;
+        case 'plan_3':
+          planType = PremiumPlanType.extended;
+          break;
+        case 'plan_4':
+          planType = PremiumPlanType.lifetime;
+          break;
+      }
+
+      if (planType == null) {
+        print('Invalid plan ID: $planId');
+        return;
+      }
+
+      final plan = premiumPlans.firstWhere(
+        (plan) => plan.type == planType,
+      );
+
+      Get.bottomSheet(
+        _buildPlanDetailsSheet(plan),
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
+      );
+    } catch (e) {
+      print('Plan not found: $planId');
+    }
   }
+
+  /// Build plan details bottom sheet
+  Widget _buildPlanDetailsSheet(PremiumPlan plan) {
+    return Container(
+      height: Get.height * 0.7,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(24.r),
+        ),
+      ),
+      child: Column(
+        children: [
+          // Handle bar
+          Container(
+            margin: EdgeInsets.only(top: 8.h),
+            width: 40.w,
+            height: 4.h,
+            decoration: BoxDecoration(
+              color: Colors.grey[300],
+              borderRadius: BorderRadius.circular(2.r),
+            ),
+          ),
+
+          // Header
+          Padding(
+            padding: EdgeInsets.all(20.w),
+            child: Row(
+              children: [
+                Image.asset(
+                  plan.iconPath,
+                  width: 48.w,
+                  height: 48.w,
+                ),
+                SizedBox(width: 16.w),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        plan.title,
+                        style: TextStyle(
+                          fontSize: 20.sp,
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFF2E2E2E),
+                        ),
+                      ),
+                      Text(
+                        '${plan.displayPrice} • ${plan.duration}',
+                        style: TextStyle(
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w600,
+                          color: const Color(0xFF3538CD),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  onPressed: () => Get.back(),
+                  icon: const Icon(Icons.close),
+                ),
+              ],
+            ),
+          ),
+
+          Divider(height: 1.h, color: Colors.grey[200]),
+
+          // Content
+          Expanded(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.all(20.w),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final group in plan.detailGroups) ...[
+                    if (group.title.isNotEmpty) ...[
+                      Text(
+                        group.title,
+                        style: TextStyle(
+                          fontSize: 18.sp,
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFF2E2E2E),
+                        ),
+                      ),
+                      SizedBox(height: 12.h),
+                    ],
+                    for (final item in group.items) ...[
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            margin: EdgeInsets.only(top: 6.h, right: 12.w),
+                            width: 6.w,
+                            height: 6.w,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFF4CAF50),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          Expanded(
+                            child: Text(
+                              item.content,
+                              style: TextStyle(
+                                fontSize: 15.sp,
+                                fontWeight: FontWeight.w400,
+                                color: const Color(0xFF2E2E2E),
+                                height: 1.5,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 8.h),
+                    ],
+                    SizedBox(height: 16.h),
+                  ],
+                ],
+              ),
+            ),
+          ),
+
+          // Bottom button
+          Padding(
+            padding: EdgeInsets.all(20.w),
+            child: SizedBox(
+              width: double.infinity,
+              height: 48.h,
+              child: ElevatedButton(
+                onPressed: () {
+                  Get.back();
+                  // Convert PremiumPlanType back to string ID for selectPlan method
+                  String planId;
+                  switch (plan.type) {
+                    case PremiumPlanType.individual:
+                      planId = 'plan_1';
+                      break;
+                    case PremiumPlanType.family:
+                      planId = 'plan_2';
+                      break;
+                    case PremiumPlanType.extended:
+                      planId = 'plan_3';
+                      break;
+                    case PremiumPlanType.lifetime:
+                      planId = 'plan_4';
+                      break;
+                  }
+                  selectPlan(planId);
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF444CE7),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(24.r),
+                  ),
+                ),
+                child: Text(
+                  'Chọn ${plan.title}',
+                  style: TextStyle(
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
 }
