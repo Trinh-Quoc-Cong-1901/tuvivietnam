@@ -276,7 +276,9 @@ class PremiumUpgradeView extends GetView<PremiumUpgradeController> {
 
     return GestureDetector(
       onTap: () => controller.togglePlan(planId),
-      child: Container(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
         margin: EdgeInsets.only(bottom: 8.h),
         padding: EdgeInsets.all(16.w),
         decoration: BoxDecoration(
@@ -307,8 +309,10 @@ class PremiumUpgradeView extends GetView<PremiumUpgradeController> {
           children: [
             Row(
               children: [
-                // Plan number badge
-                Container(
+                // Plan number badge with animation
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeInOut,
                   width: 44.w,
                   height: 44.w,
                   decoration: BoxDecoration(
@@ -316,15 +320,26 @@ class PremiumUpgradeView extends GetView<PremiumUpgradeController> {
                         ? Colors.white.withValues(alpha: 0.2)
                         : const Color(0xFFF5F5F5),
                     shape: BoxShape.circle,
+                    boxShadow: isSelected
+                        ? [
+                            BoxShadow(
+                              color: Colors.white.withValues(alpha: 0.3),
+                              blurRadius: 8,
+                              spreadRadius: 2,
+                            ),
+                          ]
+                        : null,
                   ),
                   child: Center(
-                    child: Text(
-                      planNumber.toString(),
+                    child: AnimatedDefaultTextStyle(
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeInOut,
                       style: TextStyle(
                         fontSize: 18.sp,
                         fontWeight: FontWeight.w700,
                         color: isSelected ? Colors.white : const Color(0xFF666666),
                       ),
+                      child: Text(planNumber.toString()),
                     ),
                   ),
                 ),
@@ -341,18 +356,21 @@ class PremiumUpgradeView extends GetView<PremiumUpgradeController> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              plan.title,
+                            AnimatedDefaultTextStyle(
+                              duration: const Duration(milliseconds: 300),
+                              curve: Curves.easeInOut,
                               style: TextStyle(
                                 fontSize: 18.sp,
                                 fontWeight: FontWeight.w700,
                                 color: isSelected ? Colors.white : const Color(0xFF2E2E2E),
                               ),
+                              child: Text(plan.title),
                             ),
                             if (plan.subtitle != null && plan.subtitle!.isNotEmpty) ...[
                               SizedBox(height: 2.h),
-                              Text(
-                                plan.subtitle!,
+                              AnimatedDefaultTextStyle(
+                                duration: const Duration(milliseconds: 300),
+                                curve: Curves.easeInOut,
                                 style: TextStyle(
                                   fontSize: 13.sp,
                                   fontWeight: FontWeight.w500,
@@ -360,6 +378,7 @@ class PremiumUpgradeView extends GetView<PremiumUpgradeController> {
                                       ? Colors.white.withValues(alpha: 0.85)
                                       : const Color(0xFF666666),
                                 ),
+                                child: Text(plan.subtitle!),
                               ),
                             ],
                           ],
@@ -370,17 +389,20 @@ class PremiumUpgradeView extends GetView<PremiumUpgradeController> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Text(
-                            plan.displayPrice,
+                          AnimatedDefaultTextStyle(
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.easeInOut,
                             style: TextStyle(
                               fontSize: 18.sp,
                               fontWeight: FontWeight.w700,
                               color: isSelected ? Colors.white : const Color(0xFF3538CD),
                             ),
+                            child: Text(plan.displayPrice),
                           ),
                           SizedBox(height: 2.h),
-                          Text(
-                            plan.duration,
+                          AnimatedDefaultTextStyle(
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.easeInOut,
                             style: TextStyle(
                               fontSize: 13.sp,
                               fontWeight: FontWeight.w500,
@@ -388,6 +410,7 @@ class PremiumUpgradeView extends GetView<PremiumUpgradeController> {
                                   ? Colors.white.withValues(alpha: 0.85)
                                   : const Color(0xFF666666),
                             ),
+                            child: Text(plan.duration),
                           ),
                         ],
                       ),
@@ -396,43 +419,99 @@ class PremiumUpgradeView extends GetView<PremiumUpgradeController> {
                 ),
 
                 SizedBox(width: 12.w),
-                // Expand/collapse icon
-                Icon(
-                  isSelected ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                  color: isSelected ? Colors.white : const Color(0xFF3538CD),
-                  size: 20.sp,
+                // Expand/collapse icon with rotation animation
+                AnimatedRotation(
+                  turns: isSelected ? 0.5 : 0.0, // 0.5 = 180 degrees
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeInOut,
+                  child: TweenAnimationBuilder<Color?>(
+                    tween: ColorTween(
+                      begin: const Color(0xFF3538CD),
+                      end: isSelected ? Colors.white : const Color(0xFF3538CD),
+                    ),
+                    duration: const Duration(milliseconds: 300),
+                    builder: (context, color, child) {
+                      return Icon(
+                        Icons.keyboard_arrow_down,
+                        color: color,
+                        size: 20.sp,
+                      );
+                    },
+                  ),
                 ),
               ],
             ),
 
-            // Features list for selected plan
-            if (isSelected && plan.features.isNotEmpty) ...[
-              SizedBox(height: 16.h),
-              ...plan.features.map((feature) => Padding(
-                    padding: EdgeInsets.only(bottom: 8.h),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.check_circle,
-                          color: Colors.white,
-                          size: 18.sp,
-                        ),
-                        SizedBox(width: 12.w),
-                        Expanded(
-                          child: Text(
-                            feature,
-                            style: TextStyle(
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.white,
-                              height: 1.3,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  )),
-            ],
+            // Features list for selected plan with animation
+            AnimatedSize(
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeInOut,
+              child: AnimatedOpacity(
+                opacity: isSelected ? 1.0 : 0.0,
+                duration: const Duration(milliseconds: 200),
+                child: isSelected && plan.features.isNotEmpty
+                    ? Column(
+                        children: [
+                          SizedBox(height: 16.h),
+                          ...plan.features.asMap().entries.map((entry) {
+                            final index = entry.key;
+                            final feature = entry.value;
+                            return AnimatedContainer(
+                              duration: Duration(milliseconds: 300 + (index * 100)),
+                              curve: Curves.easeOutBack,
+                              transform: Matrix4.translationValues(
+                                isSelected ? 0 : -20,
+                                0,
+                                0,
+                              ),
+                              child: Padding(
+                                padding: EdgeInsets.only(bottom: 8.h),
+                                child: Row(
+                                  children: [
+                                    TweenAnimationBuilder<double>(
+                                      tween: Tween<double>(
+                                        begin: 0.0,
+                                        end: isSelected ? 1.0 : 0.0,
+                                      ),
+                                      duration: Duration(milliseconds: 400 + (index * 100)),
+                                      curve: Curves.elasticOut,
+                                      builder: (context, value, child) {
+                                        return Transform.scale(
+                                          scale: value,
+                                          child: Icon(
+                                            Icons.check_circle,
+                                            color: Colors.white,
+                                            size: 18.sp,
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                    SizedBox(width: 12.w),
+                                    Expanded(
+                                      child: AnimatedOpacity(
+                                        opacity: isSelected ? 1.0 : 0.0,
+                                        duration: Duration(milliseconds: 500 + (index * 100)),
+                                        child: Text(
+                                          feature,
+                                          style: TextStyle(
+                                            fontSize: 14.sp,
+                                            fontWeight: FontWeight.w500,
+                                            color: Colors.white,
+                                            height: 1.3,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          }),
+                        ],
+                      )
+                    : const SizedBox.shrink(),
+              ),
+            ),
           ],
         ),
       ),
