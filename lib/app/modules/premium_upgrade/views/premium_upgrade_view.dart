@@ -282,14 +282,7 @@ class PremiumUpgradeView extends GetView<PremiumUpgradeController> {
         margin: EdgeInsets.only(bottom: 8.h),
         padding: EdgeInsets.all(16.w),
         decoration: BoxDecoration(
-          gradient: isSelected
-              ? LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: plan.gradientColors,
-                )
-              : null,
-          color: isSelected ? null : Colors.white,
+          color: isSelected ? const Color(0xFF444CE7) : Colors.white,
           borderRadius: BorderRadius.circular(16.r),
           border: Border.all(
             color: isSelected ? Colors.transparent : const Color(0xFFE8E8E8),
@@ -298,7 +291,7 @@ class PremiumUpgradeView extends GetView<PremiumUpgradeController> {
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: plan.gradientColors.first.withValues(alpha: 0.3),
+                    color: const Color(0xFF444CE7).withValues(alpha: 0.3),
                     blurRadius: 12,
                     offset: const Offset(0, 6),
                   ),
@@ -479,7 +472,7 @@ class PremiumUpgradeView extends GetView<PremiumUpgradeController> {
                                         return Transform.scale(
                                           scale: value,
                                           child: Icon(
-                                            Icons.check_circle,
+                                            Icons.check,
                                             color: Colors.white,
                                             size: 18.sp,
                                           ),
