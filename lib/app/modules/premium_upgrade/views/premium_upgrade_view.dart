@@ -275,7 +275,7 @@ class PremiumUpgradeView extends GetView<PremiumUpgradeController> {
     final isSelected = selectedPlan == planId;
 
     return GestureDetector(
-      onTap: () => controller.selectPlan(planId),
+      onTap: () => controller.togglePlan(planId),
       child: Container(
         margin: EdgeInsets.only(bottom: 8.h),
         padding: EdgeInsets.all(16.w),
@@ -395,15 +395,13 @@ class PremiumUpgradeView extends GetView<PremiumUpgradeController> {
                   ),
                 ),
 
-                if (!isSelected) ...[
-                  SizedBox(width: 12.w),
-                  // Dropdown icon for unselected plans
-                  Icon(
-                    Icons.keyboard_arrow_down,
-                    color: const Color(0xFF3538CD),
-                    size: 20.sp,
-                  ),
-                ],
+                SizedBox(width: 12.w),
+                // Expand/collapse icon
+                Icon(
+                  isSelected ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                  color: isSelected ? Colors.white : const Color(0xFF3538CD),
+                  size: 20.sp,
+                ),
               ],
             ),
 
@@ -452,20 +450,26 @@ class PremiumUpgradeView extends GetView<PremiumUpgradeController> {
       if (isLoading) {
         buttonText = 'ĐANG XỬ LÝ...';
         isEnabled = false;
+      } else if (selectedPlan.isEmpty) {
+        buttonText = 'CHỌN GÓI ĐỂ TIẾP TỤC';
+        isEnabled = false;
       } else {
         buttonText = 'ĐĂNG KÝ NGAY';
-        isEnabled = selectedPlan.isNotEmpty;
+        isEnabled = true;
       }
 
       return Container(
         width: double.infinity,
         height: 56.h,
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFF444CE7), Color(0xFF5B5FED)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
+          gradient: isEnabled
+              ? const LinearGradient(
+                  colors: [Color(0xFF444CE7), Color(0xFF5B5FED)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                )
+              : null,
+          color: isEnabled ? null : const Color(0xFFE0E0E0),
           borderRadius: BorderRadius.circular(24.r),
         ),
         child: ElevatedButton(
@@ -484,7 +488,7 @@ class PremiumUpgradeView extends GetView<PremiumUpgradeController> {
             style: TextStyle(
               fontSize: 16.sp,
               fontWeight: FontWeight.w700,
-              color: Colors.white,
+              color: isEnabled ? Colors.white : const Color(0xFF9E9E9E),
             ),
           ),
         ),

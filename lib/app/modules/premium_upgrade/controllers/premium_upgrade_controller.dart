@@ -69,6 +69,32 @@ class PremiumUpgradeController extends GetxController {
     }
   }
 
+  void togglePlan(String planId) {
+    // Convert planId to PremiumPlanType
+    PremiumPlanType? planType;
+    switch (planId) {
+      case 'plan_1':
+        planType = PremiumPlanType.individual;
+        break;
+      case 'plan_2':
+        planType = PremiumPlanType.family;
+        break;
+      case 'plan_3':
+        planType = PremiumPlanType.extended;
+        break;
+      case 'plan_4':
+        planType = PremiumPlanType.lifetime;
+        break;
+    }
+
+    // If current plan is already selected, deselect it. Otherwise select it.
+    if (selectedPlanType.value == planType) {
+      selectedPlanType.value = null;
+    } else {
+      selectedPlanType.value = planType;
+    }
+  }
+
   PremiumPlan? get currentSelectedPlan {
     if (selectedPlanType.value == null) return null;
     return premiumPlans.firstWhereOrNull(
@@ -77,7 +103,16 @@ class PremiumUpgradeController extends GetxController {
   }
 
   void handleUpgrade() {
-    if (selectedPlanType.value == null) return;
+    if (selectedPlanType.value == null) {
+      Get.snackbar(
+        'Thông báo',
+        'Vui lòng chọn một gói premium để tiếp tục',
+        snackPosition: SnackPosition.TOP,
+        backgroundColor: const Color(0xFFFFA726),
+        colorText: Colors.white,
+      );
+      return;
+    }
 
     isLoading.value = true;
 
