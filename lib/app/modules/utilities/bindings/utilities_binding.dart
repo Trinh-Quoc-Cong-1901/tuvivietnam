@@ -7,9 +7,9 @@ import '../controllers/utilities_controller.dart';
 class UtilitiesBinding extends Bindings {
   @override
   void dependencies() {
-    // Initialize UtilitiesController when UtilitiesView is loaded
-    Get.lazyPut<UtilitiesController>(
-      () => UtilitiesController(),
+    // Initialize UtilitiesController immediately to avoid reactive issues
+    Get.put<UtilitiesController>(
+      UtilitiesController(),
     );
   }
 }

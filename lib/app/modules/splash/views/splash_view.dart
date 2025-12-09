@@ -31,6 +31,14 @@ class SplashView extends GetView<SplashController> {
                 height: 800.h,
                 fit: BoxFit.cover,
                 opacity: const AlwaysStoppedAnimation(0.3),
+                errorBuilder: (context, error, stackTrace) {
+                  print('❌ Pattern image (top) failed to load: $error');
+                  return Container(
+                    width: double.infinity,
+                    height: 800.h,
+                    color: Colors.white.withOpacity(0.1),
+                  );
+                },
               ),
             ),
             // Decorative pattern at bottom
@@ -46,6 +54,14 @@ class SplashView extends GetView<SplashController> {
                   height: 800.h,
                   fit: BoxFit.cover,
                   opacity: const AlwaysStoppedAnimation(0.3),
+                  errorBuilder: (context, error, stackTrace) {
+                    print('❌ Pattern image (bottom) failed to load: $error');
+                    return Container(
+                      width: double.infinity,
+                      height: 800.h,
+                      color: Colors.white.withOpacity(0.1),
+                    );
+                  },
                 ),
               ),
             ),

@@ -15,9 +15,9 @@ class HoroscopeView extends GetView<HoroscopeController> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.primary,
-      body: RefreshIndicator(
+    return Container(
+      color: AppColors.primary,
+      child: RefreshIndicator(
         onRefresh: controller.refreshData,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -65,16 +65,28 @@ class HoroscopeView extends GetView<HoroscopeController> {
             ),
           ),
           SizedBox(height: 4.h),
-          Obx(
-            () => Text(
+          Obx(() {
+            // Safety check for controller availability
+            if (!Get.isRegistered<HoroscopeController>()) {
+              return Text(
+                'Xin chào!',
+                style: TextStyle(
+                  fontSize: 18.sp,
+                  color: AppColors.white,
+                  fontWeight: FontWeight.w700,
+                ),
+              );
+            }
+
+            return Text(
               'Xin chào, ${controller.userName.value}!',
               style: TextStyle(
                 fontSize: 18.sp,
                 color: AppColors.white,
                 fontWeight: FontWeight.w700,
               ),
-            ),
-          ),
+            );
+          }),
         ],
       ),
     );
@@ -84,19 +96,31 @@ class HoroscopeView extends GetView<HoroscopeController> {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w),
       child: Obx(() {
+        // Safety check for controller availability
+        if (!Get.isRegistered<HoroscopeController>()) {
+          return const SizedBox.shrink();
+        }
+
         final sheet = controller.activeSheet.value;
         return ActiveSheetCard(
           sheet: sheet,
           genderLabel: controller.genderLabel(sheet.gender),
-          onUpgradeTap: () {
-            // Navigate to premium upgrade screen
-            Get.toNamed(Routes.PREMIUM_UPGRADE, arguments: {
-              'source': 'horoscope_card'
-            });
-          },
+          onUpgradeTap: _navigateToUpgrade,
         );
       }),
     );
+  }
+
+  // Extract navigation logic outside Obx to avoid reactive conflicts
+  void _navigateToUpgrade() {
+    try {
+      // Navigate to premium upgrade screen
+      Get.toNamed(Routes.PREMIUM_UPGRADE, arguments: {
+        'source': 'horoscope_card'
+      });
+    } catch (e) {
+      print('❌ Navigation to premium upgrade failed: $e');
+    }
   }
 
   Widget _buildSheetListSection() {
@@ -153,6 +177,11 @@ class HoroscopeView extends GetView<HoroscopeController> {
             ),
             SizedBox(height: 12.h),
             Obx(() {
+              // Safety check for controller availability
+              if (!Get.isRegistered<HoroscopeController>()) {
+                return const SizedBox.shrink();
+              }
+
               // Use a concrete list to register Rx dependency inside Obx
               final sheets = controller.savedSheets.toList();
               return SavedSheetsList(
@@ -171,12 +200,6 @@ class HoroscopeView extends GetView<HoroscopeController> {
     return PremiumCardWidget(
       remainingFreeReadings: 3,
       status: PremiumStatus.free,
-      onUpgradeTap: () {
-        // Navigate to premium upgrade screen
-        Get.toNamed(Routes.PREMIUM_UPGRADE, arguments: {
-          'source': 'premium_card'
-        });
-      },
     );
   }
 

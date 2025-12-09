@@ -5,6 +5,6 @@ import '../controllers/compatibility_controller.dart';
 class CompatibilityBinding extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut<CompatibilityController>(() => CompatibilityController());
+    Get.put<CompatibilityController>(CompatibilityController());
   }
 }

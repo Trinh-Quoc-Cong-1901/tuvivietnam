@@ -12,9 +12,9 @@ class UtilitiesView extends GetView<UtilitiesController> {
   const UtilitiesView({super.key});
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.primary,
-      body: RefreshIndicator(
+    return Container(
+      color: AppColors.primary,
+      child: RefreshIndicator(
         onRefresh: controller.refreshData,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),

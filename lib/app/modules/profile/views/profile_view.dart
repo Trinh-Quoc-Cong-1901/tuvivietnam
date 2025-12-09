@@ -13,9 +13,9 @@ class ProfileView extends GetView<ProfileController> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.primary,
-      body: Stack(
+    return Container(
+      color: AppColors.primary,
+      child: Stack(
         children: [
           // Pattern background
           PatternBackground.eventCountdown(),
@@ -40,11 +40,7 @@ class ProfileView extends GetView<ProfileController> {
                           SizedBox(height: 60.h), // Space for positioned avatar
                           _buildUserInfo(),
                           SizedBox(height: 20.h),
-                          Obx(() => PremiumCardWidget(
-                            remainingFreeReadings: controller.remainingFreeReadings.value,
-                            onUpgradeTap: controller.handleStateTransition,
-                            status: controller.premiumStatus.value,
-                          )),
+                          _buildPremiumCard(),
                           SizedBox(height: 20.h),
                           _buildAccountDetails(),
                           SizedBox(height: 20.h),
@@ -194,6 +190,21 @@ class ProfileView extends GetView<ProfileController> {
         ],
       ),
     );
+  }
+
+  /// Build premium card with separated reactive data
+  Widget _buildPremiumCard() {
+    return Obx(() {
+      // Extract reactive values outside navigation context
+      final remainingReadings = controller.remainingFreeReadings.value;
+      final status = controller.premiumStatus.value;
+
+      // Return non-reactive widget with navigation capability
+      return PremiumCardWidget(
+        remainingFreeReadings: remainingReadings,
+        status: status,
+      );
+    });
   }
 
   /// Build logout button

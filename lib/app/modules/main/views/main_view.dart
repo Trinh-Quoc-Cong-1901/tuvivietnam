@@ -15,20 +15,36 @@ class MainView extends GetView<MainController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Obx(() => IndexedStack(
-        index: controller.tabIndex.value,
-        children: const [
-          HoroscopeView(),      // 0: Luận giải
-          CompatibilityView(),  // 1: Tương hợp
-          UtilitiesView(),      // 2: Tiện ích
-          ProfileView(),        // 3: Cá nhân
-        ],
-      )),
-      bottomNavigationBar: Obx(() => _buildBottomNavBar()),
+      body: Obx(() {
+        // Safety check for controller availability
+        if (!Get.isRegistered<MainController>()) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        return IndexedStack(
+          index: controller.tabIndex.value,
+          children: const [
+            HoroscopeView(),      // 0: Luận giải
+            CompatibilityView(),  // 1: Tương hợp
+            UtilitiesView(),      // 2: Tiện ích
+            ProfileView(),        // 3: Cá nhân
+          ],
+        );
+      }),
+      bottomNavigationBar: Obx(() {
+        // Ensure controller is properly initialized before building bottom nav
+        if (!Get.isRegistered<MainController>()) {
+          return const SizedBox.shrink();
+        }
+        return _buildBottomNavBar();
+      }),
     );
   }
 
   Widget _buildBottomNavBar() {
+    // Get current tab index once to avoid multiple reactive calls
+    final currentIndex = controller.tabIndex.value;
+
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -54,7 +70,7 @@ class MainView extends GetView<MainController> {
                       iconPath: 'assets/icons/luangiai.png',
                       activeIconPath: 'assets/icons/luangiaichon.png',
                       label: 'Luận giải',
-                      isActive: controller.tabIndex.value == 0,
+                      isActive: currentIndex == 0,
                     ),
                   ),
                   Expanded(
@@ -63,7 +79,7 @@ class MainView extends GetView<MainController> {
                       iconPath: 'assets/icons/tuonghop.png',
                       activeIconPath: 'assets/icons/tuonghopchon.png',
                       label: 'Tương hợp',
-                      isActive: controller.tabIndex.value == 1,
+                      isActive: currentIndex == 1,
                     ),
                   ),
                   Expanded(
@@ -72,7 +88,7 @@ class MainView extends GetView<MainController> {
                       iconPath: 'assets/icons/tienich.png',
                       activeIconPath: 'assets/icons/tienichchon.png',
                       label: 'Tiện ích',
-                      isActive: controller.tabIndex.value == 2,
+                      isActive: currentIndex == 2,
                     ),
                   ),
                   Expanded(
@@ -81,7 +97,7 @@ class MainView extends GetView<MainController> {
                       iconPath: 'assets/icons/canhan.png',
                       activeIconPath: 'assets/icons/canhanchon.png',
                       label: 'Cá nhân',
-                      isActive: controller.tabIndex.value == 3,
+                      isActive: currentIndex == 3,
                     ),
                   ),
                 ],
@@ -91,7 +107,7 @@ class MainView extends GetView<MainController> {
                 duration: const Duration(milliseconds: 300),
                 curve: Curves.easeInOut,
                 bottom: 0,
-                left: _getIndicatorLeft(),
+                left: _getIndicatorLeft(currentIndex),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 300),
                   curve: Curves.easeInOut,
@@ -110,12 +126,12 @@ class MainView extends GetView<MainController> {
     );
   }
 
-  double _getIndicatorLeft() {
+  double _getIndicatorLeft(int tabIndex) {
     // Calculate position relative to container (including padding area)
     final screenWidth = Get.width;
     final tabWidth = screenWidth / 4; // Full screen width divided by 4 tabs
 
-    return (controller.tabIndex.value * tabWidth); // Offset by container padding
+    return (tabIndex * tabWidth); // Offset by container padding
   }
 
   double _getIndicatorWidth() {

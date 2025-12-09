@@ -50,8 +50,12 @@ class OnboardingController extends GetxController {
     await StorageService.markOnboardingCompleted();
     await StorageService.markAppOpened();
 
-    // Navigate to utilities/main screen after onboarding
-    Get.offAllNamed('/utilities');
+    // Use StorageService logic to determine next route
+    String nextRoute = StorageService.getNextRoute();
+    print('🎯 Onboarding completed, navigating to: $nextRoute');
+
+    // Navigate based on user state (should be /login since user hasn't logged in yet)
+    Get.offAllNamed(nextRoute);
   }
 
   void onNextPressed() {

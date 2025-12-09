@@ -108,24 +108,61 @@ class UtilitiesController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    print('🚀 UtilitiesController onInit started');
+
     _eventApiService = EventApiService();
-    initializeData();
+
+    // Initialize lightweight data first (non-blocking)
+    updateAttendanceProgress();
     startTetCountdown();
 
-    // Test API sau 2 giây
-    Future.delayed(Duration(seconds: 2), () {
-      testApiCall();
+    // Delay heavy operations to not block navigation
+    Future.delayed(const Duration(milliseconds: 500), () {
+      print('🔄 Starting delayed initialization...');
+      _initializeHeavyData();
     });
+
+    print('✅ UtilitiesController onInit completed (lightweight)');
   }
 
-  /// Initialize all data when controller loads
-  /// Khởi tạo tất cả dữ liệu khi controller load
+  /// Initialize heavy data operations that shouldn't block navigation
+  Future<void> _initializeHeavyData() async {
+    try {
+      print('📊 Starting heavy data initialization...');
+
+      // Load data sequentially to avoid overwhelming the system
+      await initializeAttendedDates();
+      await Future.delayed(const Duration(milliseconds: 100)); // Small pause
+
+      loadUpcomingEvents(); // Run in background
+      await Future.delayed(const Duration(milliseconds: 100));
+
+      loadHoroscopeData(); // Run in background
+      await Future.delayed(const Duration(milliseconds: 100));
+
+      loadQuotes(); // Run in background
+
+      // Test API after everything else is done
+      Future.delayed(const Duration(seconds: 2), () {
+        testApiCall();
+      });
+
+      print('✅ Heavy data initialization completed');
+    } catch (e) {
+      print('❌ Error in heavy data initialization: $e');
+    }
+  }
+
+  /// Initialize all data when controller loads (public method for manual refresh)
+  /// Khởi tạo tất cả dữ liệu khi controller load (public method để refresh thủ công)
   Future<void> initializeData() async {
+    print('🔄 Manual data initialization started...');
     updateAttendanceProgress();
     await initializeAttendedDates();
-    loadUpcomingEvents();
-    loadHoroscopeData();
+    await loadUpcomingEvents();
+    await loadHoroscopeData();
     await loadQuotes();
+    print('✅ Manual data initialization completed');
   }
 
   /// Update attendance progress based on current count
@@ -183,8 +220,11 @@ class UtilitiesController extends GetxController {
       isLoadingEvents.value = true;
       print('🔄 Loading upcoming events from API...');
 
-      // Fetch events from API
-      final apiEvents = await _eventApiService.fetchUpcomingEvents(limit: 10);
+      // Add timeout to prevent infinite blocking
+      final apiEvents = await _eventApiService
+          .fetchUpcomingEvents(limit: 10)
+          .timeout(const Duration(seconds: 10));
+
       print('📊 API returned ${apiEvents.length} events');
 
       if (apiEvents.isNotEmpty) {
@@ -207,14 +247,11 @@ class UtilitiesController extends GetxController {
         upcomingEvents.clear(); // Clear if no events from API
       }
     } catch (e) {
-      print('❌ Error loading upcoming events: $e');
+      print('❌ Error loading upcoming events (non-critical): $e');
       upcomingEvents.clear(); // Clear if API fails
 
-      Get.snackbar(
-        'Lỗi',
-        'Không thể tải dữ liệu sự kiện. Vui lòng thử lại.',
-        snackPosition: SnackPosition.TOP,
-      );
+      // Don't show snackbar to avoid UI interruption during navigation
+      print('ℹ️ API error is non-critical, continuing without events data');
     } finally {
       isLoadingEvents.value = false;
     }
@@ -519,13 +556,19 @@ class UtilitiesController extends GetxController {
   Future<void> testApiCall() async {
     print('🧪 Testing API call directly...');
     try {
-      final events = await _eventApiService.fetchAllEvents(limit: 5);
+      // Add timeout to prevent blocking
+      final events = await _eventApiService
+          .fetchAllEvents(limit: 5)
+          .timeout(const Duration(seconds: 10));
+
       print('🔍 Direct API test result: ${events.length} events');
       for (var event in events) {
         print('📅 Event: ${event.title} - ${event.eventDate} - IsUpcoming: ${event.isUpcoming}');
       }
+      print('✅ API test completed successfully');
     } catch (e) {
-      print('❌ Direct API test failed: $e');
+      print('❌ Direct API test failed (non-critical): $e');
+      print('ℹ️ This is a background test, app will continue normally');
     }
   }
 

@@ -7,9 +7,9 @@ import '../controllers/events_list_controller.dart';
 class EventsListBinding extends Bindings {
   @override
   void dependencies() {
-    // Initialize EventsListController when EventsListView is loaded
-    Get.lazyPut<EventsListController>(
-      () => EventsListController(),
+    // Initialize EventsListController immediately to avoid reactive issues
+    Get.put<EventsListController>(
+      EventsListController(),
     );
   }
 }
