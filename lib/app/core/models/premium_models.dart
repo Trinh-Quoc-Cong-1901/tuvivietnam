@@ -54,7 +54,6 @@ class PremiumPlan {
   final String? badge;
   final String? subtitle;
   final List<PremiumPlanDetailGroup> detailGroups;
-  final List<String> features;
 
   /// ProductDetails từ store (null nếu chưa load hoặc store không available)
   ProductDetails? productDetails;
@@ -72,7 +71,6 @@ class PremiumPlan {
     this.badge,
     this.subtitle,
     required this.detailGroups,
-    this.features = const [],
     this.productDetails,
   });
 
@@ -107,7 +105,6 @@ class PremiumPlan {
       badge: badge,
       subtitle: subtitle,
       detailGroups: detailGroups,
-      features: features,
       productDetails: productDetails ?? this.productDetails,
     );
   }
@@ -127,12 +124,6 @@ class PremiumPlan {
         originalPrice: 79000,
         discountedPrice: 79000,
         badge: 'Phổ biến',
-        features: [
-          'Tạo lá số và luận giải chi tiết',
-          'Luận giải trọn đời',
-          'Tử vi đại vận 10 năm',
-          'Tử vi tiểu vận trong năm',
-        ],
         detailGroups: [
           PremiumPlanDetailGroup(
             title: '',
@@ -168,12 +159,6 @@ class PremiumPlan {
         originalPrice: 553000,
         discountedPrice: 299000,
         badge: 'Tiết kiệm 46%',
-        features: [
-          'Tạo lá số và luận giải chi tiết',
-          'Luận giải trọn đời',
-          'Tử vi đại vận 10 năm',
-          'Tử vi tiểu vận trong năm',
-        ],
         detailGroups: [
           PremiumPlanDetailGroup(
             title: '',
@@ -206,12 +191,6 @@ class PremiumPlan {
         originalPrice: 1185000,
         discountedPrice: 399000,
         badge: 'Tiết kiệm 66%',
-        features: [
-          'Tạo lá số và luận giải chi tiết',
-          'Luận giải trọn đời',
-          'Tử vi đại vận 10 năm',
-          'Tử vi tiểu vận trong năm',
-        ],
         detailGroups: [
           PremiumPlanDetailGroup(
             title: '',
@@ -247,12 +226,6 @@ class PremiumPlan {
         originalPrice: 999000,
         discountedPrice: 999000,
         badge: 'Tốt nhất',
-        features: [
-          'Tạo lá số và luận giải chi tiết',
-          'Luận giải trọn đời',
-          'Tử vi đại vận 10 năm',
-          'Tử vi tiểu vận trong năm',
-        ],
         detailGroups: [
           PremiumPlanDetailGroup(
             title: '',

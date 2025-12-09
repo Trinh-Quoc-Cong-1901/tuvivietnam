@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../core/models/premium_models.dart';
+import '../widgets/purchase_success_dialog.dart';
 
 class PremiumUpgradeController extends GetxController {
   // Observable variables
   final RxBool isLoading = false.obs;
   final Rx<PremiumPlanType?> selectedPlanType = Rx<PremiumPlanType?>(null);
+  final Rx<PremiumPlanType?> expandedPlanType = Rx<PremiumPlanType?>(null);
   final RxString source = ''.obs;
 
   // Premium plans data
@@ -26,6 +28,10 @@ class PremiumUpgradeController extends GetxController {
       // Set default selected plan to individual plan
       selectedPlanType.value = PremiumPlanType.individual;
       print('🚀 PremiumUpgradeController: Default plan selected = ${selectedPlanType.value}');
+
+      // Set default expanded plan to individual plan (auto open)
+      expandedPlanType.value = PremiumPlanType.individual;
+      print('🚀 PremiumUpgradeController: Default plan expanded = ${expandedPlanType.value}');
 
       print('✅ PremiumUpgradeController: Initialization completed successfully');
     } catch (e) {
@@ -87,11 +93,16 @@ class PremiumUpgradeController extends GetxController {
         break;
     }
 
-    // If current plan is already selected, deselect it. Otherwise select it.
-    if (selectedPlanType.value == planType) {
-      selectedPlanType.value = null;
-    } else {
+    if (planType != null) {
+      // Select the plan for purchase
       selectedPlanType.value = planType;
+
+      // Toggle expand/collapse
+      if (expandedPlanType.value == planType) {
+        expandedPlanType.value = null; // Collapse if already expanded
+      } else {
+        expandedPlanType.value = planType; // Expand
+      }
     }
   }
 
@@ -103,33 +114,33 @@ class PremiumUpgradeController extends GetxController {
   }
 
   void handleUpgrade() {
-    if (selectedPlanType.value == null) {
-      Get.snackbar(
-        'Thông báo',
-        'Vui lòng chọn một gói premium để tiếp tục',
-        snackPosition: SnackPosition.TOP,
-        backgroundColor: const Color(0xFFFFA726),
-        colorText: Colors.white,
-      );
-      return;
-    }
-
     isLoading.value = true;
 
     // Simulate purchase process
     Future.delayed(const Duration(seconds: 2), () {
       isLoading.value = false;
 
-      // Show success message
-      Get.snackbar(
-        'Thành công',
-        'Nâng cấp premium thành công!',
-        snackPosition: SnackPosition.TOP,
-      );
-
-      // Navigate back or to appropriate screen
-      Get.back();
+      // Show success popup
+      _showPurchaseSuccessDialog();
     });
+  }
+
+  void _showPurchaseSuccessDialog() {
+    final selectedPlan = currentSelectedPlan;
+    if (selectedPlan == null) return;
+
+    // Get slot count for selected plan
+    final slotsAdded = selectedPlan.slotCount == -1 ? 0 : selectedPlan.slotCount;
+    final totalSlots = slotsAdded == 0 ? "Không giới hạn" : "50 lá số"; // Mock total
+
+    Get.dialog(
+      PurchaseSuccessDialog(
+        slotsAdded: slotsAdded,
+        totalSlots: totalSlots,
+      ),
+      barrierDismissible: false,
+      barrierColor: Colors.black54,
+    );
   }
 
   /// Show plan details bottom sheet
@@ -340,5 +351,6 @@ class PremiumUpgradeController extends GetxController {
       ),
     );
   }
+
 
 }

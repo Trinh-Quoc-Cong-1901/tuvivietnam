@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../constants/app_colors.dart';
+import '../../routes/app_pages.dart';
 
 enum PremiumStatus {
   free,      // Miễn phí
@@ -10,9 +11,13 @@ enum PremiumStatus {
   unlimited, // Vô hạn
 }
 
+/// Premium Card Widget with automatic navigation based on status
+/// - PremiumStatus.free: Navigate to premium upgrade
+/// - PremiumStatus.limited: Navigate to premium upgrade
+/// - PremiumStatus.unlimited: Navigate to horoscope create
 class PremiumCardWidget extends StatelessWidget {
   final int remainingFreeReadings;
-  final VoidCallback? onUpgradeTap;
+  final VoidCallback? onUpgradeTap; // Optional fallback callback
   final PremiumStatus status;
 
   const PremiumCardWidget({
@@ -73,6 +78,7 @@ class PremiumCardWidget extends StatelessWidget {
                 height: 120.w,
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) {
+                  print('❌ PremiumCard pattern image failed to load: $error');
                   return SizedBox(width: 120.w, height: 120.w);
                 },
               ),
@@ -87,6 +93,10 @@ class PremiumCardWidget extends StatelessWidget {
               child: Image.asset(
                 'assets/images/Success.png',
                 width: 143.w,
+                errorBuilder: (context, error, stackTrace) {
+                  print('❌ PremiumCard Success image failed to load: $error');
+                  return SizedBox(width: 143.w);
+                },
               ),
             ),
           ),
@@ -153,7 +163,7 @@ class PremiumCardWidget extends StatelessWidget {
                       SizedBox(height: 8.h),
                       _buildButton(
                         text: status == PremiumStatus.unlimited ? 'Thêm Ngay Lá Số' : 'Mua Ngay',
-                        onTap: onUpgradeTap,
+                        onTap: () => _handleNavigation(status),
                       ),
                     ],
                   ),
@@ -183,6 +193,18 @@ class PremiumCardWidget extends StatelessWidget {
           fit: BoxFit.cover,
         ),
         borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(
+          color: Color.fromARGB(255, 255, 255, 255),
+          width: 1.w,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.15), // #000000 15%
+            blurRadius: 14.r,                     // Blur: 14
+            spreadRadius: 0,                      // Spread: 0
+            offset: Offset(0, 2.h),              // X: 0, Y: 2
+          ),
+        ],
       ),
       child: Stack(
         clipBehavior: Clip.none,
@@ -224,7 +246,7 @@ class PremiumCardWidget extends StatelessWidget {
                 // Column 2: Upgrade button
                 _buildButton(
                   text: 'Nâng Cấp',
-                  onTap: onUpgradeTap,
+                  onTap: () => _handleNavigation(PremiumStatus.free),
                   verticalPadding: 4.h,
                   horizontalPadding: 12.w,
                   centerText: false,
@@ -248,6 +270,49 @@ class PremiumCardWidget extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  /// Handle navigation based on premium status
+  void _handleNavigation(PremiumStatus status) {
+    print('🚀 PremiumCardWidget: Starting navigation for status: $status');
+
+    try {
+      switch (status) {
+        case PremiumStatus.free:
+          // Free status -> Navigate to premium upgrade
+          print('🚀 PremiumCardWidget: Navigating to premium upgrade (free)');
+          Get.toNamed(Routes.PREMIUM_UPGRADE, arguments: {
+            'source': 'premium_card_free'
+          });
+          break;
+        case PremiumStatus.limited:
+          // Limited status -> Navigate to premium upgrade
+          print('🚀 PremiumCardWidget: Navigating to premium upgrade (limited)');
+          Get.toNamed(Routes.PREMIUM_UPGRADE, arguments: {
+            'source': 'premium_card_limited'
+          });
+          break;
+        case PremiumStatus.unlimited:
+          // Unlimited status -> Navigate to horoscope create
+          print('🚀 PremiumCardWidget: Navigating to horoscope create (unlimited)');
+          Get.toNamed(Routes.HOROSCOPE_CREATE, arguments: {
+            'source': 'premium_card_unlimited'
+          });
+          break;
+      }
+      print('✅ PremiumCardWidget: Navigation completed successfully');
+    } catch (e) {
+      print('❌ Navigation from PremiumCardWidget failed: $e');
+      print('❌ Stack trace: ${StackTrace.current}');
+
+      // Fallback to onUpgradeTap if available
+      if (onUpgradeTap != null) {
+        print('🔄 PremiumCardWidget: Using fallback onUpgradeTap callback');
+        onUpgradeTap!();
+      } else {
+        print('⚠️ PremiumCardWidget: No fallback available');
+      }
+    }
   }
 
   /// Build button với style chung

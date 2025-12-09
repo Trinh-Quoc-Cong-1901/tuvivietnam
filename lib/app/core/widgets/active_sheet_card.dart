@@ -172,35 +172,7 @@ class ActiveSheetCard extends StatelessWidget {
                 ],
               ),
             ),
-            if (onUpgradeTap != null) ...[
-              SizedBox(height: 12.h),
-              Container(
-                width: double.infinity,
-                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.15),
-                  borderRadius: BorderRadius.circular(12.r),
-                  border: Border.all(color: Colors.white.withOpacity(0.3)),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.star, color: Colors.white, size: 18.sp),
-                    SizedBox(width: 8.w),
-                    Expanded(
-                      child: Text(
-                        'Nâng cấp để xem chi tiết lá số',
-                        style: TextStyle(
-                          fontSize: 14.sp,
-                          color: Colors.white,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                    Icon(Icons.arrow_forward_ios, color: Colors.white, size: 14.sp),
-                  ],
-                ),
-              ),
-            ],
+            
           ],
         ),
       ),

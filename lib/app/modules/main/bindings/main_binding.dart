@@ -9,11 +9,11 @@ import '../../profile/controllers/profile_controller.dart';
 class MainBinding extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut<MainController>(() => MainController());
-    // Lazy put all tab controllers
-    Get.lazyPut<HoroscopeController>(() => HoroscopeController());
-    Get.lazyPut<CompatibilityController>(() => CompatibilityController());
-    Get.lazyPut<UtilitiesController>(() => UtilitiesController());
-    Get.lazyPut<ProfileController>(() => ProfileController());
+    Get.put<MainController>(MainController());
+    // Put all tab controllers to avoid reactive issues
+    Get.put<HoroscopeController>(HoroscopeController());
+    Get.put<CompatibilityController>(CompatibilityController());
+    Get.put<UtilitiesController>(UtilitiesController());
+    Get.put<ProfileController>(ProfileController());
   }
 }

@@ -7,9 +7,9 @@ import '../controllers/login_controller.dart';
 class LoginBinding extends Bindings {
   @override
   void dependencies() {
-    // Initialize LoginController when LoginView is loaded
-    Get.lazyPut<LoginController>(
-      () => LoginController(),
+    // Initialize LoginController immediately to avoid reactive issues
+    Get.put<LoginController>(
+      LoginController(),
     );
   }
 }

@@ -81,6 +81,17 @@ class PatternBackground extends StatelessWidget {
     );
   }
 
+  /// Pattern for top area with specific positioning
+  static Widget topPattern() {
+    return PatternBackground(
+      top: -644.h,
+      left: -225.w,
+      width: 842.24.w,
+      height: 842.24.w,
+      opacity: 0.5,
+    );
+  }
+
   /// Custom pattern with specific positioning
   static Widget custom({
     double? top,

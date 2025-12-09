@@ -234,6 +234,7 @@ class PremiumUpgradeView extends GetView<PremiumUpgradeController> {
     return Obx(() {
       final plans = controller.premiumPlans;
       final selectedPlan = controller.selectedPlan;
+      final expandedPlanType = controller.expandedPlanType.value;
       final isLoading = controller.isLoading.value;
 
       return Column(
@@ -241,7 +242,7 @@ class PremiumUpgradeView extends GetView<PremiumUpgradeController> {
             .map(
               (plan) => Opacity(
                 opacity: isLoading ? 0.5 : 1.0,
-                child: _buildPlanCard(plan, selectedPlan),
+                child: _buildPlanCard(plan, selectedPlan, expandedPlanType),
               ),
             )
             .toList(),
@@ -249,30 +250,31 @@ class PremiumUpgradeView extends GetView<PremiumUpgradeController> {
     });
   }
 
-  Widget _buildPlanCard(PremiumPlan plan, String selectedPlan) {
+  Widget _buildPlanCard(PremiumPlan plan, String selectedPlan, PremiumPlanType? expandedPlanType) {
     // Convert plan type to string ID for comparison
     String planId;
-    int planNumber;
+    String planIconPath;
     switch (plan.type) {
       case PremiumPlanType.individual:
         planId = 'plan_1';
-        planNumber = 1;
+        planIconPath = 'assets/images/goi1.png';
         break;
       case PremiumPlanType.family:
         planId = 'plan_2';
-        planNumber = 2;
+        planIconPath = 'assets/images/goi2.png';
         break;
       case PremiumPlanType.extended:
         planId = 'plan_3';
-        planNumber = 3;
+        planIconPath = 'assets/images/goi3.png';
         break;
       case PremiumPlanType.lifetime:
         planId = 'plan_4';
-        planNumber = 4;
+        planIconPath = 'assets/images/goi4.png';
         break;
     }
 
     final isSelected = selectedPlan == planId;
+    final isExpanded = expandedPlanType == plan.type;
 
     return GestureDetector(
       onTap: () => controller.togglePlan(planId),
@@ -302,37 +304,26 @@ class PremiumUpgradeView extends GetView<PremiumUpgradeController> {
           children: [
             Row(
               children: [
-                // Plan number badge with animation
-                AnimatedContainer(
+                // Plan icon without circle background
+                AnimatedScale(
                   duration: const Duration(milliseconds: 300),
-                  curve: Curves.easeInOut,
-                  width: 44.w,
-                  height: 44.w,
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? Colors.white.withValues(alpha: 0.2)
-                        : const Color(0xFFF5F5F5),
-                    shape: BoxShape.circle,
-                    boxShadow: isSelected
-                        ? [
-                            BoxShadow(
-                              color: Colors.white.withValues(alpha: 0.3),
-                              blurRadius: 8,
-                              spreadRadius: 2,
-                            ),
-                          ]
-                        : null,
-                  ),
-                  child: Center(
-                    child: AnimatedDefaultTextStyle(
-                      duration: const Duration(milliseconds: 300),
-                      curve: Curves.easeInOut,
-                      style: TextStyle(
-                        fontSize: 18.sp,
-                        fontWeight: FontWeight.w700,
-                        color: isSelected ? Colors.white : const Color(0xFF666666),
-                      ),
-                      child: Text(planNumber.toString()),
+                  scale: isSelected ? 1.1 : 1.0,
+                  curve: Curves.elasticOut,
+                  child: SizedBox(
+                    width: 48.w,
+                    height: 48.w,
+                    child: Image.asset(
+                      planIconPath,
+                      width: 48.w,
+                      height: 48.w,
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Icon(
+                          Icons.card_giftcard,
+                          size: 48.w,
+                          color: const Color(0xFF666666),
+                        );
+                      },
                     ),
                   ),
                 ),
@@ -414,7 +405,7 @@ class PremiumUpgradeView extends GetView<PremiumUpgradeController> {
                 SizedBox(width: 12.w),
                 // Expand/collapse icon with rotation animation
                 AnimatedRotation(
-                  turns: isSelected ? 0.5 : 0.0, // 0.5 = 180 degrees
+                  turns: isExpanded ? 0.5 : 0.0, // 0.5 = 180 degrees
                   duration: const Duration(milliseconds: 300),
                   curve: Curves.easeInOut,
                   child: TweenAnimationBuilder<Color?>(
@@ -435,70 +426,72 @@ class PremiumUpgradeView extends GetView<PremiumUpgradeController> {
               ],
             ),
 
-            // Features list for selected plan with animation
+            // Detail groups for expanded plan with animation
             AnimatedSize(
               duration: const Duration(milliseconds: 300),
               curve: Curves.easeInOut,
               child: AnimatedOpacity(
-                opacity: isSelected ? 1.0 : 0.0,
+                opacity: isExpanded ? 1.0 : 0.0,
                 duration: const Duration(milliseconds: 200),
-                child: isSelected && plan.features.isNotEmpty
+                child: isExpanded && plan.detailGroups.isNotEmpty
                     ? Column(
                         children: [
                           SizedBox(height: 16.h),
-                          ...plan.features.asMap().entries.map((entry) {
-                            final index = entry.key;
-                            final feature = entry.value;
-                            return AnimatedContainer(
-                              duration: Duration(milliseconds: 300 + (index * 100)),
-                              curve: Curves.easeOutBack,
-                              transform: Matrix4.translationValues(
-                                isSelected ? 0 : -20,
-                                0,
-                                0,
-                              ),
-                              child: Padding(
-                                padding: EdgeInsets.only(bottom: 8.h),
-                                child: Row(
-                                  children: [
-                                    TweenAnimationBuilder<double>(
-                                      tween: Tween<double>(
-                                        begin: 0.0,
-                                        end: isSelected ? 1.0 : 0.0,
+                          ...plan.detailGroups.expand((group) {
+                            return group.items.asMap().entries.map((entry) {
+                              final index = entry.key;
+                              final item = entry.value;
+                              return AnimatedContainer(
+                                duration: Duration(milliseconds: 300 + (index * 100)),
+                                curve: Curves.easeOutBack,
+                                transform: Matrix4.translationValues(
+                                  isExpanded ? 0 : -20,
+                                  0,
+                                  0,
+                                ),
+                                child: Padding(
+                                  padding: EdgeInsets.only(bottom: 8.h),
+                                  child: Row(
+                                    children: [
+                                      TweenAnimationBuilder<double>(
+                                        tween: Tween<double>(
+                                          begin: 0.0,
+                                          end: isExpanded ? 1.0 : 0.0,
+                                        ),
+                                        duration: Duration(milliseconds: 400 + (index * 100)),
+                                        curve: Curves.elasticOut,
+                                        builder: (context, value, child) {
+                                          return Transform.scale(
+                                            scale: value,
+                                            child: Icon(
+                                              Icons.check,
+                                              color: Colors.white,
+                                              size: 18.sp,
+                                            ),
+                                          );
+                                        },
                                       ),
-                                      duration: Duration(milliseconds: 400 + (index * 100)),
-                                      curve: Curves.elasticOut,
-                                      builder: (context, value, child) {
-                                        return Transform.scale(
-                                          scale: value,
-                                          child: Icon(
-                                            Icons.check,
-                                            color: Colors.white,
-                                            size: 18.sp,
-                                          ),
-                                        );
-                                      },
-                                    ),
-                                    SizedBox(width: 12.w),
-                                    Expanded(
-                                      child: AnimatedOpacity(
-                                        opacity: isSelected ? 1.0 : 0.0,
-                                        duration: Duration(milliseconds: 500 + (index * 100)),
-                                        child: Text(
-                                          feature,
-                                          style: TextStyle(
-                                            fontSize: 14.sp,
-                                            fontWeight: FontWeight.w500,
-                                            color: Colors.white,
-                                            height: 1.3,
+                                      SizedBox(width: 12.w),
+                                      Expanded(
+                                        child: AnimatedOpacity(
+                                          opacity: isExpanded ? 1.0 : 0.0,
+                                          duration: Duration(milliseconds: 500 + (index * 100)),
+                                          child: Text(
+                                            item.content,
+                                            style: TextStyle(
+                                              fontSize: 14.sp,
+                                              fontWeight: FontWeight.w500,
+                                              color: Colors.white,
+                                              height: 1.3,
+                                            ),
                                           ),
                                         ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            );
+                              );
+                            });
                           }),
                         ],
                       )
@@ -514,16 +507,12 @@ class PremiumUpgradeView extends GetView<PremiumUpgradeController> {
   Widget _buildUpgradeButton() {
     return Obx(() {
       final isLoading = controller.isLoading.value;
-      final selectedPlan = controller.selectedPlan;
 
       String buttonText;
       bool isEnabled;
 
       if (isLoading) {
         buttonText = 'ĐANG XỬ LÝ...';
-        isEnabled = false;
-      } else if (selectedPlan.isEmpty) {
-        buttonText = 'CHỌN GÓI ĐỂ TIẾP TỤC';
         isEnabled = false;
       } else {
         buttonText = 'ĐĂNG KÝ NGAY';
@@ -536,31 +525,53 @@ class PremiumUpgradeView extends GetView<PremiumUpgradeController> {
         decoration: BoxDecoration(
           gradient: isEnabled
               ? const LinearGradient(
-                  colors: [Color(0xFF444CE7), Color(0xFF5B5FED)],
+                  colors: [
+                    Color(0xFFF5E2AE),
+                    Color(0xFFFFFAEE),
+                    Color(0xFFDBC896),
+                    Color(0xFFFFFBF0),
+                    Color(0xFFF5E2AE),
+                  ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 )
-              : null,
-          color: isEnabled ? null : const Color(0xFFE0E0E0),
-          borderRadius: BorderRadius.circular(24.r),
+              : const LinearGradient(
+                  colors: [Color(0xFFE0E0E0), Color(0xFFE0E0E0)],
+                ),
+          borderRadius: BorderRadius.circular(16.r),
         ),
-        child: ElevatedButton(
-          onPressed: isEnabled ? controller.handleUpgrade : null,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.transparent,
-            shadowColor: Colors.transparent,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(24.r),
-            ),
-            padding: EdgeInsets.zero,
-            disabledBackgroundColor: Colors.transparent,
+        child: Container(
+          margin: EdgeInsets.all(2.w), // 2px border
+          decoration: BoxDecoration(
+            gradient: isEnabled
+                ? const LinearGradient(
+                    colors: [Color(0xFF444CE7), Color(0xFF5B5FED)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  )
+                : const LinearGradient(
+                    colors: [Color(0xFFF5F5F5), Color(0xFFF5F5F5)],
+                  ),
+            borderRadius: BorderRadius.circular(14.r), // 16-2 = 14
           ),
-          child: Text(
-            buttonText,
-            style: TextStyle(
-              fontSize: 16.sp,
-              fontWeight: FontWeight.w700,
-              color: isEnabled ? Colors.white : const Color(0xFF9E9E9E),
+          child: ElevatedButton(
+            onPressed: isEnabled ? controller.handleUpgrade : null,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.transparent,
+              shadowColor: Colors.transparent,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14.r),
+              ),
+              padding: EdgeInsets.zero,
+              disabledBackgroundColor: Colors.transparent,
+            ),
+            child: Text(
+              buttonText,
+              style: TextStyle(
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w700,
+                color: isEnabled ? Colors.white : const Color(0xFF9E9E9E),
+              ),
             ),
           ),
         ),

@@ -7,8 +7,8 @@ import '../controllers/event_countdown_controller.dart';
 class EventCountdownBinding extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut<EventCountdownController>(
-      () => EventCountdownController(),
+    Get.put<EventCountdownController>(
+      EventCountdownController(),
     );
   }
 }
