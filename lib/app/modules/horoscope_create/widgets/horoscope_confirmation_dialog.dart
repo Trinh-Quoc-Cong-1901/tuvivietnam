@@ -3,7 +3,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../../core/constants/app_colors.dart';
+import '../../../core/services/horoscope_storage_service.dart';
 import '../controllers/horoscope_create_controller.dart';
+import '../../horoscope/controllers/horoscope_controller.dart';
+import '../../main/controllers/main_controller.dart';
 
 /// Dialog to confirm horoscope creation information
 class HoroscopeConfirmationDialog extends StatelessWidget {
@@ -189,20 +192,27 @@ class HoroscopeConfirmationDialog extends StatelessWidget {
     return controller.birthTime.value;
   }
 
-  void _confirmCreation() {
-    // Close dialog
-    Get.back();
+  void _confirmCreation() async {
+    try {
+      // Close dialog
+      Get.back();
 
-    // Navigate to horoscope result view
-    Get.offNamed(
-      '/horoscope-result',
-      arguments: {
-        'name': controller.nameController.text,
-        'gender': controller.selectedGenderDisplay,
-        'birthDate': controller.selectedDate.value,
-        'birthHour': _getFormattedBirthTime(),
-        'birthPlace': controller.birthPlaceController.text,
-        'horoscopeData': {
+      // Create horoscope item data
+      final storageService = HoroscopeStorageService.instance;
+      final existingItems = await storageService.loadHoroscopeList();
+
+      final horoscopeItem = SavedHoroscopeItem(
+        id: storageService.generateId(),
+        title: storageService.generateTitle(existingItems),
+        name: controller.nameController.text,
+        gender: controller.selectedGenderDisplay,
+        birthDate: controller.selectedDate.value,
+        birthHour: _getFormattedBirthTime(),
+        birthPlace: controller.birthPlaceController.text,
+        viewYear: controller.selectedViewYear.value.toString(),
+        isLunar: controller.selectedIsLunar.value,
+        createdAt: DateTime.now(),
+        horoscopeData: {
           // Additional data for horoscope calculation
           'name': controller.nameController.text,
           'gender': controller.selectedGenderDisplay,
@@ -212,7 +222,57 @@ class HoroscopeConfirmationDialog extends StatelessWidget {
           'viewYear': controller.selectedViewYear.value,
           'isLunar': controller.selectedIsLunar.value,
         },
-      },
-    );
+      );
+
+      // Save to storage
+      await storageService.addHoroscopeItem(horoscopeItem);
+
+      // Navigate to horoscope result view
+      Get.offNamed(
+        '/horoscope-result',
+        arguments: {
+          'horoscopeItem': horoscopeItem.toJson(),
+          'name': controller.nameController.text,
+          'gender': controller.selectedGenderDisplay,
+          'birthDate': controller.selectedDate.value,
+          'birthHour': _getFormattedBirthTime(),
+          'birthPlace': controller.birthPlaceController.text,
+          'horoscopeData': horoscopeItem.horoscopeData,
+        },
+      );
+
+      // Refresh horoscope controller data if it exists
+      if (Get.isRegistered<HoroscopeController>()) {
+        final horoscopeController = Get.find<HoroscopeController>();
+        await horoscopeController.refreshData();
+      }
+
+      // Reset MainController horoscope check flag
+      if (Get.isRegistered<MainController>()) {
+        final mainController = Get.find<MainController>();
+        mainController.refreshHoroscopeCheck();
+      }
+
+      print('✅ Successfully saved horoscope: ${horoscopeItem.name}');
+    } catch (e) {
+      print('❌ Error saving horoscope: $e');
+
+      // Still navigate but show error
+      Get.snackbar(
+        'Lưu dữ liệu thất bại',
+        'Không thể lưu lá số, nhưng bạn vẫn có thể xem kết quả',
+        backgroundColor: const Color(0xFFFF9800),
+        colorText: Colors.white,
+      );
+
+      // Navigate anyway
+      Get.offNamed('/horoscope-result', arguments: {
+        'name': controller.nameController.text,
+        'gender': controller.selectedGenderDisplay,
+        'birthDate': controller.selectedDate.value,
+        'birthHour': _getFormattedBirthTime(),
+        'birthPlace': controller.birthPlaceController.text,
+      });
+    }
   }
 }

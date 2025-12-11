@@ -101,13 +101,92 @@ class HoroscopeView extends GetView<HoroscopeController> {
           return const SizedBox.shrink();
         }
 
+        // If no horoscopes exist, show create prompt
+        if (!controller.hasHoroscopes) {
+          return _buildCreateHoroscopePrompt();
+        }
+
         final sheet = controller.activeSheet.value;
+        if (sheet == null) {
+          return _buildCreateHoroscopePrompt();
+        }
+
         return ActiveSheetCard(
           sheet: sheet,
           genderLabel: controller.genderLabel(sheet.gender),
           onUpgradeTap: _navigateToUpgrade,
         );
       }),
+    );
+  }
+
+  /// Build a prompt card to create first horoscope
+  Widget _buildCreateHoroscopePrompt() {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(24.w),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(16.r),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 12.r,
+            offset: Offset(0, 6.h),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Icon(
+            Icons.stars_rounded,
+            size: 48.sp,
+            color: AppColors.primary,
+          ),
+          SizedBox(height: 16.h),
+          Text(
+            'Tạo lá số đầu tiên',
+            style: TextStyle(
+              fontSize: 18.sp,
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          SizedBox(height: 8.h),
+          Text(
+            'Bắt đầu hành trình khám phá bản thân\nqua lá số tử vi của bạn',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 14.sp,
+              color: AppColors.textSecondary,
+              height: 1.4,
+            ),
+          ),
+          SizedBox(height: 20.h),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () => Get.toNamed(Routes.HOROSCOPE_CREATE),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: AppColors.white,
+                padding: EdgeInsets.symmetric(vertical: 14.h),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16.r),
+                ),
+                elevation: 3,
+              ),
+              child: Text(
+                'Tạo lá số ngay',
+                style: TextStyle(
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

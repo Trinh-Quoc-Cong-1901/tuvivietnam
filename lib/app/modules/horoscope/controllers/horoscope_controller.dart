@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../core/services/horoscope_storage_service.dart';
 
 enum HoroscopeGender { male, female }
 
@@ -25,46 +26,30 @@ class HoroscopeSheet {
     required this.timeRange,
     required this.gender,
   });
+
+  /// Convert from SavedHoroscopeItem
+  factory HoroscopeSheet.fromSavedItem(SavedHoroscopeItem item) {
+    return HoroscopeSheet(
+      id: item.id,
+      title: item.title,
+      name: item.name,
+      destiny: item.cungMenh ?? 'Chưa xác định',
+      body: item.cungThan ?? 'Chưa xác định',
+      birthDate: '${item.birthDate.day.toString().padLeft(2, '0')}/${item.birthDate.month.toString().padLeft(2, '0')}/${item.birthDate.year}',
+      calendarType: item.isLunar ? 'AL' : 'DL',
+      timeRange: item.birthHour,
+      gender: item.gender == 'Nữ' ? HoroscopeGender.female : HoroscopeGender.male,
+    );
+  }
 }
 
 class HoroscopeController extends GetxController {
-  final RxString userName = 'Thùy Trang'.obs;
-  final Rx<HoroscopeSheet> activeSheet = const HoroscopeSheet(
-    id: 'main',
-    title: 'Lá số 1',
-    name: 'Nguyễn Thùy Trang',
-    destiny: 'Thiên Lương',
-    body: 'Mệnh',
-    birthDate: '03/06/2002',
-    calendarType: 'DL',
-    timeRange: 'Tý (23h - 1h)',
-    gender: HoroscopeGender.female,
-  ).obs;
+  final HoroscopeStorageService _storageService = HoroscopeStorageService.instance;
 
-  final RxList<HoroscopeSheet> savedSheets = <HoroscopeSheet>[
-    const HoroscopeSheet(
-      id: 'sheet-2',
-      title: 'Lá số 2',
-      name: 'Nguyễn Thùy Trang',
-      destiny: 'Thiên Lương',
-      body: 'Mệnh',
-      birthDate: '03/06/2002',
-      calendarType: 'DL',
-      timeRange: 'Tý (23h - 1h)',
-      gender: HoroscopeGender.female,
-    ),
-    const HoroscopeSheet(
-      id: 'sheet-3',
-      title: 'Lá số 3',
-      name: 'Nguyễn Thùy Trang',
-      destiny: 'Thiên Lương',
-      body: 'Mệnh',
-      birthDate: '03/06/2002',
-      calendarType: 'AL',
-      timeRange: 'Tý (23h - 1h)',
-      gender: HoroscopeGender.male,
-    ),
-  ].obs;
+  final RxString userName = 'User'.obs; // Will be updated from first horoscope
+  final Rxn<HoroscopeSheet> activeSheet = Rxn<HoroscopeSheet>();
+  final RxList<HoroscopeSheet> savedSheets = <HoroscopeSheet>[].obs;
+  final RxBool isLoading = false.obs;
 
   Color genderColor(HoroscopeGender gender) {
     return gender == HoroscopeGender.female
@@ -76,7 +61,53 @@ class HoroscopeController extends GetxController {
     return gender == HoroscopeGender.female ? 'Nữ' : 'Nam';
   }
 
+  @override
+  void onInit() {
+    super.onInit();
+    loadHoroscopeData();
+  }
+
+  /// Load horoscope data from storage
+  Future<void> loadHoroscopeData() async {
+    try {
+      isLoading.value = true;
+
+      final savedItems = await _storageService.loadHoroscopeList();
+
+      // Convert SavedHoroscopeItem to HoroscopeSheet
+      final sheets = savedItems.map((item) => HoroscopeSheet.fromSavedItem(item)).toList();
+
+      savedSheets.value = sheets;
+
+      // Set active sheet to the first one if available
+      if (sheets.isNotEmpty) {
+        activeSheet.value = sheets.first;
+        userName.value = sheets.first.name.split(' ').last; // Use last name as display name
+      } else {
+        activeSheet.value = null;
+        userName.value = 'User';
+      }
+
+      print('📊 Loaded ${sheets.length} horoscopes');
+    } catch (e) {
+      print('❌ Error loading horoscope data: $e');
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  /// Refresh data from storage
   Future<void> refreshData() async {
-    await Future.delayed(const Duration(milliseconds: 600));
+    await loadHoroscopeData();
+  }
+
+  /// Check if user has any saved horoscopes
+  bool get hasHoroscopes => savedSheets.isNotEmpty;
+
+  /// Navigate to create horoscope if no horoscopes exist
+  void checkAndNavigateToCreate() {
+    if (!hasHoroscopes) {
+      Get.toNamed('/horoscope-create');
+    }
   }
 }
