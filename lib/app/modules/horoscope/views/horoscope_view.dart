@@ -8,6 +8,7 @@ import '../../../core/widgets/pattern_background.dart';
 import '../../../routes/app_pages.dart';
 import '../../../core/widgets/active_sheet_card.dart';
 import '../../../core/widgets/premium_card_widget.dart';
+import '../../../core/services/horoscope_storage_service.dart';
 import '../widgets/saved_sheets_list.dart';
 
 class HoroscopeView extends GetView<HoroscopeController> {
@@ -114,6 +115,7 @@ class HoroscopeView extends GetView<HoroscopeController> {
         return ActiveSheetCard(
           sheet: sheet,
           genderLabel: controller.genderLabel(sheet.gender),
+          onTap: () => _navigateToInterpretation(sheet),
           onUpgradeTap: _navigateToUpgrade,
         );
       }),
@@ -202,6 +204,61 @@ class HoroscopeView extends GetView<HoroscopeController> {
     }
   }
 
+  /// Navigate to horoscope interpretation view with horoscope data
+  void _navigateToInterpretation(HoroscopeSheet sheet) async {
+    try {
+      // Load all horoscope items and find the one with matching name
+      final storageService = HoroscopeStorageService.instance;
+      final horoscopeList = await storageService.loadHoroscopeList();
+      final savedItem = horoscopeList.firstWhere(
+        (item) => item.name == sheet.name,
+        orElse: () => throw Exception('Horoscope not found'),
+      );
+
+      // Convert HoroscopeSheet data to interpretation arguments
+      final arguments = <String, dynamic>{
+        'source': 'horoscope', // Add source identifier
+        'name': sheet.name,
+        'gender': controller.genderLabel(sheet.gender),
+        'birthDate': _parseBirthDate(sheet.birthDate),
+        'birthHour': sheet.timeRange,
+        'birthPlace': savedItem.birthPlace,
+        'viewYear': savedItem.viewYear,
+        'horoscopeData': savedItem.horoscopeData ?? {
+          'name': sheet.name,
+          'gender': controller.genderLabel(sheet.gender),
+          'birthDate': sheet.birthDate,
+          'birthHour': sheet.timeRange,
+          'cungMenh': sheet.destiny,
+          'cungThan': sheet.body,
+        },
+      };
+
+      // Navigate to interpretation view
+      Get.toNamed('/horoscope-interpretation', arguments: arguments);
+      print('✅ Navigated to interpretation for: ${sheet.name}');
+    } catch (e) {
+      print('❌ Navigation to interpretation failed: $e');
+    }
+  }
+
+  /// Parse birth date string back to DateTime
+  DateTime _parseBirthDate(String birthDateString) {
+    try {
+      // Parse format "dd/MM/yyyy"
+      final parts = birthDateString.split('/');
+      if (parts.length == 3) {
+        final day = int.parse(parts[0]);
+        final month = int.parse(parts[1]);
+        final year = int.parse(parts[2]);
+        return DateTime(year, month, day);
+      }
+    } catch (e) {
+      print('⚠️ Error parsing birth date: $e');
+    }
+    return DateTime.now();
+  }
+
   Widget _buildSheetListSection() {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w),
@@ -267,6 +324,7 @@ class HoroscopeView extends GetView<HoroscopeController> {
                 sheets: sheets,
                 genderColor: controller.genderColor,
                 genderLabel: controller.genderLabel,
+                onSheetTap: _navigateToInterpretation,
               );
             }),
           ],
@@ -276,10 +334,7 @@ class HoroscopeView extends GetView<HoroscopeController> {
   }
 
   Widget _buildPremiumCard() {
-    return PremiumCardWidget(
-      remainingFreeReadings: 3,
-      status: PremiumStatus.free,
-    );
+    return PremiumCardWidget();
   }
 
 

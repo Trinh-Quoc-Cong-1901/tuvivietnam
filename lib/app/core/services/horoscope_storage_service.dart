@@ -159,11 +159,14 @@ class HoroscopeStorageService extends GetxService {
     }
   }
 
-  /// Add new horoscope item
+  /// Add new horoscope item (free users can create horoscopes)
   Future<void> addHoroscopeItem(SavedHoroscopeItem item) async {
     final currentList = await loadHoroscopeList();
     currentList.insert(0, item); // Add at the beginning (most recent first)
     await saveHoroscopeList(currentList);
+
+    // Note: Do not sync premium count when creating horoscopes
+    // Premium count is only for purchased access, not created horoscopes
     print('✅ Added new horoscope item: ${item.name}');
   }
 
@@ -194,6 +197,7 @@ class HoroscopeStorageService extends GetxService {
 
       if (currentList.length < originalLength) {
         await saveHoroscopeList(currentList);
+        // Note: Do not sync premium count when removing horoscopes
         print('✅ Removed horoscope item: $id');
       } else {
         print('⚠️ Horoscope item not found for removal: $id');

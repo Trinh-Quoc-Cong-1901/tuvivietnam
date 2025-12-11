@@ -3,45 +3,50 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../constants/app_colors.dart';
+import '../controllers/premium_controller.dart';
 import '../../routes/app_pages.dart';
 
-enum PremiumStatus {
-  free,      // Miễn phí
-  limited,   // Hữu hạn
-  unlimited, // Vô hạn
-}
-
-/// Premium Card Widget with automatic navigation based on status
+/// Premium Card Widget with reactive status detection
 /// - PremiumStatus.free: Navigate to premium upgrade
 /// - PremiumStatus.limited: Navigate to premium upgrade
 /// - PremiumStatus.unlimited: Navigate to horoscope create
 class PremiumCardWidget extends StatelessWidget {
-  final int remainingFreeReadings;
   final VoidCallback? onUpgradeTap; // Optional fallback callback
-  final PremiumStatus status;
 
   const PremiumCardWidget({
     super.key,
-    required this.remainingFreeReadings,
     this.onUpgradeTap,
-    this.status = PremiumStatus.limited,
   });
+
+  /// Get premium controller instance
+  PremiumController get _premiumController {
+    try {
+      return PremiumController.instance;
+    } catch (e) {
+      // If controller not found, try to get it normally
+      return Get.find<PremiumController>();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    // Layout cho tài khoản miễn phí
-    if (status == PremiumStatus.free) {
-      return _buildFreeLayout();
-    }
+    return Obx(() {
+      final currentStatus = _premiumController.premiumStatus;
+      final remainingSheets = _premiumController.horoscopeSheetsCount;
 
-    // Layout cho tài khoản hữu hạn và vô hạn
-    return Container(
+      // Layout cho tài khoản miễn phí
+      if (currentStatus == PremiumStatus.free) {
+        return _buildFreeLayout();
+      }
+
+      // Layout cho tài khoản hữu hạn và vô hạn
+      return Container(
       margin: EdgeInsets.symmetric(horizontal: 20.w),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: status == PremiumStatus.unlimited
+          colors: currentStatus == PremiumStatus.unlimited
             ? [
                 Color(0xFF65A0FD),
                 Color(0xFF4CD8D0),
@@ -53,7 +58,7 @@ class PremiumCardWidget extends StatelessWidget {
         ),
         borderRadius: BorderRadius.circular(16.r),
         border: Border.all(
-          color: status == PremiumStatus.unlimited ? Color(0xFF8098F9) : Color(0xFF6172F3),
+          color: currentStatus == PremiumStatus.unlimited ? Color(0xFF8098F9) : Color(0xFF6172F3),
           width: 1.w,
         ),
         boxShadow: [
@@ -101,7 +106,7 @@ class PremiumCardWidget extends StatelessWidget {
             ),
           ),
           // "Vô hạn" text at top right
-          if (status == PremiumStatus.unlimited)
+          if (currentStatus == PremiumStatus.unlimited)
             Positioned(
               top: 0.h,
               right: 0.w,
@@ -150,9 +155,9 @@ class PremiumCardWidget extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        status == PremiumStatus.unlimited
+                        currentStatus == PremiumStatus.unlimited
                           ? 'Tài khoản của bạn có quyền\ntạo lá số không giới hạn'
-                          : 'Còn $remainingFreeReadings lá số tử vi được xem\nmiễn phí',
+                          : 'Còn $remainingSheets lá số tử vi được xem\nchi tiết',
                         style: TextStyle(
                           fontSize: 15.sp,
                           color: Colors.white,
@@ -162,15 +167,15 @@ class PremiumCardWidget extends StatelessWidget {
                       ),
                       SizedBox(height: 8.h),
                       _buildButton(
-                        text: status == PremiumStatus.unlimited ? 'Thêm Ngay Lá Số' : 'Mua Ngay',
-                        onTap: () => _handleNavigation(status),
+                        text: currentStatus == PremiumStatus.unlimited ? 'Thêm Ngay Lá Số' : 'Mua Ngay',
+                        onTap: () => _handleNavigation(currentStatus),
                       ),
                     ],
                   ),
                 ),
                 // Crown icon
                 Image.asset(
-                  status == PremiumStatus.unlimited ? 'assets/images/vohan.png' : 'assets/images/huuhan.png',
+                  currentStatus == PremiumStatus.unlimited ? 'assets/images/vohan.png' : 'assets/images/huuhan.png',
                   width: 98.w,
                 ),
               ],
@@ -179,6 +184,7 @@ class PremiumCardWidget extends StatelessWidget {
         ],
       ),
     );
+    }); // Close Obx
   }
 
   /// Build layout cho tài khoản miễn phí

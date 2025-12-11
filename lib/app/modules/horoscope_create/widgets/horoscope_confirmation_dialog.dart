@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/services/horoscope_storage_service.dart';
+import '../../../core/services/storage_service.dart';
 import '../controllers/horoscope_create_controller.dart';
 import '../../horoscope/controllers/horoscope_controller.dart';
 import '../../main/controllers/main_controller.dart';
@@ -227,6 +228,12 @@ class HoroscopeConfirmationDialog extends StatelessWidget {
       // Save to storage
       await storageService.addHoroscopeItem(horoscopeItem);
 
+      // Mark first time login as completed if this is the first horoscope
+      if (StorageService.isFirstTimeLogin) {
+        await StorageService.markFirstLoginCompleted();
+        print('✅ Marked first time login as completed');
+      }
+
       // Navigate to horoscope result view
       Get.offNamed(
         '/horoscope-result',
@@ -247,11 +254,8 @@ class HoroscopeConfirmationDialog extends StatelessWidget {
         await horoscopeController.refreshData();
       }
 
-      // Reset MainController horoscope check flag
-      if (Get.isRegistered<MainController>()) {
-        final mainController = Get.find<MainController>();
-        mainController.refreshHoroscopeCheck();
-      }
+      // MainController no longer needs horoscope check reset
+      // Navigation logic has been moved to splash screen
 
       print('✅ Successfully saved horoscope: ${horoscopeItem.name}');
     } catch (e) {

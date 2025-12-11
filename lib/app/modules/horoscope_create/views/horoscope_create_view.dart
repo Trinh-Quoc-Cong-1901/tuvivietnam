@@ -95,7 +95,12 @@ class HoroscopeCreateView extends GetView<HoroscopeCreateController> {
       width: double.infinity,
       decoration: BoxDecoration(
         color: AppColors.white,
-        borderRadius: BorderRadius.circular(18.r),
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(18.r),
+          topRight: Radius.circular(18.r),
+          bottomLeft: Radius.zero,
+          bottomRight: Radius.zero,
+        ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.06),

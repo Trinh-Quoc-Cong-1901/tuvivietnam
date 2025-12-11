@@ -8,6 +8,9 @@ class StorageService {
   static const String _keyOnboardingCompleted = 'onboarding_completed';
   static const String _keyIsLoggedIn = 'is_logged_in';
   static const String _keyUserToken = 'user_token';
+  static const String _keyFirstTimeLogin = 'first_time_login';
+  static const String _keyHoroscopeSheetsCount = 'horoscope_sheets_count';
+  static const String _keyPremiumLifetime = 'premium_lifetime';
 
   /// Initialize SharedPreferences
   static Future<void> init() async {
@@ -44,6 +47,16 @@ class StorageService {
     return _preferences.getString(_keyUserToken);
   }
 
+  /// Check if this is the first time user logs in after onboarding
+  static bool get isFirstTimeLogin {
+    return _preferences.getBool(_keyFirstTimeLogin) ?? true;
+  }
+
+  /// Mark that user has completed first login
+  static Future<void> markFirstLoginCompleted() async {
+    await _preferences.setBool(_keyFirstTimeLogin, false);
+  }
+
   /// Save login status and token
   static Future<void> saveLoginData(String token) async {
     await _preferences.setBool(_keyIsLoggedIn, true);
@@ -60,11 +73,39 @@ class StorageService {
   static Future<void> resetOnboarding() async {
     await _preferences.setBool(_keyIsFirstTime, true);
     await _preferences.setBool(_keyOnboardingCompleted, false);
+    await _preferences.setBool(_keyFirstTimeLogin, true);
   }
 
   /// Clear all app data (for testing)
   static Future<void> clearAllData() async {
     await _preferences.clear();
+  }
+
+  /// Get current horoscope sheets count (default: 0)
+  static int get horoscopeSheetsCount {
+    return _preferences.getInt(_keyHoroscopeSheetsCount) ?? 0;
+  }
+
+  /// Set horoscope sheets count
+  static Future<void> setHoroscopeSheetsCount(int count) async {
+    await _preferences.setInt(_keyHoroscopeSheetsCount, count);
+  }
+
+  /// Add horoscope sheets to current count
+  static Future<void> addHoroscopeSheets(int count) async {
+    final currentCount = horoscopeSheetsCount;
+    final newCount = currentCount + count;
+    await setHoroscopeSheetsCount(newCount);
+  }
+
+  /// Check if user has premium lifetime access
+  static bool get hasPremiumLifetime {
+    return _preferences.getBool(_keyPremiumLifetime) ?? false;
+  }
+
+  /// Set premium lifetime status
+  static Future<void> setPremiumLifetime(bool hasLifetime) async {
+    await _preferences.setBool(_keyPremiumLifetime, hasLifetime);
   }
 
   /// Debug method to print current storage state
@@ -73,7 +114,10 @@ class StorageService {
     print('  - isFirstTime: $isFirstTime');
     print('  - isOnboardingCompleted: $isOnboardingCompleted');
     print('  - isLoggedIn: $isLoggedIn');
+    print('  - isFirstTimeLogin: $isFirstTimeLogin');
     print('  - userToken: ${userToken != null ? "exists" : "null"}');
+    print('  - horoscopeSheetsCount: $horoscopeSheetsCount');
+    print('  - hasPremiumLifetime: $hasPremiumLifetime');
     print('  - nextRoute: ${getNextRoute()}');
     print('  - all keys: ${_preferences.getKeys()}');
   }

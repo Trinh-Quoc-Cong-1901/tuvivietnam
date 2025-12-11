@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../widgets/logout_bottom_sheet.dart';
 import '../../../core/widgets/premium_card_widget.dart';
+import '../../../core/controllers/premium_controller.dart';
 
 /// Profile Controller
 /// Controller cho màn hình cá nhân

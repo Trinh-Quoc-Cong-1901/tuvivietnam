@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'app/routes/app_pages.dart';
 import 'app/core/constants/app_theme.dart';
 import 'app/core/services/storage_service.dart';
+import 'app/core/controllers/premium_controller.dart';
 
 void main() async {
   // Ensure Flutter binding is initialized
@@ -12,6 +13,10 @@ void main() async {
 
   // Initialize storage service
   await StorageService.init();
+
+  // Initialize and register premium controller globally
+  Get.put(PremiumController(), permanent: true);
+  print('✅ PremiumController initialized and registered globally');
 
   runApp(const MainApp());
 }

@@ -74,21 +74,27 @@ class HoroscopeController extends GetxController {
 
       final savedItems = await _storageService.loadHoroscopeList();
 
+      // Sort by createdAt ascending (oldest first)
+      savedItems.sort((a, b) => a.createdAt.compareTo(b.createdAt));
+
       // Convert SavedHoroscopeItem to HoroscopeSheet
-      final sheets = savedItems.map((item) => HoroscopeSheet.fromSavedItem(item)).toList();
+      final allSheets = savedItems.map((item) => HoroscopeSheet.fromSavedItem(item)).toList();
 
-      savedSheets.value = sheets;
+      if (allSheets.isNotEmpty) {
+        // First horoscope (oldest) becomes the active sheet and stays fixed
+        activeSheet.value = allSheets.first;
+        userName.value = allSheets.first.name.split(' ').last;
 
-      // Set active sheet to the first one if available
-      if (sheets.isNotEmpty) {
-        activeSheet.value = sheets.first;
-        userName.value = sheets.first.name.split(' ').last; // Use last name as display name
+        // Remaining horoscopes (from 2nd onwards) go to saved sheets list
+        savedSheets.value = allSheets.length > 1 ? allSheets.skip(1).toList() : [];
+
+        print('📊 Loaded ${allSheets.length} horoscopes - Active: ${activeSheet.value?.name}, List: ${savedSheets.length}');
       } else {
         activeSheet.value = null;
         userName.value = 'User';
+        savedSheets.value = [];
+        print('📊 No horoscopes found');
       }
-
-      print('📊 Loaded ${sheets.length} horoscopes');
     } catch (e) {
       print('❌ Error loading horoscope data: $e');
     } finally {
@@ -101,8 +107,44 @@ class HoroscopeController extends GetxController {
     await loadHoroscopeData();
   }
 
+  /// Set active horoscope by name (used when returning from interpretation screen)
+  void setActiveHoroscopeByName(String name) {
+    try {
+      // Create combined list to search in all horoscopes
+      final allSheets = <HoroscopeSheet>[];
+      if (activeSheet.value != null) allSheets.add(activeSheet.value!);
+      allSheets.addAll(savedSheets);
+
+      final targetSheet = allSheets.firstWhere(
+        (sheet) => sheet.name == name,
+      );
+
+      // Temporarily set as active sheet (will reset on next refresh)
+      activeSheet.value = targetSheet;
+      userName.value = targetSheet.name.split(' ').last;
+      print('✅ Temporarily set active horoscope to: ${targetSheet.name}');
+    } catch (e) {
+      print('⚠️ Could not find horoscope with name: $name, keeping current active sheet');
+    }
+  }
+
+  /// Set active horoscope by horoscope data
+  Future<void> setActiveHoroscopeByData(Map<String, dynamic> horoscopeData) async {
+    try {
+      final targetName = horoscopeData['name'] as String?;
+      if (targetName != null && targetName.isNotEmpty) {
+        // First refresh data to ensure we have latest
+        await refreshData();
+        // Then set active horoscope
+        setActiveHoroscopeByName(targetName);
+      }
+    } catch (e) {
+      print('⚠️ Could not set active horoscope by data: $e');
+    }
+  }
+
   /// Check if user has any saved horoscopes
-  bool get hasHoroscopes => savedSheets.isNotEmpty;
+  bool get hasHoroscopes => activeSheet.value != null || savedSheets.isNotEmpty;
 
   /// Navigate to create horoscope if no horoscopes exist
   void checkAndNavigateToCreate() {

@@ -59,7 +59,7 @@ class PurchaseSuccessDialog extends StatelessWidget {
                       // Top gradient background
                       Container(
                         width: double.infinity,
-                        height: 124.h,
+                        height: 114.h,
                         decoration: BoxDecoration(
                           gradient: const RadialGradient(
                             colors: [
@@ -221,17 +221,17 @@ class PurchaseSuccessDialog extends StatelessWidget {
 
           // Cloud 1 positioned inside gradient border container
           Positioned(
-            top: 40.h, // Position within gradient border
-            left: -120.w,
+            top: 20.h, // Position within gradient border
+            left: -130.w,
             child: Image.asset(
               'assets/images/may1.png',
-              width: 300.w,
+              width: 320.w,
             ),
           ),
 
           // Cloud 2 positioned inside gradient border container
           Positioned(
-            top: 52.h, // Position within gradient border
+            top: 33.h, // Position within gradient border
             right: -43.w,
             child: Image.asset(
               'assets/images/may2.png',

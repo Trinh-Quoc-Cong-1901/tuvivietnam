@@ -240,10 +240,7 @@ class CompatibilityView extends StatelessWidget {
   }
 
   Widget _buildPremiumCard() {
-    return PremiumCardWidget(
-      remainingFreeReadings: 3,
-      status: PremiumStatus.free,
-    );
+    return PremiumCardWidget();
   }
 
   // Navigation methods
