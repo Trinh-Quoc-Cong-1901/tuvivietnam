@@ -115,9 +115,10 @@ class HoroscopeView extends GetView<HoroscopeController> {
   void _navigateToUpgrade() {
     try {
       // Navigate to premium upgrade screen
-      Get.toNamed(Routes.PREMIUM_UPGRADE, arguments: {
-        'source': 'horoscope_card'
-      });
+      Get.toNamed(
+        Routes.PREMIUM_UPGRADE,
+        arguments: {'source': 'horoscope_card'},
+      );
     } catch (e) {
       print('❌ Navigation to premium upgrade failed: $e');
     }
@@ -157,13 +158,20 @@ class HoroscopeView extends GetView<HoroscopeController> {
                 TextButton.icon(
                   onPressed: () => Get.toNamed(Routes.HOROSCOPE_CREATE),
                   style: TextButton.styleFrom(
-                    padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 12.w,
+                      vertical: 6.h,
+                    ),
                     backgroundColor: const Color(0xFFEEF4FF),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20.r),
                     ),
                   ),
-                  icon: Icon(Icons.add, size: 15.sp, color: const Color(0xFF2D31A6)),
+                  icon: Icon(
+                    Icons.add,
+                    size: 15.sp,
+                    color: const Color(0xFF2D31A6),
+                  ),
                   label: Text(
                     'Thêm',
                     style: TextStyle(
@@ -202,6 +210,4 @@ class HoroscopeView extends GetView<HoroscopeController> {
       status: PremiumStatus.free,
     );
   }
-
-
 }

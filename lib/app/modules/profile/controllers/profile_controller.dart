@@ -19,14 +19,8 @@ class ProfileController extends GetxController {
     loadUserInfo();
   }
 
-  /// Load user information
-  /// Tải thông tin người dùng
-  void loadUserInfo() {
-    // TODO: Load user info from API or local storage
-  }
+  void loadUserInfo() {}
 
-  /// Handle premium upgrade
-  /// Xử lý nâng cấp premium
   void upgradeToPremium() {
     Get.snackbar(
       'Thông báo',

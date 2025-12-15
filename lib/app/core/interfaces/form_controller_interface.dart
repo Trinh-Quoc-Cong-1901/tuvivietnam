@@ -9,7 +9,8 @@ abstract class FormControllerInterface {
   TextEditingController get birthPlaceController;
 
   // Observable fields for form state
-  RxBool get isEditing => false.obs; // Optional - defaults to false (always editable)
+  RxBool get isEditing =>
+      false.obs; // Optional - defaults to false (always editable)
   RxString get focusedField => ''.obs; // Optional - defaults to empty
 
   // Observable fields for form data

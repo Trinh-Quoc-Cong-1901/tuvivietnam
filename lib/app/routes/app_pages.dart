@@ -1,5 +1,17 @@
 import 'package:get/get.dart';
+import 'package:tu_vi_dau_so/app/modules/compatibility_overview/bindings/compatibility_overview_bindings.dart';
+import 'package:tu_vi_dau_so/app/modules/compatibility_overview/views/compatibility_overview_views.dart';
+import 'package:tu_vi_dau_so/app/modules/compatibility_result/views/compatibility_result_view.dart';
+import 'package:tu_vi_dau_so/app/modules/compatibility_detail/views/compatibility_detail_view.dart.dart';
 
+import '../modules/compatibility_card/bindings/compatibility_card_binding.dart';
+import '../modules/compatibility_card/views/compatibility_card_view.dart';
+import '../modules/compatibility_couple/bindings/compatibility_couple_binding.dart';
+import '../modules/compatibility_couple/views/compatibility_couple_view.dart';
+import '../modules/compatibility_create/bindings/compatibility_create_binding.dart';
+import '../modules/compatibility_create/views/compatibility_create_view.dart';
+import '../modules/compatibility_result/bindings/compatibility_result_bindings.dart';
+import '../modules/compatibility_detail/bindings/compatibility_detail__binding.dart';
 import '../modules/splash/bindings/splash_binding.dart';
 import '../modules/splash/views/splash_view.dart';
 import '../modules/onboarding/bindings/onboarding_binding.dart';
@@ -106,6 +118,36 @@ class AppPages {
       name: _Paths.PREMIUM_UPGRADE,
       page: () => const PremiumUpgradeView(),
       binding: PremiumUpgradeBinding(),
+    ),
+    GetPage(
+      name: _Paths.COMPATIBILITY_COUPLE,
+      page: () => const CompatibilityCoupleResultView(),
+      binding: CompatibilityCoupleBinding(),
+    ),
+    GetPage(
+      name: _Paths.COMPATIBILITY_CREATE,
+      page: () => const CompatibilityCreateView(),
+      binding: CompatibilityCreateBinding(),
+    ),
+    GetPage(
+      name: _Paths.COMPATIBILITY_RESULT,
+      page: () => const CompatibilityResultView(),
+      binding: CompatibilityResultBinding(),
+    ),
+    GetPage(
+      name: _Paths.COMPATIBILITY_OVERVIEW,
+      page: () => const CompatibilityOverviewView(),
+      binding: CompatibilityOverviewBinding(),
+    ),
+    GetPage(
+      name: _Paths.COMPATIBILITY_DETAIL,
+      page: () => CompatibilityDetailView(),
+      binding: CompatibilityDetailBinding(),
+    ),
+    GetPage(
+      name: _Paths.COMPATIBILITY_CARD,
+      page: () => CompatibilityCardView(),
+      binding: CompatibilityCardBinding(),
     ),
   ];
 }

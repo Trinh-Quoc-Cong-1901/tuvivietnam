@@ -5,7 +5,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/widgets/pattern_background.dart';
 import '../../../core/widgets/premium_card_widget.dart';
-import '../../../routes/app_pages.dart';
 
 class CompatibilityView extends StatelessWidget {
   const CompatibilityView({super.key});
@@ -187,46 +186,45 @@ class CompatibilityView extends StatelessWidget {
     final tagColors = {
       'Tỉ lệ hòa hợp': {
         'background': const Color(0xFFF9F5FF), // Light purple
-        'text': const Color(0xFF6941C6),       // Purple
-        'border': const Color(0xFFE9D7FE),     // Purple border
+        'text': const Color(0xFF6941C6), // Purple
+        'border': const Color(0xFFE9D7FE), // Purple border
       },
       'Cải thiện': {
         'background': const Color(0xFFEEF4FF), // Light blue
-        'text': const Color(0xFF3538CD),       // Blue
-        'border': const Color(0xFFC7D7FE),     // Blue border
+        'text': const Color(0xFF3538CD), // Blue
+        'border': const Color(0xFFC7D7FE), // Blue border
       },
       'Năng lượng': {
         'background': const Color(0xFFFDF2FA), // Light pink
-        'text': const Color(0xFFC11574),       // Pink
-        'border': const Color(0xFFFCCEEE),     // Pink border
+        'text': const Color(0xFFC11574), // Pink
+        'border': const Color(0xFFFCCEEE), // Pink border
       },
       'Độ tin cậy': {
         'background': const Color(0xFFECFDF3), // Light green
-        'text': const Color(0xFF067647),       // Green
-        'border': const Color(0xFFABEFC6),     // Green border
+        'text': const Color(0xFF067647), // Green
+        'border': const Color(0xFFABEFC6), // Green border
       },
       'Phối hợp': {
         'background': const Color(0xFFFDF2FA), // Light pink
-        'text': const Color(0xFFC11574),       // Pink
-        'border': const Color(0xFFFCCEEE),     // Pink border
+        'text': const Color(0xFFC11574), // Pink
+        'border': const Color(0xFFFCCEEE), // Pink border
       },
     };
 
-    final colors = tagColors[text] ?? {
-      'background': const Color(0xFFECFDF3), // Light green
-      'text': const Color(0xFF067647),       // Green
-      'border': const Color(0xFFABEFC6),     // Green border
-    };
+    final colors =
+        tagColors[text] ??
+        {
+          'background': const Color(0xFFECFDF3), // Light green
+          'text': const Color(0xFF067647), // Green
+          'border': const Color(0xFFABEFC6), // Green border
+        };
 
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
       decoration: BoxDecoration(
         color: colors['background'],
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(
-          color: colors['border']!,
-          width: 1.w,
-        ),
+        border: Border.all(color: colors['border']!, width: 1.w),
       ),
       child: Text(
         text,
@@ -246,20 +244,8 @@ class CompatibilityView extends StatelessWidget {
     );
   }
 
-  // Navigation methods
   void _navigateToCompatibilityDetail() {
-    try {
-      // Navigate to couple compatibility detail
-      Get.snackbar(
-        'Thông báo',
-        'Tính năng Cặp đôi đang phát triển',
-        snackPosition: SnackPosition.TOP,
-        backgroundColor: AppColors.primary,
-        colorText: Colors.white,
-      );
-    } catch (e) {
-      print('❌ Navigation to compatibility detail failed: $e');
-    }
+    Get.toNamed('/compatibility-couple'); // Chuyển sang màn hình lá số cặp đôi
   }
 
   void _navigateToPartnershipDetail() {

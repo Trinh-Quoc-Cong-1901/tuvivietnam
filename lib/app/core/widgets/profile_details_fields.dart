@@ -14,40 +14,47 @@ import 'form_fields_section.dart';
 /// Can be used with any controller that implements FormControllerInterface.
 class ProfileDetailsFields extends StatelessWidget {
   final FormControllerInterface controller;
+  final String? nameLabel;
 
-  const ProfileDetailsFields({super.key, required this.controller});
+  const ProfileDetailsFields({
+    super.key,
+    required this.controller,
+    this.nameLabel,
+  });
 
   TextStyle get _labelTextStyle => TextStyle(
-        fontSize: 16.sp,
-        fontWeight: FontWeight.w500,
-        color: AppColors.textPrimary,
-      );
+    fontSize: 16.sp,
+    fontWeight: FontWeight.w500,
+    color: AppColors.textPrimary,
+  );
 
   TextStyle get _textFieldTextStyle => TextStyle(
-        color: AppColors.textPrimary,
-        fontSize: 16.sp,
-        fontWeight: FontWeight.w400,
-      );
-
+    color: AppColors.textPrimary,
+    fontSize: 16.sp,
+    fontWeight: FontWeight.w400,
+  );
 
   InputDecoration _buildTextFieldDecoration(String hintText, String fieldName) {
-    final isFocused = controller.focusedField.value == fieldName && controller.isEditing.value;
+    final isFocused =
+        controller.focusedField.value == fieldName &&
+        controller.isEditing.value;
     return InputDecoration(
       hintText: hintText,
-      hintStyle: TextStyle(
-        color: const Color(0xFFBBBBBB),
-        fontSize: 16.sp,
-      ),
+      hintStyle: TextStyle(color: const Color(0xFFBBBBBB), fontSize: 16.sp),
       filled: true,
       fillColor: Colors.white,
       contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12.r),
-        borderSide: BorderSide(color: isFocused ? AppColors.primary : const Color(0xFFD9D9D9)),
+        borderSide: BorderSide(
+          color: isFocused ? AppColors.primary : const Color(0xFFD9D9D9),
+        ),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12.r),
-        borderSide: BorderSide(color: isFocused ? AppColors.primary : const Color(0xFFD9D9D9)),
+        borderSide: BorderSide(
+          color: isFocused ? AppColors.primary : const Color(0xFFD9D9D9),
+        ),
       ),
       disabledBorder: const OutlineInputBorder(
         borderRadius: BorderRadius.all(Radius.circular(12)),
@@ -59,8 +66,6 @@ class ProfileDetailsFields extends StatelessWidget {
       ),
     );
   }
-
-
 
   @override
   Widget build(BuildContext context) {
@@ -84,39 +89,49 @@ class ProfileDetailsFields extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Họ tên', style: _labelTextStyle),
+        /*Text('Họ tên', style: _labelTextStyle),
+        SizedBox(height: 8.h),*/
+        Text(nameLabel ?? 'Họ tên', style: _labelTextStyle),
         SizedBox(height: 8.h),
         Container(
           margin: EdgeInsets.only(top: 2.h),
-          child: Obx(() => Container(
-                decoration:
-                    (controller.focusedField.value == 'name' && controller.isEditing.value)
-                        ? BoxDecoration(
-                            borderRadius: BorderRadius.circular(16.r),
-                            border: Border.all(
-                              color: AppColors.primary.withValues(alpha: 0.4),
-                              width: 2.w,
-                            ),
-                          )
-                        : null,
-                padding: (controller.focusedField.value == 'name' && controller.isEditing.value)
-                    ? EdgeInsets.all(2.w)
-                    : null,
-                child: TextField(
-                  controller: controller.nameController,
-                  enabled: controller.isEditing.value,
-                  style: _textFieldTextStyle,
-                  decoration: _buildTextFieldDecoration('Nhập tên của bạn', 'name'),
-                  onTap: () {
-                    if (controller.isEditing.value) {
-                      controller.setFocusedField('name');
-                    }
-                  },
-                  onChanged: (value) {
-                    controller.setFocusedField('name');
-                  },
+          child: Obx(
+            () => Container(
+              decoration:
+                  (controller.focusedField.value == 'name' &&
+                      controller.isEditing.value)
+                  ? BoxDecoration(
+                      borderRadius: BorderRadius.circular(16.r),
+                      border: Border.all(
+                        color: AppColors.primary.withValues(alpha: 0.4),
+                        width: 2.w,
+                      ),
+                    )
+                  : null,
+              padding:
+                  (controller.focusedField.value == 'name' &&
+                      controller.isEditing.value)
+                  ? EdgeInsets.all(2.w)
+                  : null,
+              child: TextField(
+                controller: controller.nameController,
+                enabled: controller.isEditing.value,
+                style: _textFieldTextStyle,
+                decoration: _buildTextFieldDecoration(
+                  'Nhập tên của bạn',
+                  'name',
                 ),
-              )),
+                onTap: () {
+                  if (controller.isEditing.value) {
+                    controller.setFocusedField('name');
+                  }
+                },
+                onChanged: (value) {
+                  controller.setFocusedField('name');
+                },
+              ),
+            ),
+          ),
         ),
       ],
     );
@@ -130,75 +145,86 @@ class ProfileDetailsFields extends StatelessWidget {
         SizedBox(height: 8.h),
         Container(
           margin: EdgeInsets.only(top: 2.h),
-          child: Obx(() => Container(
-                decoration: (controller.focusedField.value == 'birthDate' &&
-                        controller.isEditing.value)
-                    ? BoxDecoration(
-                        borderRadius: BorderRadius.circular(16.r),
-                        border: Border.all(
-                          color: AppColors.primary.withValues(alpha: 0.4),
-                          width: 2.w,
-                        ),
-                      )
-                    : null,
-                padding: (controller.focusedField.value == 'birthDate' &&
-                        controller.isEditing.value)
-                    ? EdgeInsets.all(2.w)
-                    : null,
-                child: GestureDetector(
-                  onTap: () {
-                    if (controller.isEditing.value) {
-                      controller.setFocusedField('birthDate');
-                      controller.selectBirthDate();
-                    }
-                  },
-                  child: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
+          child: Obx(
+            () => Container(
+              decoration:
+                  (controller.focusedField.value == 'birthDate' &&
+                      controller.isEditing.value)
+                  ? BoxDecoration(
+                      borderRadius: BorderRadius.circular(16.r),
                       border: Border.all(
-                          color: (controller.focusedField.value == 'birthDate' &&
-                                  controller.isEditing.value)
-                              ? AppColors.primary
-                              : const Color(0xFFD9D9D9)),
-                      borderRadius: BorderRadius.circular(12.r),
+                        color: AppColors.primary.withValues(alpha: 0.4),
+                        width: 2.w,
+                      ),
+                    )
+                  : null,
+              padding:
+                  (controller.focusedField.value == 'birthDate' &&
+                      controller.isEditing.value)
+                  ? EdgeInsets.all(2.w)
+                  : null,
+              child: GestureDetector(
+                onTap: () {
+                  if (controller.isEditing.value) {
+                    controller.setFocusedField('birthDate');
+                    controller.selectBirthDate();
+                  }
+                },
+                child: Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 16.w,
+                    vertical: 12.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    border: Border.all(
+                      color:
+                          (controller.focusedField.value == 'birthDate' &&
+                              controller.isEditing.value)
+                          ? AppColors.primary
+                          : const Color(0xFFD9D9D9),
                     ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            _displayBirthDate,
-                            style: TextStyle(
-                              fontSize: 16.sp,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                        ),
-                        Text(
-                          controller.selectedIsLunar.value ? 'Âm lịch' : 'Dương lịch',
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          _displayBirthDate,
                           style: TextStyle(
-                            fontSize: 14.sp,
-                            fontWeight: FontWeight.w500,
+                            fontSize: 16.sp,
                             color: AppColors.textPrimary,
                           ),
                         ),
-                        SizedBox(width: 6.w),
-                        Container(
-                          height: 22.h,
-                          width: 1.w,
-                          color: const Color(0xFF8C8C8C),
+                      ),
+                      Text(
+                        controller.selectedIsLunar.value
+                            ? 'Âm lịch'
+                            : 'Dương lịch',
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.textPrimary,
                         ),
-                        SizedBox(width: 6.w),
-                        Image.asset(
-                          'assets/icons/calendar.png',
-                          width: 20.w,
-                          height: 20.w,
-                        ),
-                      ],
-                    ),
+                      ),
+                      SizedBox(width: 6.w),
+                      Container(
+                        height: 22.h,
+                        width: 1.w,
+                        color: const Color(0xFF8C8C8C),
+                      ),
+                      SizedBox(width: 6.w),
+                      Image.asset(
+                        'assets/icons/calendar.png',
+                        width: 20.w,
+                        height: 20.w,
+                      ),
+                    ],
                   ),
                 ),
-              )),
+              ),
+            ),
+          ),
         ),
       ],
     );
@@ -224,39 +250,44 @@ class ProfileDetailsFields extends StatelessWidget {
               SizedBox(height: 8.h),
               Container(
                 margin: EdgeInsets.only(top: 2.h),
-                child: Obx(() => Container(
-                      decoration: (controller.focusedField.value == 'birthHour' &&
-                              controller.isEditing.value)
-                          ? BoxDecoration(
-                              borderRadius: BorderRadius.circular(16.r),
-                              border: Border.all(
-                                color: AppColors.primary.withValues(alpha: 0.4),
-                                width: 2.w,
-                              ),
-                            )
-                          : null,
-                      padding: (controller.focusedField.value == 'birthHour' &&
-                              controller.isEditing.value)
-                          ? EdgeInsets.all(2.w)
-                          : null,
-                      child: BirthHourDropdown(
-                        selectedHour: controller.selectedBirthHour,
-                        enabled: controller.isEditing.value,
-                        showHeader: false,
-                        isFocused: controller.focusedField.value == 'birthHour' &&
-                            controller.isEditing.value,
-                        onTap: () {
-                          if (controller.isEditing.value) {
-                            controller.setFocusedField('birthHour');
-                          }
-                        },
-                        onChanged: (BirthHour? hour) {
-                          if (controller.isEditing.value) {
-                            controller.updateBirthHour(hour);
-                          }
-                        },
-                      ),
-                    )),
+                child: Obx(
+                  () => Container(
+                    decoration:
+                        (controller.focusedField.value == 'birthHour' &&
+                            controller.isEditing.value)
+                        ? BoxDecoration(
+                            borderRadius: BorderRadius.circular(16.r),
+                            border: Border.all(
+                              color: AppColors.primary.withValues(alpha: 0.4),
+                              width: 2.w,
+                            ),
+                          )
+                        : null,
+                    padding:
+                        (controller.focusedField.value == 'birthHour' &&
+                            controller.isEditing.value)
+                        ? EdgeInsets.all(2.w)
+                        : null,
+                    child: BirthHourDropdown(
+                      selectedHour: controller.selectedBirthHour,
+                      enabled: controller.isEditing.value,
+                      showHeader: false,
+                      isFocused:
+                          controller.focusedField.value == 'birthHour' &&
+                          controller.isEditing.value,
+                      onTap: () {
+                        if (controller.isEditing.value) {
+                          controller.setFocusedField('birthHour');
+                        }
+                      },
+                      onChanged: (BirthHour? hour) {
+                        if (controller.isEditing.value) {
+                          controller.updateBirthHour(hour);
+                        }
+                      },
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
@@ -270,39 +301,44 @@ class ProfileDetailsFields extends StatelessWidget {
               SizedBox(height: 8.h),
               Container(
                 margin: EdgeInsets.only(top: 2.h),
-                child: Obx(() => Container(
-                      decoration: (controller.focusedField.value == 'viewYear' &&
-                              controller.isEditing.value)
-                          ? BoxDecoration(
-                              borderRadius: BorderRadius.circular(16.r),
-                              border: Border.all(
-                                color: AppColors.primary.withValues(alpha: 0.4),
-                                width: 2.w,
-                              ),
-                            )
-                          : null,
-                      padding: (controller.focusedField.value == 'viewYear' &&
-                              controller.isEditing.value)
-                          ? EdgeInsets.all(2.w)
-                          : null,
-                      child: YearDropdown(
-                        selectedYear: controller.selectedViewYear.value,
-                        enabled: controller.isEditing.value,
-                        showHeader: false,
-                        isFocused:
-                            controller.focusedField.value == 'viewYear' && controller.isEditing.value,
-                        onTap: () {
-                          if (controller.isEditing.value) {
-                            controller.setFocusedField('viewYear');
-                          }
-                        },
-                        onChanged: (String? year) {
-                          if (controller.isEditing.value && year != null) {
-                            controller.updateViewYear(year);
-                          }
-                        },
-                      ),
-                    )),
+                child: Obx(
+                  () => Container(
+                    decoration:
+                        (controller.focusedField.value == 'viewYear' &&
+                            controller.isEditing.value)
+                        ? BoxDecoration(
+                            borderRadius: BorderRadius.circular(16.r),
+                            border: Border.all(
+                              color: AppColors.primary.withValues(alpha: 0.4),
+                              width: 2.w,
+                            ),
+                          )
+                        : null,
+                    padding:
+                        (controller.focusedField.value == 'viewYear' &&
+                            controller.isEditing.value)
+                        ? EdgeInsets.all(2.w)
+                        : null,
+                    child: YearDropdown(
+                      selectedYear: controller.selectedViewYear.value,
+                      enabled: controller.isEditing.value,
+                      showHeader: false,
+                      isFocused:
+                          controller.focusedField.value == 'viewYear' &&
+                          controller.isEditing.value,
+                      onTap: () {
+                        if (controller.isEditing.value) {
+                          controller.setFocusedField('viewYear');
+                        }
+                      },
+                      onChanged: (String? year) {
+                        if (controller.isEditing.value && year != null) {
+                          controller.updateViewYear(year);
+                        }
+                      },
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
@@ -317,52 +353,56 @@ class ProfileDetailsFields extends StatelessWidget {
       children: [
         Text('Giới tính', style: _labelTextStyle),
         SizedBox(height: 8.h),
-        Obx(() => Row(
-              children: controller.genderOptions.map((gender) {
-                final isSelected = controller.selectedGenderDisplay == gender;
-                return GestureDetector(
-                  onTap: controller.isEditing.value ? () => controller.updateGender(gender) : null,
-                  child: Container(
-                    margin: EdgeInsets.only(right: 24.w),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 20.w,
-                          height: 20.w,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: AppColors.primary,
-                              width: 1.w,
-                            ),
+        Obx(
+          () => Row(
+            children: controller.genderOptions.map((gender) {
+              final isSelected = controller.selectedGenderDisplay == gender;
+              return GestureDetector(
+                onTap: controller.isEditing.value
+                    ? () => controller.updateGender(gender)
+                    : null,
+                child: Container(
+                  margin: EdgeInsets.only(right: 24.w),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 20.w,
+                        height: 20.w,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: AppColors.primary,
+                            width: 1.w,
                           ),
-                          child: isSelected
-                              ? Center(
-                                  child: Container(
-                                    width: 8.w,
-                                    height: 8.w,
-                                    decoration: const BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: AppColors.primary,
-                                    ),
+                        ),
+                        child: isSelected
+                            ? Center(
+                                child: Container(
+                                  width: 8.w,
+                                  height: 8.w,
+                                  decoration: const BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: AppColors.primary,
                                   ),
-                                )
-                              : null,
+                                ),
+                              )
+                            : null,
+                      ),
+                      SizedBox(width: 8.w),
+                      Text(
+                        gender,
+                        style: TextStyle(
+                          fontSize: 16.sp,
+                          color: AppColors.textPrimary,
                         ),
-                        SizedBox(width: 8.w),
-                        Text(
-                          gender,
-                          style: TextStyle(
-                            fontSize: 16.sp,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                );
-              }).toList(),
-            )),
+                ),
+              );
+            }).toList(),
+          ),
+        ),
       ],
     );
   }
@@ -375,39 +415,45 @@ class ProfileDetailsFields extends StatelessWidget {
         SizedBox(height: 8.h),
         Container(
           margin: EdgeInsets.only(top: 2.h),
-          child: Obx(() => Container(
-                decoration: (controller.focusedField.value == 'birthPlace' &&
-                        controller.isEditing.value)
-                    ? BoxDecoration(
-                        borderRadius: BorderRadius.circular(16.r),
-                        border: Border.all(
-                          color: AppColors.primary.withValues(alpha: 0.4),
-                          width: 2.w,
-                        ),
-                      )
-                    : null,
-                padding: (controller.focusedField.value == 'birthPlace' &&
-                        controller.isEditing.value)
-                    ? EdgeInsets.all(2.w)
-                    : null,
-                child: TextField(
-                  controller: controller.birthPlaceController,
-                  enabled: controller.isEditing.value,
-                  style: _textFieldTextStyle,
-                  decoration: _buildTextFieldDecoration('Nhập nơi sinh', 'birthPlace'),
-                  onTap: () {
-                    if (controller.isEditing.value) {
-                      controller.setFocusedField('birthPlace');
-                    }
-                  },
-                  onChanged: (value) {
-                    controller.setFocusedField('birthPlace');
-                  },
+          child: Obx(
+            () => Container(
+              decoration:
+                  (controller.focusedField.value == 'birthPlace' &&
+                      controller.isEditing.value)
+                  ? BoxDecoration(
+                      borderRadius: BorderRadius.circular(16.r),
+                      border: Border.all(
+                        color: AppColors.primary.withValues(alpha: 0.4),
+                        width: 2.w,
+                      ),
+                    )
+                  : null,
+              padding:
+                  (controller.focusedField.value == 'birthPlace' &&
+                      controller.isEditing.value)
+                  ? EdgeInsets.all(2.w)
+                  : null,
+              child: TextField(
+                controller: controller.birthPlaceController,
+                enabled: controller.isEditing.value,
+                style: _textFieldTextStyle,
+                decoration: _buildTextFieldDecoration(
+                  'Nhập nơi sinh',
+                  'birthPlace',
                 ),
-              )),
+                onTap: () {
+                  if (controller.isEditing.value) {
+                    controller.setFocusedField('birthPlace');
+                  }
+                },
+                onChanged: (value) {
+                  controller.setFocusedField('birthPlace');
+                },
+              ),
+            ),
+          ),
         ),
       ],
     );
   }
-
 }

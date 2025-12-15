@@ -18,6 +18,12 @@ abstract class Routes {
   static const EVENTS_LIST = _Paths.EVENTS_LIST;
   static const EVENT_COUNTDOWN = _Paths.EVENT_COUNTDOWN;
   static const PROFILE_DETAILS = _Paths.PROFILE_DETAILS;
+  static const COMPATIBILITY_CREATE = _Paths.COMPATIBILITY_CREATE;
+  static const COMPATIBILITY_COUPLE = _Paths.COMPATIBILITY_COUPLE;
+  static const COMPATIBILITY_RESULT = _Paths.COMPATIBILITY_RESULT;
+  static const COMPATIBILITY_OVERVIEW = _Paths.COMPATIBILITY_OVERVIEW;
+  static const COMPATIBILITY_DETAIL = _Paths.COMPATIBILITY_DETAIL;
+  static const COMPATIBILITY_CARD = _Paths.COMPATIBILITY_CARD;
 }
 
 abstract class _Paths {
@@ -36,4 +42,10 @@ abstract class _Paths {
   static const EVENTS_LIST = '/events-list';
   static const EVENT_COUNTDOWN = '/event-countdown';
   static const PROFILE_DETAILS = '/profile-details';
+  static const COMPATIBILITY_CREATE = '/compatibility-create';
+  static const COMPATIBILITY_COUPLE = '/compatibility-couple';
+  static const COMPATIBILITY_RESULT = '/compatibility-result';
+  static const COMPATIBILITY_OVERVIEW = '/compatibility-overview';
+  static const COMPATIBILITY_DETAIL = '/compatibility-detail';
+  static const COMPATIBILITY_CARD = '/compatibility-card';
 }

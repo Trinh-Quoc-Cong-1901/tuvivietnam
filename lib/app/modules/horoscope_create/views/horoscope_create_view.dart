@@ -26,10 +26,7 @@ class HoroscopeCreateView extends GetView<HoroscopeCreateController> {
               SafeArea(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildHeader(),
-                    _buildFormCard(),
-                  ],
+                  children: [_buildHeader(), _buildFormCard()],
                 ),
               ),
               // Positioned avatar
@@ -50,13 +47,11 @@ class HoroscopeCreateView extends GetView<HoroscopeCreateController> {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(18.w, 12.h, 12.w, 28.h),
-      
+
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          TransparentBackButton(
-            onTap: Get.back,
-          ),
+          TransparentBackButton(onTap: Get.back),
           SizedBox(height: 6.h),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 0.w),
@@ -104,7 +99,7 @@ class HoroscopeCreateView extends GetView<HoroscopeCreateController> {
           ),
         ],
       ),
-      
+
       child: Column(
         children: [
           SizedBox(height: 36.h),
@@ -116,7 +111,9 @@ class HoroscopeCreateView extends GetView<HoroscopeCreateController> {
             padding: EdgeInsets.fromLTRB(24.w, 0, 24.w, 24.h),
             child: GetBuilder<HoroscopeCreateController>(
               builder: (_) => ElevatedButton(
-                onPressed: controller.isFormValid ? controller.createSheet : null,
+                onPressed: controller.isFormValid
+                    ? controller.createSheet
+                    : null,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: controller.isFormValid
                       ? AppColors.primary
@@ -144,5 +141,4 @@ class HoroscopeCreateView extends GetView<HoroscopeCreateController> {
       ),
     );
   }
-
 }

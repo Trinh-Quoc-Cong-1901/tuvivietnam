@@ -15,7 +15,7 @@ class AppColors {
   static const Color gradientEnd = Color(0xFF4F5BD6);
 
   // Secondary colors - Màu phụ
-  static const Color secondary = Color(0xFFD4AF37); // Gold color for accents
+  static const Color secondary = Color(0xFFD4AF37);
   static const Color secondaryLight = Color(0xFFE8C547);
   static const Color secondaryDark = Color(0xFFB8941F);
 
@@ -36,6 +36,11 @@ class AppColors {
   static const Color backgroundDark = Color(0xFF0A1333);
   static const Color surface = Color(0xFFFFFFFF);
   static const Color surfaceDark = Color(0xFF1F2937);
+  static const Color backgroundPink = Color(0xFFFDF2FA);
+  static const Color backgroundGreen = Color(0XFFECFDF3);
+  static const Color backgroundBlue = Color(0XFFEEF4FF);
+  static const Color backgroundYellow = Color(0XFFFEFBE8);
+  static const Color backgroundYellow300 = Color(0XFFFEEE94);
 
   // Status colors - Màu trạng thái
   static const Color success = Color(0xFF10B981);
@@ -48,6 +53,17 @@ class AppColors {
   static const Color textSecondary = Color(0xFF6B7280);
   static const Color textLight = Color(0xFF9CA3AF);
   static const Color textOnPrimary = Color(0xFFFFFFFF);
+  static const Color textBlue = Color(0xFF444CE7);
+  static const Color textBlack = Color(0xFF141414);
+  static const Color textFemale = Color(0xFFBD16A7);
+  static const Color textMale = Color(0XFF067647);
+  static const Color textBrown = Color(0XFF542C0D);
+  static const Color textNeutral = Color(0XFF595959);
+
+  //Border colors - Màu viền
+  static const Color borderFemale = Color(0xFFFCCEEE);
+  static const Color borderMale = Color(0xFFABEFC6);
+  static const Color borderOverview = Color(0XFFEAA907);
 
   // Splash screen colors - Màu màn hình splash
   static const Color splashBackground = primary;
@@ -83,7 +99,10 @@ class AppColors {
   );
 
   /// Helper methods for colors with opacity
-  static Color primaryWithOpacity(double opacity) => primary.withValues(alpha: opacity);
-  static Color whiteWithOpacity(double opacity) => white.withValues(alpha: opacity);
-  static Color blackWithOpacity(double opacity) => black.withValues(alpha: opacity);
+  static Color primaryWithOpacity(double opacity) =>
+      primary.withValues(alpha: opacity);
+  static Color whiteWithOpacity(double opacity) =>
+      white.withValues(alpha: opacity);
+  static Color blackWithOpacity(double opacity) =>
+      black.withValues(alpha: opacity);
 }
