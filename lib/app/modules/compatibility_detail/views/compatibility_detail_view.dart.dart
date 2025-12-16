@@ -155,7 +155,7 @@ class CompatibilityDetailView extends GetView<CompatibilityDetailController> {
             onTap: () {
               Get.dialog(
                 const CompatibilityCardView(),
-                barrierColor: Colors.black.withOpacity(0.65),
+                barrierColor: Colors.black.withOpacity(0.92),
                 barrierDismissible: true,
               );
             },

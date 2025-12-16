@@ -73,10 +73,9 @@ class CompatibilityOverviewView
             ),
           ),
           Image.asset(
-            'assets/icons/tongquan.png',
+            'assets/icons/luangiailaso.png',
             width: 40.w,
             height: 40.h,
-            color: Colors.white,
           ),
         ],
       ),
