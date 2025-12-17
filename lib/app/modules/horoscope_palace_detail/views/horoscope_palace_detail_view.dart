@@ -7,7 +7,6 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/services/storage_service.dart';
 import '../../../core/controllers/premium_controller.dart';
 import '../../../core/widgets/custom_back_button.dart';
-import '../../../core/widgets/active_sheet_card.dart';
 import '../../../routes/app_pages.dart';
 import '../controllers/horoscope_palace_detail_controller.dart';
 
@@ -31,7 +30,7 @@ class HoroscopePalaceDetailView extends GetView<HoroscopePalaceDetailController>
       final controller = _premiumController;
       return controller.hasPremiumLifetime || controller.horoscopeSheetsCount > 0;
     } catch (e) {
-      print('❌ Error accessing premium controller, falling back to storage service: $e');
+      debugPrint('❌ Error accessing premium controller, falling back to storage service: $e');
       // Fallback to storage service if reactive controller fails
       return StorageService.hasPremiumLifetime || StorageService.horoscopeSheetsCount > 0;
     }
@@ -42,8 +41,8 @@ class HoroscopePalaceDetailView extends GetView<HoroscopePalaceDetailController>
     if (_hasPremiumAccess) return false;
 
     final currentPage = controller.currentPage.value;
-    // Page 1 is overview (free), pages 2-16 are premium content
-    return currentPage >= 2;
+    // All pages (1-15) are premium content now (no free overview)
+    return currentPage >= 1;
   }
 
   @override
@@ -124,15 +123,8 @@ class HoroscopePalaceDetailView extends GetView<HoroscopePalaceDetailController>
   Widget _buildPageContent() {
     List<Widget> widgets = [];
 
-    if (controller.currentPage.value == 1) {
-      // Overview page
-      widgets.add(ActiveSheetCard(
-        sheet: controller.getHoroscopeSheet(),
-        genderLabel: controller.getGenderLabel(),
-      ));
-      widgets.add(SizedBox(height: 20.h));
-    } else if (controller.currentPage.value >= 2 && controller.currentPage.value <= 13) {
-      // Palace pages
+    if (controller.currentPage.value >= 1 && controller.currentPage.value <= 12) {
+      // Palace pages (1-12)
       widgets.add(_buildPalaceHeader());
       widgets.add(SizedBox(height: 20.h));
     }
@@ -464,35 +456,35 @@ class HoroscopePalaceDetailView extends GetView<HoroscopePalaceDetailController>
     final currentPage = controller.currentPage.value;
 
     switch (currentPage) {
-      case 2:
+      case 1:
         return 'Bạn sinh năm Ký Tỵ (1989), mệnh Đại Lâm Mộc, thuộc Âm Nam, an mệnh tại Tỵ, cục Thủy Nhị Cục. Mệnh Mộc sinh Thủy Cục, nên cuộc đời bạn có....';
-      case 3:
+      case 2:
         return 'Cung Huynh Đệ của bạn có sao Thiên Cơ và Cự Môn chiếu vào. Điều này cho thấy mối quan hệ với anh chị em ruột và bạn bè thân thiết của bạn...';
-      case 4:
+      case 3:
         return 'Cung Phúc Đức được chiếu bởi các sao cát tinh, cho thấy bạn có phúc phần tốt trong cuộc sống. Bạn thường được hưởng những điều may mắn...';
-      case 5:
+      case 4:
         return 'Cung Tài Bạch của bạn có những yếu tố tích cực, cho thấy khả năng tích lũy tài sản và quản lý tài chính của bạn khá tốt...';
-      case 6:
+      case 5:
         return 'Cung Quan Lộc phản ánh sự nghiệp và địa vị xã hội của bạn. Với những sao tốt chiếu vào, bạn có cơ hội thăng tiến trong công việc...';
-      case 7:
+      case 6:
         return 'Cung Tật Ách liên quan đến sức khỏe và những khó khăn trong cuộc sống. Cần chú ý đến việc chăm sóc sức khỏe và phòng tránh bệnh tật...';
-      case 8:
+      case 7:
         return 'Cung Phu Thê phản ánh mối quan hệ vợ chồng và tình cảm của bạn. Những yếu tố trong cung này cho thấy tình duyên và hôn nhân...';
-      case 9:
+      case 8:
         return 'Cung Phụ Mẫu thể hiện mối quan hệ với cha mẹ và những người lớn tuổi. Sự ảnh hưởng của gia đình đến cuộc đời bạn rất quan trọng...';
-      case 10:
+      case 9:
         return 'Cung Tử Tức liên quan đến con cái và thế hệ sau của bạn. Những yếu tố trong cung này cho biết về tương lai của con em và mối quan hệ...';
-      case 11:
+      case 10:
         return 'Cung Điền Trạch phản ánh tài sản bất động sản và môi trường sống của bạn. Khả năng sở hữu nhà đất và điều kiện sinh sống...';
-      case 12:
+      case 11:
         return 'Cung Nô Bộc thể hiện mối quan hệ với cấp dưới, nhân viên và những người phục vụ. Khả năng lãnh đạo và quản lý con người...';
-      case 13:
+      case 12:
         return 'Cung Thiên Di liên quan đến việc di chuyển, du lịch và thay đổi môi trường sống. Những cơ hội từ việc di chuyển nơi ở...';
-      case 14:
+      case 13:
         return 'Tiểu vận năm ${DateTime.now().year} của bạn mang những ảnh hưởng tích cực đến cuộc sống. Đây là thời điểm thuận lợi để...';
-      case 15:
+      case 14:
         return 'Đại vận 10 năm tới sẽ mang lại những cơ hội lớn cho sự phát triển của bạn. Giai đoạn này đặc biệt thuận lợi cho việc...';
-      case 16:
+      case 15:
         return 'Dựa trên phân tích tổng thể lá số của bạn, những lời khuyên hữu ích để tận dụng tối đa những điểm mạnh và khắc phục...';
       default:
         return 'Nội dung chi tiết của phần này sẽ giúp bạn hiểu rõ hơn về các khía cạnh quan trọng trong cuộc đời và tương lai của mình...';
@@ -506,7 +498,7 @@ class HoroscopePalaceDetailView extends GetView<HoroscopePalaceDetailController>
         'source': 'palace_detail_lock'
       });
     } catch (e) {
-      print('❌ Navigation to premium failed: $e');
+      debugPrint('❌ Navigation to premium failed: $e');
     }
   }
 
@@ -579,7 +571,7 @@ class HoroscopePalaceDetailView extends GetView<HoroscopePalaceDetailController>
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Obx(() => Text(
-                    '${controller.currentPage.value.toString().padLeft(2, '0')}/16',
+                    '${controller.currentPage.value.toString().padLeft(2, '0')}/15',
                     style: TextStyle(
                       fontSize: 20.sp,
                       fontWeight: FontWeight.w600,

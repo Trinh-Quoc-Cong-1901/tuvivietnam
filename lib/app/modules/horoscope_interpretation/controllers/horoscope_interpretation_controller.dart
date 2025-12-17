@@ -61,35 +61,40 @@ class HoroscopeInterpretationController extends GetxController {
   }
 
   void handleBackNavigation() async {
-    // If coming from horoscope module, use simple back navigation
-    if (source.value == 'horoscope') {
+    // If coming from horoscope or horoscope_detail, use simple back navigation
+    if (source.value == 'horoscope' || source.value == 'horoscope_detail') {
       Get.back();
       return;
     }
 
-    // For other sources, use the original complex logic
-    try {
-      // Set the active horoscope based on current data before navigating back
-      if (horoscopeData.value != null || name.value.isNotEmpty) {
-        if (Get.isRegistered<HoroscopeController>()) {
-          final horoscopeController = Get.find<HoroscopeController>();
+    // If coming from horoscope_create (first time user), navigate to horoscope tab
+    if (source.value == 'horoscope_create') {
+      try {
+        // Set the active horoscope based on current data
+        if (horoscopeData.value != null || name.value.isNotEmpty) {
+          if (Get.isRegistered<HoroscopeController>()) {
+            final horoscopeController = Get.find<HoroscopeController>();
 
-          if (horoscopeData.value != null) {
-            // Use horoscope data if available
-            await horoscopeController.setActiveHoroscopeByData(horoscopeData.value!);
-          } else if (name.value.isNotEmpty) {
-            // Otherwise use name to find and set active horoscope
-            horoscopeController.setActiveHoroscopeByName(name.value);
+            if (horoscopeData.value != null) {
+              // Use horoscope data if available
+              await horoscopeController.setActiveHoroscopeByData(horoscopeData.value!);
+            } else if (name.value.isNotEmpty) {
+              // Otherwise use name to find and set active horoscope
+              horoscopeController.setActiveHoroscopeByName(name.value);
+            }
           }
         }
+      } catch (e) {
+        print('⚠️ Error setting active horoscope before navigation: $e');
       }
-    } catch (e) {
-      print('⚠️ Error setting active horoscope before navigation: $e');
+
+      // Navigate to main screen with horoscope tab selected
+      print('🚀 Navigating to horoscope tab after creating first horoscope');
+      Get.offAllNamed('/main', arguments: {'initialTab': 0});
+      return;
     }
 
-    // Navigate directly back to main screen with horoscope tab selected
-    // This avoids the MainController not found error
-    print('🚀 Navigating back to main screen with horoscope tab');
-    Get.offAllNamed('/main', arguments: {'initialTab': 0});
+    // For other sources, use simple back navigation as fallback
+    Get.back();
   }
 }

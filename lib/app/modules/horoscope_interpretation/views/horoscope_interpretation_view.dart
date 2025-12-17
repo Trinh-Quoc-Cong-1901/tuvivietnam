@@ -73,12 +73,8 @@ class HoroscopeInterpretationView extends GetView<HoroscopeInterpretationControl
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SizedBox(height: 20.h),
 
-                      // Overview button
-                      _buildOverviewButton(),
-
-                      SizedBox(height: 30.h),
+                    
 
                       // Nội Vận Section
                       _buildDestinySection(

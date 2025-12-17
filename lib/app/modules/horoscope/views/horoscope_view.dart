@@ -115,7 +115,7 @@ class HoroscopeView extends GetView<HoroscopeController> {
         return ActiveSheetCard(
           sheet: sheet,
           genderLabel: controller.genderLabel(sheet.gender),
-          onTap: () => _navigateToInterpretation(sheet),
+          onTap: () => _navigateToDetail(sheet),
           onUpgradeTap: _navigateToUpgrade,
         );
       }),
@@ -204,8 +204,8 @@ class HoroscopeView extends GetView<HoroscopeController> {
     }
   }
 
-  /// Navigate to horoscope interpretation view with horoscope data
-  void _navigateToInterpretation(HoroscopeSheet sheet) async {
+  /// Navigate to horoscope detail view with horoscope data
+  void _navigateToDetail(HoroscopeSheet sheet) async {
     try {
       // Load all horoscope items and find the one with matching name
       final storageService = HoroscopeStorageService.instance;
@@ -215,14 +215,15 @@ class HoroscopeView extends GetView<HoroscopeController> {
         orElse: () => throw Exception('Horoscope not found'),
       );
 
-      // Convert HoroscopeSheet data to interpretation arguments
+      // Convert HoroscopeSheet data to detail arguments
       final arguments = <String, dynamic>{
-        'source': 'horoscope', // Add source identifier
         'name': sheet.name,
         'gender': controller.genderLabel(sheet.gender),
+        'birthPlace': savedItem.birthPlace,
+        'cungMenh': sheet.destiny,
+        'cungThan': sheet.body,
         'birthDate': _parseBirthDate(sheet.birthDate),
         'birthHour': sheet.timeRange,
-        'birthPlace': savedItem.birthPlace,
         'viewYear': savedItem.viewYear,
         'horoscopeData': savedItem.horoscopeData ?? {
           'name': sheet.name,
@@ -234,11 +235,11 @@ class HoroscopeView extends GetView<HoroscopeController> {
         },
       };
 
-      // Navigate to interpretation view
-      Get.toNamed('/horoscope-interpretation', arguments: arguments);
-      print('✅ Navigated to interpretation for: ${sheet.name}');
+      // Navigate to detail view
+      Get.toNamed('/horoscope-detail', arguments: arguments);
+      print('✅ Navigated to detail for: ${sheet.name}');
     } catch (e) {
-      print('❌ Navigation to interpretation failed: $e');
+      print('❌ Navigation to detail failed: $e');
     }
   }
 
@@ -324,7 +325,7 @@ class HoroscopeView extends GetView<HoroscopeController> {
                 sheets: sheets,
                 genderColor: controller.genderColor,
                 genderLabel: controller.genderLabel,
-                onSheetTap: _navigateToInterpretation,
+                onSheetTap: _navigateToDetail,
               );
             }),
           ],

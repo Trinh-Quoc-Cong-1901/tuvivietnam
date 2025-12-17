@@ -234,16 +234,19 @@ class HoroscopeConfirmationDialog extends StatelessWidget {
         print('✅ Marked first time login as completed');
       }
 
-      // Navigate to horoscope result view
+      // Navigate to horoscope detail view first
       Get.offNamed(
-        '/horoscope-result',
+        '/horoscope-detail',
         arguments: {
-          'horoscopeItem': horoscopeItem.toJson(),
+          'source': 'horoscope_create',
           'name': controller.nameController.text,
           'gender': controller.selectedGenderDisplay,
           'birthDate': controller.selectedDate.value,
           'birthHour': _getFormattedBirthTime(),
           'birthPlace': controller.birthPlaceController.text,
+          'viewYear': controller.selectedViewYear.value,
+          'cungMenh': horoscopeItem.horoscopeData?['cungMenh'] ?? '',
+          'cungThan': horoscopeItem.horoscopeData?['cungThan'] ?? '',
           'horoscopeData': horoscopeItem.horoscopeData,
         },
       );
@@ -270,12 +273,25 @@ class HoroscopeConfirmationDialog extends StatelessWidget {
       );
 
       // Navigate anyway
-      Get.offNamed('/horoscope-result', arguments: {
+      Get.offNamed('/horoscope-detail', arguments: {
+        'source': 'horoscope_create',
         'name': controller.nameController.text,
         'gender': controller.selectedGenderDisplay,
         'birthDate': controller.selectedDate.value,
         'birthHour': _getFormattedBirthTime(),
         'birthPlace': controller.birthPlaceController.text,
+        'viewYear': controller.selectedViewYear.value,
+        'cungMenh': '',
+        'cungThan': '',
+        'horoscopeData': {
+          'name': controller.nameController.text,
+          'gender': controller.selectedGenderDisplay,
+          'birthDate': controller.selectedDate.value.toIso8601String(),
+          'birthHour': controller.selectedBirthHour?.name ?? controller.birthTime.value,
+          'birthPlace': controller.birthPlaceController.text,
+          'viewYear': controller.selectedViewYear.value,
+          'isLunar': controller.selectedIsLunar.value,
+        },
       });
     }
   }

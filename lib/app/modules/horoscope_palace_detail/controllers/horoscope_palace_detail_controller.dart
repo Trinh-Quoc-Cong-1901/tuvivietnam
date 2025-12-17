@@ -22,7 +22,7 @@ class HoroscopePalaceDetailController extends GetxController {
   final RxString interpretationContent = ''.obs;
   final Rx<String?> interpretationError = Rx<String?>(null);
 
-  // Pagination
+  // Pagination (1-15 pages, no overview)
   final RxInt currentPage = 1.obs;
   late ScrollController scrollController;
 
@@ -56,7 +56,12 @@ class HoroscopePalaceDetailController extends GetxController {
       // Always set page number from arguments if provided
       if (arguments.containsKey('pageNumber')) {
         final pageNumber = arguments['pageNumber'] as int;
-        currentPage.value = pageNumber;
+        // Adjust page number since we removed overview page
+        if (pageNumber > 1) {
+          currentPage.value = pageNumber - 1; // Shift down by 1
+        } else {
+          currentPage.value = 1; // Start from Cung Mệnh
+        }
       }
     }
   }
@@ -109,6 +114,76 @@ Cần chú ý đến hệ tim mạch và tránh căng thẳng quá mức. Nên t
 ## Lời khuyên
 Hãy học cách lắng nghe người khác nhiều hơn và không quá cứng nhắc trong cách xử lý vấn đề. Sự linh hoạt sẽ giúp bạn thành công hơn.
 ''';
+    } else if (palaceName.value.contains('Tiểu Vận')) {
+      return '''
+# Tiểu Vận ${DateTime.now().year} - ${name.value}
+
+## Tổng quan năm ${DateTime.now().year}
+Năm này là một năm quan trọng trong cuộc đời bạn. Nhiều cơ hội và thách thức sẽ xuất hiện.
+
+## Sự nghiệp và tài chính
+- Tháng 1-3: Khởi đầu thuận lợi, có cơ hội thăng tiến
+- Tháng 4-6: Cần thận trọng trong đầu tư và các quyết định quan trọng
+- Tháng 7-9: Thời kỳ phát triển mạnh, thu nhập tăng
+- Tháng 10-12: Cần tích lũy và chuẩn bị cho năm sau
+
+## Tình duyên và gia đình
+Mối quan hệ gia đình hòa thuận. Đối với người độc thân, có cơ hội gặp được người phù hợp vào cuối năm.
+
+## Sức khỏe
+Sức khỏe tổng thể tốt, nhưng cần chú ý nghỉ ngơi hợp lý và không làm việc quá sức.
+''';
+    } else if (palaceName.value.contains('Đại Vận')) {
+      return '''
+# Đại Vận 10 năm - ${name.value}
+
+## Giai đoạn ${DateTime.now().year}-${DateTime.now().year + 10}
+Đây là một giai đoạn quan trọng trong cuộc đời bạn với nhiều biến động và cơ hội phát triển.
+
+## Năm 1-3: Giai đoạn khởi đầu
+- Cần chuẩn bị kỹ lưỡng cho những thay đổi lớn
+- Tập trung xây dựng nền tảng vững chắc
+- Học hỏi và phát triển bản thân
+
+## Năm 4-7: Giai đoạn phát triển
+- Thời kỳ đỉnh cao của sự nghiệp
+- Cơ hội thăng tiến và mở rộng kinh doanh
+- Tài chính ổn định và tăng trưởng
+
+## Năm 8-10: Giai đoạn ổn định
+- Đạt được những mục tiêu đã đề ra
+- Cần chuẩn bị cho giai đoạn vận mới
+- Truyền đạt kinh nghiệm cho thế hệ sau
+''';
+    } else if (palaceName.value.contains('Lời Khuyên')) {
+      return '''
+# Lời khuyên cho ${name.value}
+
+## Phát triển bản thân
+- Luôn học hỏi và cập nhật kiến thức mới
+- Rèn luyện sự kiên nhẫn và bình tĩnh
+- Phát triển kỹ năng giao tiếp và lãnh đạo
+
+## Mối quan hệ xã hội
+- Mở rộng mạng lưới quan hệ một cách chân thành
+- Giúp đỡ người khác khi có thể
+- Duy trì mối quan hệ tốt với gia đình và bạn bè
+
+## Sự nghiệp
+- Đặt mục tiêu rõ ràng và lập kế hoạch chi tiết
+- Không ngại thay đổi khi cần thiết
+- Tận dụng cơ hội khi nó đến
+
+## Sức khỏe
+- Duy trì lối sống lành mạnh
+- Tập thể dục đều đặn
+- Cân bằng giữa công việc và nghỉ ngơi
+
+## Tài chính
+- Quản lý tài chính một cách thông minh
+- Đầu tư dài hạn và tránh rủi ro không cần thiết
+- Có quỹ dự phòng cho những tình huống bất ngờ
+''';
     }
 
     return '''
@@ -156,7 +231,7 @@ Dựa trên phân tích của cung này, chúng tôi có một số lời khuyê
 
   // Pagination methods
   bool canGoPrevious() => currentPage.value > 1;
-  bool canGoNext() => currentPage.value < 16;
+  bool canGoNext() => currentPage.value < 15;
 
   void navigateToPreviousPage() {
     if (canGoPrevious()) {
@@ -187,45 +262,40 @@ Dựa trên phân tích của cung này, chúng tôi có một số lời khuyê
   }
 
   void _updatePageData() {
-    if (currentPage.value == 1) {
-      // Overview page
-      palaceName.value = 'Tổng quan lá số';
-    } else if (currentPage.value >= 2 && currentPage.value <= 13) {
-      // Palace pages
+    if (currentPage.value >= 1 && currentPage.value <= 12) {
+      // Palace pages (1-12)
       final pageToName = {
-        2: 'Cung Mệnh',
-        3: 'Cung Huynh Đệ',
-        4: 'Cung Phúc Đức',
-        5: 'Cung Tài Bạch',
-        6: 'Cung Quan Lộc',
-        7: 'Cung Tật Ách',
-        8: 'Cung Phu Thê',
-        9: 'Cung Phụ Mẫu',
-        10: 'Cung Tử Tức',
-        11: 'Cung Điền Trạch',
-        12: 'Cung Nô Bộc',
-        13: 'Cung Thiên Di',
+        1: 'Cung Mệnh',
+        2: 'Cung Huynh Đệ',
+        3: 'Cung Phúc Đức',
+        4: 'Cung Tài Bạch',
+        5: 'Cung Quan Lộc',
+        6: 'Cung Tật Ách',
+        7: 'Cung Phu Thê',
+        8: 'Cung Phụ Mẫu',
+        9: 'Cung Tử Tức',
+        10: 'Cung Điền Trạch',
+        11: 'Cung Nô Bộc',
+        12: 'Cung Thiên Di',
       };
       palaceName.value = pageToName[currentPage.value] ?? 'Chi tiết cung';
-    } else if (currentPage.value == 14) {
+    } else if (currentPage.value == 13) {
       palaceName.value = 'Tiểu Vận';
-    } else if (currentPage.value == 15) {
+    } else if (currentPage.value == 14) {
       palaceName.value = 'Đại Vận';
-    } else if (currentPage.value == 16) {
+    } else if (currentPage.value == 15) {
       palaceName.value = 'Lời Khuyên';
     }
   }
 
   String getInterpretationTitle() {
-    if (currentPage.value == 1) {
-      return 'Tổng quan lá số';
-    } else if (currentPage.value >= 2 && currentPage.value <= 13) {
+    if (currentPage.value >= 1 && currentPage.value <= 12) {
       return 'Luận giải ${palaceName.value}';
-    } else if (currentPage.value == 14) {
+    } else if (currentPage.value == 13) {
       return 'Tiểu Vận ${DateTime.now().year}';
-    } else if (currentPage.value == 15) {
+    } else if (currentPage.value == 14) {
       return 'Đại Vận 10 năm';
-    } else if (currentPage.value == 16) {
+    } else if (currentPage.value == 15) {
       return 'Lời khuyên cho bạn';
     }
     return 'Luận giải lá số';
@@ -255,22 +325,21 @@ Dựa trên phân tích của cung này, chúng tôi có một số lời khuyê
                 child: SingleChildScrollView(
                   child: Column(
                     children: [
-                      _buildPageOption(1, 'Tổng quan'),
-                      _buildPageOption(2, 'Cung Mệnh'),
-                      _buildPageOption(3, 'Cung Huynh Đệ'),
-                      _buildPageOption(4, 'Cung Phúc Đức'),
-                      _buildPageOption(5, 'Cung Tài Bạch'),
-                      _buildPageOption(6, 'Cung Quan Lộc'),
-                      _buildPageOption(7, 'Cung Tật Ách'),
-                      _buildPageOption(8, 'Cung Phu Thê'),
-                      _buildPageOption(9, 'Cung Phụ Mẫu'),
-                      _buildPageOption(10, 'Cung Tử Tức'),
-                      _buildPageOption(11, 'Cung Điền Trạch'),
-                      _buildPageOption(12, 'Cung Nô Bộc'),
-                      _buildPageOption(13, 'Cung Thiên Di'),
-                      _buildPageOption(14, 'Tiểu Vận'),
-                      _buildPageOption(15, 'Đại Vận'),
-                      _buildPageOption(16, 'Lời Khuyên'),
+                      _buildPageOption(1, 'Cung Mệnh'),
+                      _buildPageOption(2, 'Cung Huynh Đệ'),
+                      _buildPageOption(3, 'Cung Phúc Đức'),
+                      _buildPageOption(4, 'Cung Tài Bạch'),
+                      _buildPageOption(5, 'Cung Quan Lộc'),
+                      _buildPageOption(6, 'Cung Tật Ách'),
+                      _buildPageOption(7, 'Cung Phu Thê'),
+                      _buildPageOption(8, 'Cung Phụ Mẫu'),
+                      _buildPageOption(9, 'Cung Tử Tức'),
+                      _buildPageOption(10, 'Cung Điền Trạch'),
+                      _buildPageOption(11, 'Cung Nô Bộc'),
+                      _buildPageOption(12, 'Cung Thiên Di'),
+                      _buildPageOption(13, 'Tiểu Vận'),
+                      _buildPageOption(14, 'Đại Vận'),
+                      _buildPageOption(15, 'Lời Khuyên'),
                     ],
                   ),
                 ),
