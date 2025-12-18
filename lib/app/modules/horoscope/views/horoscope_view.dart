@@ -8,6 +8,7 @@ import '../../../core/widgets/pattern_background.dart';
 import '../../../routes/app_pages.dart';
 import '../../../core/widgets/active_sheet_card.dart';
 import '../../../core/widgets/premium_card_widget.dart';
+import '../../../core/services/horoscope_storage_service.dart';
 import '../widgets/saved_sheets_list.dart';
 
 class HoroscopeView extends GetView<HoroscopeController> {
@@ -101,13 +102,93 @@ class HoroscopeView extends GetView<HoroscopeController> {
           return const SizedBox.shrink();
         }
 
+        // If no horoscopes exist, show create prompt
+        if (!controller.hasHoroscopes) {
+          return _buildCreateHoroscopePrompt();
+        }
+
         final sheet = controller.activeSheet.value;
+        if (sheet == null) {
+          return _buildCreateHoroscopePrompt();
+        }
+
         return ActiveSheetCard(
           sheet: sheet,
           genderLabel: controller.genderLabel(sheet.gender),
+          onTap: () => _navigateToDetail(sheet),
           onUpgradeTap: _navigateToUpgrade,
         );
       }),
+    );
+  }
+
+  /// Build a prompt card to create first horoscope
+  Widget _buildCreateHoroscopePrompt() {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(24.w),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(16.r),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 12.r,
+            offset: Offset(0, 6.h),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Icon(
+            Icons.stars_rounded,
+            size: 48.sp,
+            color: AppColors.primary,
+          ),
+          SizedBox(height: 16.h),
+          Text(
+            'Tạo lá số đầu tiên',
+            style: TextStyle(
+              fontSize: 18.sp,
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          SizedBox(height: 8.h),
+          Text(
+            'Bắt đầu hành trình khám phá bản thân\nqua lá số tử vi của bạn',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 14.sp,
+              color: AppColors.textSecondary,
+              height: 1.4,
+            ),
+          ),
+          SizedBox(height: 20.h),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () => Get.toNamed(Routes.HOROSCOPE_CREATE),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: AppColors.white,
+                padding: EdgeInsets.symmetric(vertical: 14.h),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16.r),
+                ),
+                elevation: 3,
+              ),
+              child: Text(
+                'Tạo lá số ngay',
+                style: TextStyle(
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -122,6 +203,62 @@ class HoroscopeView extends GetView<HoroscopeController> {
     } catch (e) {
       print('❌ Navigation to premium upgrade failed: $e');
     }
+  }
+
+  /// Navigate to horoscope detail view with horoscope data
+  void _navigateToDetail(HoroscopeSheet sheet) async {
+    try {
+      // Load all horoscope items and find the one with matching name
+      final storageService = HoroscopeStorageService.instance;
+      final horoscopeList = await storageService.loadHoroscopeList();
+      final savedItem = horoscopeList.firstWhere(
+        (item) => item.name == sheet.name,
+        orElse: () => throw Exception('Horoscope not found'),
+      );
+
+      // Convert HoroscopeSheet data to detail arguments
+      final arguments = <String, dynamic>{
+        'name': sheet.name,
+        'gender': controller.genderLabel(sheet.gender),
+        'birthPlace': savedItem.birthPlace,
+        'cungMenh': sheet.destiny,
+        'cungThan': sheet.body,
+        'birthDate': _parseBirthDate(sheet.birthDate),
+        'birthHour': sheet.timeRange,
+        'viewYear': savedItem.viewYear,
+        'horoscopeData': savedItem.horoscopeData ?? {
+          'name': sheet.name,
+          'gender': controller.genderLabel(sheet.gender),
+          'birthDate': sheet.birthDate,
+          'birthHour': sheet.timeRange,
+          'cungMenh': sheet.destiny,
+          'cungThan': sheet.body,
+        },
+      };
+
+      // Navigate to detail view
+      Get.toNamed('/horoscope-detail', arguments: arguments);
+      print('✅ Navigated to detail for: ${sheet.name}');
+    } catch (e) {
+      print('❌ Navigation to detail failed: $e');
+    }
+  }
+
+  /// Parse birth date string back to DateTime
+  DateTime _parseBirthDate(String birthDateString) {
+    try {
+      // Parse format "dd/MM/yyyy"
+      final parts = birthDateString.split('/');
+      if (parts.length == 3) {
+        final day = int.parse(parts[0]);
+        final month = int.parse(parts[1]);
+        final year = int.parse(parts[2]);
+        return DateTime(year, month, day);
+      }
+    } catch (e) {
+      print('⚠️ Error parsing birth date: $e');
+    }
+    return DateTime.now();
   }
 
   Widget _buildSheetListSection() {
@@ -196,6 +333,7 @@ class HoroscopeView extends GetView<HoroscopeController> {
                 sheets: sheets,
                 genderColor: controller.genderColor,
                 genderLabel: controller.genderLabel,
+                onSheetTap: _navigateToDetail,
               );
             }),
           ],
@@ -205,9 +343,6 @@ class HoroscopeView extends GetView<HoroscopeController> {
   }
 
   Widget _buildPremiumCard() {
-    return PremiumCardWidget(
-      remainingFreeReadings: 3,
-      status: PremiumStatus.free,
-    );
+    return PremiumCardWidget();
   }
 }

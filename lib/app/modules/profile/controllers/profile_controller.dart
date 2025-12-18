@@ -3,6 +3,9 @@ import 'package:get/get.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../widgets/logout_bottom_sheet.dart';
 import '../../../core/widgets/premium_card_widget.dart';
+import '../../../core/controllers/premium_controller.dart';
+import '../../horoscope/controllers/horoscope_controller.dart';
+import '../../../core/services/profile_storage_service.dart';
 
 /// Profile Controller
 /// Controller cho màn hình cá nhân
@@ -13,10 +16,65 @@ class ProfileController extends GetxController {
   final remainingFreeReadings = 12.obs;
   final premiumStatus = PremiumStatus.free.obs; // Trạng thái premium
 
+  // Horoscope controller reference
+  HoroscopeController? _horoscopeController;
+  final ProfileStorageService _profileStorageService = ProfileStorageService.instance;
+
   @override
   void onInit() {
     super.onInit();
     loadUserInfo();
+    _setupHoroscopeListener();
+    // Load userName immediately
+    _updateUserNameFromActiveSheet();
+  }
+
+  /// Setup listener for horoscope changes
+  void _setupHoroscopeListener() {
+    // Try to get horoscope controller if it's registered
+    if (Get.isRegistered<HoroscopeController>()) {
+      _horoscopeController = Get.find<HoroscopeController>();
+      _updateUserNameFromActiveSheet();
+
+      // Listen to active sheet changes
+      ever(_horoscopeController!.activeSheet, (sheet) {
+        _updateUserNameFromActiveSheet();
+      });
+    }
+  }
+
+  /// Update user name - prioritize edited profile data, fallback to active sheet
+  Future<void> _updateUserNameFromActiveSheet() async {
+    try {
+      // Priority 1: Check if user has edited profile data
+      final editedProfileData = await _profileStorageService.loadProfileData();
+      if (editedProfileData != null && editedProfileData['name'] != null) {
+        userName.value = editedProfileData['name'];
+        return;
+      }
+
+      // Priority 2: Use active sheet name
+      if (_horoscopeController?.activeSheet.value?.name != null) {
+        userName.value = _horoscopeController!.activeSheet.value!.name;
+        return;
+      }
+
+      // Priority 3: Fallback to default
+      userName.value = 'Nguyễn Thùy Trang';
+    } catch (e) {
+      print('❌ Error updating user name: $e');
+      // Fallback to active sheet or default
+      if (_horoscopeController?.activeSheet.value?.name != null) {
+        userName.value = _horoscopeController!.activeSheet.value!.name;
+      } else {
+        userName.value = 'Nguyễn Thùy Trang';
+      }
+    }
+  }
+
+  /// Refresh user name (call this when profile data changes)
+  Future<void> refreshUserName() async {
+    await _updateUserNameFromActiveSheet();
   }
 
   void loadUserInfo() {}

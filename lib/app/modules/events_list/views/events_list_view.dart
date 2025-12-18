@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../controllers/events_list_controller.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/widgets/custom_back_button.dart';
+import '../../../utils/lunar_service.dart';
 
 class EventsListView extends GetView<EventsListController> {
   const EventsListView({super.key});
@@ -419,8 +420,7 @@ class EventsListView extends GetView<EventsListController> {
                       '$daysUntil ngày nữa',
                       style: TextStyle(
                         fontSize: 14.sp,
-                        color: Color(0xFF434343),
-                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF595959),
                       ),
                     ),
                     SizedBox(width: 12.w),
@@ -494,13 +494,15 @@ class EventsListView extends GetView<EventsListController> {
       return formatted.replaceAll(' AL', ' Âm lịch');
     }
 
-    // For non-lunar events, generate approximate lunar date
-    // This is a simplified conversion for display purposes
-    final solarDate = event.actualEventDate;
-    final lunarDay = ((solarDate.day + 10) % 30) + 1;
-    final lunarMonth = ((solarDate.month + 1) % 12) + 1;
-
-    return '${lunarDay.toString().padLeft(2, '0')}/${lunarMonth.toString().padLeft(2, '0')} Âm lịch';
+    // For non-lunar events, use proper lunar service conversion
+    try {
+      final solarDate = event.actualEventDate;
+      final lunarDate = LunarService.getSolarToLunar(solarDate);
+      return '${lunarDate.day.toString().padLeft(2, '0')}/${lunarDate.month.toString().padLeft(2, '0')} Âm lịch';
+    } catch (e) {
+      // Fallback: if lunar service fails, return empty string
+      return '';
+    }
   }
 
 }

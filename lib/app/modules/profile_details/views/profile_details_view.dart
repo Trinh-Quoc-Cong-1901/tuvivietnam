@@ -19,7 +19,9 @@ class ProfileDetailsView extends GetView<ProfileDetailsController> {
         onTap: () => controller.setFocusedField(''),
         child: Column(
           children: [
-            ProfileDetailsFields(controller: controller),
+            Expanded(
+              child: ProfileDetailsFields(controller: controller),
+            ),
             _buildSaveButton(),
           ],
         ),

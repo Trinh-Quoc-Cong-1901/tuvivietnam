@@ -8,20 +8,39 @@ import '../constants/app_colors.dart';
 class ActiveSheetCard extends StatelessWidget {
   final HoroscopeSheet sheet;
   final String genderLabel;
+  final VoidCallback? onTap;
   final VoidCallback? onUpgradeTap;
 
   const ActiveSheetCard({
     super.key,
     required this.sheet,
     required this.genderLabel,
+    this.onTap,
     this.onUpgradeTap,
   });
+
+  /// Format time range to add parentheses around time period
+  /// Example: "Tuất 19h - 21h" -> "Tuất (19h - 21h)"
+  String _formatTimeRange(String timeRange) {
+    // Check if timeRange contains time period (format: "Name XhXX - XhXX")
+    final RegExp timePattern = RegExp(r'^(.+?)\s+(\d+h\s*-\s*\d+h)$');
+    final match = timePattern.firstMatch(timeRange);
+
+    if (match != null) {
+      final hourName = match.group(1); // e.g., "Tuất"
+      final timeSpan = match.group(2); // e.g., "19h - 21h"
+      return '$hourName ($timeSpan)';
+    }
+
+    // Return original if pattern doesn't match
+    return timeRange;
+  }
 
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(18.r);
     return InkWell(
-      onTap: onUpgradeTap,
+      onTap: onTap ?? onUpgradeTap,
       borderRadius: radius,
       child: Container(
       width: double.infinity,
@@ -96,12 +115,16 @@ class ActiveSheetCard extends StatelessWidget {
                   color: Colors.white,
                 ),
                 SizedBox(width: 6.w),
-                Text(
-                  sheet.timeRange,
-                  style: TextStyle(
-                    fontSize: 15.sp,
-                    color: Colors.white,
-                    fontWeight: FontWeight.w500,
+                Flexible(
+                  child: Text(
+                    _formatTimeRange(sheet.timeRange),
+                    style: TextStyle(
+                      fontSize: 15.sp,
+                      color: Colors.white,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 1,
                   ),
                 ),
               ],
@@ -110,7 +133,7 @@ class ActiveSheetCard extends StatelessWidget {
             Container(
               padding: EdgeInsets.all(5.w),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.08),
+                color: Colors.white.withOpacity(0.2),
                 borderRadius: BorderRadius.circular(14.r),
                 border: Border.all(color: Colors.white.withOpacity(0.6)),
               ),

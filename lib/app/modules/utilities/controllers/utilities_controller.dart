@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../data/services/event_api_service.dart';
 import '../../../data/models/event_model.dart' as models;
 import '../widgets/congratulations_dialog.dart';
+import '../../events_list/controllers/events_list_controller.dart';
 
 /// Models for utilities screen data
 /// Models cho dữ liệu màn hình tiện ích
@@ -213,24 +214,35 @@ class UtilitiesController extends GetxController {
     }
   }
 
-  /// Load upcoming events data from API
-  /// Tải dữ liệu các sự kiện sắp tới từ API
+  /// Load upcoming events data from EventsListController
+  /// Tải dữ liệu các sự kiện sắp tới từ EventsListController
   Future<void> loadUpcomingEvents() async {
     try {
       isLoadingEvents.value = true;
-      print('🔄 Loading upcoming events from API...');
 
-      // Add timeout to prevent infinite blocking
-      final apiEvents = await _eventApiService
-          .fetchUpcomingEvents(limit: 10)
-          .timeout(const Duration(seconds: 10));
+      // Lấy EventsListController
+      EventsListController eventsListController;
+      try {
+        eventsListController = Get.find<EventsListController>();
+      } catch (e) {
+        // Nếu chưa có EventsListController, tạo mới
+        eventsListController = Get.put(EventsListController());
+        // Đợi controller load data
+        await Future.delayed(const Duration(seconds: 2));
+      }
 
-      print('📊 API returned ${apiEvents.length} events');
+      // Đảm bảo data đã được load
+      if (eventsListController.allEvents.isEmpty && !eventsListController.isLoading.value) {
+        await eventsListController.loadEvents();
+      }
+
+      // Lấy 3 sự kiện đầu tiên từ EventsListController
+      final upcomingEventsList = eventsListController.upcomingEvents;
+      final apiEvents = upcomingEventsList.take(3).toList();
 
       if (apiEvents.isNotEmpty) {
         // Convert API events to UpcomingEvent format
         final events = apiEvents.map((apiEvent) {
-          print('📅 Processing event: ${apiEvent.title} - Original: ${apiEvent.eventDate} - Actual: ${apiEvent.actualEventDate} - IsUpcoming: ${apiEvent.isUpcoming}');
           return UpcomingEvent(
             title: apiEvent.title,
             daysLeft: apiEvent.getDaysUntil(),
@@ -241,17 +253,11 @@ class UtilitiesController extends GetxController {
         }).toList();
 
         upcomingEvents.assignAll(events);
-        print('✅ Successfully loaded ${events.length} upcoming events');
       } else {
-        print('⚠️ No upcoming events found from API');
-        upcomingEvents.clear(); // Clear if no events from API
+        upcomingEvents.clear(); // Clear if no events
       }
     } catch (e) {
-      print('❌ Error loading upcoming events (non-critical): $e');
-      upcomingEvents.clear(); // Clear if API fails
-
-      // Don't show snackbar to avoid UI interruption during navigation
-      print('ℹ️ API error is non-critical, continuing without events data');
+      upcomingEvents.clear(); // Clear if fails
     } finally {
       isLoadingEvents.value = false;
     }
@@ -481,8 +487,18 @@ class UtilitiesController extends GetxController {
   /// Refresh all data
   /// Làm mới tất cả dữ liệu
   Future<void> refreshData() async {
+    // Refresh EventsListController first để có dữ liệu mới
+    try {
+      final eventsListController = Get.find<EventsListController>();
+      await eventsListController.refreshEvents();
+    } catch (e) {
+      // EventsListController chưa có, tạo mới
+      Get.put(EventsListController());
+    }
+
+    // Sau đó refresh tất cả dữ liệu khác
     await Future.wait([
-      loadUpcomingEvents(),
+      loadUpcomingEvents(), // Sẽ lấy dữ liệu mới từ EventsListController
       loadHoroscopeData(),
       loadQuotes(),
     ]);

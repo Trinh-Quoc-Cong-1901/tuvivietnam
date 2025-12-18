@@ -150,7 +150,7 @@ class PremiumPlan {
 
       PremiumPlan(
         type: PremiumPlanType.family,
-        title: 'Gói Cá Nhân',
+        title: 'Gói Gia Đình',
         subtitle: 'Mua 5 tặng 2',
         price: '299.000 Đ',
         iconPath: 'assets/images/goi2.png',

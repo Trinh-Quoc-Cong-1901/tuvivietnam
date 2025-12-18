@@ -111,7 +111,16 @@ class LoginController extends GetxController {
   /// Navigate to main screen after successful login
   /// Điều hướng tới màn chính sau khi đăng nhập thành công
   void navigateToMainScreen() {
-    Get.offAllNamed('/main');
+    // Check if this is first time login after onboarding
+    if (StorageService.isFirstTimeLogin) {
+      print('🎯 First time login detected, navigating to horoscope create...');
+      // Mark first login as completed and navigate to horoscope create
+      StorageService.markFirstLoginCompleted();
+      Get.offAllNamed('/horoscope-create');
+    } else {
+      print('🏠 Returning user login, navigating to main screen...');
+      Get.offAllNamed('/main');
+    }
   }
 
   /// Toggle between sign in and sign up mode

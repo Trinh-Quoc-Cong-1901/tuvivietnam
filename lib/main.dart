@@ -5,6 +5,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'app/routes/app_pages.dart';
 import 'app/core/constants/app_theme.dart';
 import 'app/core/services/storage_service.dart';
+import 'app/core/controllers/premium_controller.dart';
+import 'app/core/utils/horoscope_image_path_resolver.dart';
 
 void main() async {
   // Ensure Flutter binding is initialized
@@ -12,6 +14,18 @@ void main() async {
 
   // Initialize storage service
   await StorageService.init();
+
+  // Initialize horoscope image path resolver
+  try {
+    await HoroscopeImagePathResolver.initialize();
+  } catch (e) {
+    debugPrint('⚠️ Warning: Could not initialize HoroscopeImagePathResolver: $e');
+    debugPrint('📝 App will continue but horoscope image caching may not work properly');
+  }
+
+  // Initialize and register premium controller globally
+  Get.put(PremiumController(), permanent: true);
+  debugPrint('✅ PremiumController initialized and registered globally');
 
   runApp(const MainApp());
 }

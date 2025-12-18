@@ -4,12 +4,28 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../controllers/profile_controller.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/services/storage_service.dart';
+import '../../../core/controllers/premium_controller.dart';
 import '../../../core/widgets/pattern_background.dart';
 import '../../../core/widgets/positioned_user_avatar.dart';
 import '../../../core/widgets/premium_card_widget.dart';
 
 class ProfileView extends GetView<ProfileController> {
   const ProfileView({super.key});
+
+  /// Get current premium status from storage
+  PremiumStatus get _currentPremiumStatus {
+    if (StorageService.hasPremiumLifetime) {
+      return PremiumStatus.unlimited;
+    }
+
+    final sheetsCount = StorageService.horoscopeSheetsCount;
+    if (sheetsCount > 0) {
+      return PremiumStatus.limited;
+    }
+
+    return PremiumStatus.free;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -57,14 +73,14 @@ class ProfileView extends GetView<ProfileController> {
           // Positioned avatar on top of white content
           PositionedUserAvatar.defaultProfile(),
           // Positioned huuhan/vohan image (only for limited and unlimited)
-          Obx(() => controller.premiumStatus.value != PremiumStatus.free
+          _currentPremiumStatus != PremiumStatus.free
             ? Positioned(
                 top: 78.h,
                 right: 148.w,
                 child: Transform.rotate(
                   angle: 0.3,
                   child: Image.asset(
-                    controller.premiumStatus.value == PremiumStatus.unlimited
+                    _currentPremiumStatus == PremiumStatus.unlimited
                       ? 'assets/images/vohan.png'
                       : 'assets/images/huuhan.png',
                     width: 29.w,
@@ -72,7 +88,6 @@ class ProfileView extends GetView<ProfileController> {
                 ),
               )
             : SizedBox.shrink(),
-          ),
           // No positioned image for free accounts
         ],
       ),
@@ -192,19 +207,9 @@ class ProfileView extends GetView<ProfileController> {
     );
   }
 
-  /// Build premium card with separated reactive data
+  /// Build premium card with automatic status detection
   Widget _buildPremiumCard() {
-    return Obx(() {
-      // Extract reactive values outside navigation context
-      final remainingReadings = controller.remainingFreeReadings.value;
-      final status = controller.premiumStatus.value;
-
-      // Return non-reactive widget with navigation capability
-      return PremiumCardWidget(
-        remainingFreeReadings: remainingReadings,
-        status: status,
-      );
-    });
+    return PremiumCardWidget();
   }
 
   /// Build logout button
