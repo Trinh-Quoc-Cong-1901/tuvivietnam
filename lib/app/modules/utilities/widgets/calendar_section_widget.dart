@@ -159,11 +159,7 @@ class CalendarSectionWidget extends StatelessWidget {
           right: 25.w,
           child: GestureDetector(
             onTap: () {
-              showDialog(
-                context: Get.context!,
-                barrierDismissible: true,
-                builder: (context) => FullCalendarDialog(controller: controller),
-              );
+              FullCalendarDialog.show(controller);
             },
             child: SizedBox(
               child: Image.asset(

@@ -9,6 +9,8 @@ import '../../../core/controllers/premium_controller.dart';
 import '../../../core/widgets/custom_back_button.dart';
 import '../../../routes/app_pages.dart';
 import '../controllers/horoscope_palace_detail_controller.dart';
+import '../widgets/palace_card.dart';
+import '../../horoscope_interpretation/widgets/horoscope_chart_icon.dart';
 
 class HoroscopePalaceDetailView extends GetView<HoroscopePalaceDetailController> {
   const HoroscopePalaceDetailView({super.key});
@@ -66,14 +68,18 @@ class HoroscopePalaceDetailView extends GetView<HoroscopePalaceDetailController>
           ),
         ),
         title: Text(
-          'Luận giải lá số',
+          'Luận Giải Lá Số',
           style: TextStyle(
             fontSize: 20.sp,
             fontWeight: FontWeight.w700,
             color: Colors.white,
+            fontFamily: 'SVN-Gilroy',
           ),
         ),
         centerTitle: true,
+        actions: const [
+          HoroscopeChartIcon(),
+        ],
       ),
       body: ClipRect(
         child: Stack(
@@ -87,7 +93,7 @@ class HoroscopePalaceDetailView extends GetView<HoroscopePalaceDetailController>
                 decoration: const BoxDecoration(
                   image: DecorationImage(
                     image: AssetImage('assets/images/background_muiten.png'),
-                    
+
                   ),
                 ),
               ),
@@ -103,7 +109,12 @@ class HoroscopePalaceDetailView extends GetView<HoroscopePalaceDetailController>
                     child: SingleChildScrollView(
                       controller: controller.scrollController,
                       child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
+                        padding: EdgeInsets.only(
+                          left: 14.w,
+                          right: 14.w,
+                          top: 6.h,
+                          bottom: 20.h,
+                        ),
                         child: Obx(() => _buildPageContent()),
                       ),
                     ),
@@ -124,59 +135,15 @@ class HoroscopePalaceDetailView extends GetView<HoroscopePalaceDetailController>
     List<Widget> widgets = [];
 
     if (controller.currentPage.value >= 1 && controller.currentPage.value <= 12) {
-      // Palace pages (1-12)
-      widgets.add(_buildPalaceHeader());
-      widgets.add(SizedBox(height: 20.h));
+      // Palace pages (1-12) - Use PalaceCard widget
+      widgets.add(PalaceCard(controller: controller));
+      widgets.add(SizedBox(height: 16.h));
     }
 
     // Add interpretation section
     widgets.add(_buildInterpretationSection());
 
     return Column(children: widgets);
-  }
-
-
-  Widget _buildPalaceHeader() {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(16.w),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFF0F8FF), Color(0xFFE0F0FF)],
-        ),
-        borderRadius: BorderRadius.circular(16.r),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Obx(() => Text(
-            controller.palaceName.value,
-            style: TextStyle(
-              fontSize: 20.sp,
-              fontWeight: FontWeight.w700,
-              color: AppColors.primary,
-            ),
-          )),
-          SizedBox(height: 8.h),
-          Text(
-            'Chi tiết cung trong lá số tử vi',
-            style: TextStyle(
-              fontSize: 16.sp,
-              color: Colors.grey[700],
-            ),
-          ),
-        ],
-      ),
-    );
   }
 
   Widget _buildInterpretationSection() {
@@ -201,6 +168,7 @@ class HoroscopePalaceDetailView extends GetView<HoroscopePalaceDetailController>
                     fontSize: 18.sp,
                     fontWeight: FontWeight.w700,
                     color: const Color(0xFF2E2E2E),
+                    fontFamily: 'SVN-Gilroy',
                   ),
                 )),
               ),
@@ -257,8 +225,9 @@ class HoroscopePalaceDetailView extends GetView<HoroscopePalaceDetailController>
               Text(
                 'Đang tải luận giải...',
                 style: TextStyle(
-                  fontSize: 16.sp,
+                  fontSize: 18.sp,
                   color: Colors.grey[600],
+                  fontFamily: 'SVN-Gilroy',
                 ),
               ),
             ],
@@ -308,6 +277,7 @@ class HoroscopePalaceDetailView extends GetView<HoroscopePalaceDetailController>
                     fontSize: 16.sp,
                     fontWeight: FontWeight.w600,
                     color: Colors.red[600],
+                    fontFamily: 'SVN-Gilroy',
                   ),
                 ),
               ),
@@ -319,6 +289,7 @@ class HoroscopePalaceDetailView extends GetView<HoroscopePalaceDetailController>
             style: TextStyle(
               fontSize: 14.sp,
               color: Colors.red[700],
+              fontFamily: 'SVN-Gilroy',
             ),
           ),
         ],
@@ -335,9 +306,10 @@ class HoroscopePalaceDetailView extends GetView<HoroscopePalaceDetailController>
     return Text(
       controller.interpretationContent.value,
       style: TextStyle(
-        fontSize: 16.sp,
+        fontSize: 18.sp,
         color: const Color(0xFF2E2E2E),
         height: 1.6,
+        fontFamily: 'SVN-Gilroy',
       ),
     );
   }
@@ -354,9 +326,9 @@ class HoroscopePalaceDetailView extends GetView<HoroscopePalaceDetailController>
             fontSize: 16.sp,
             color: const Color(0xFF2E2E2E),
             height: 1.6,
+            fontFamily: 'SVN-Gilroy',
           ),
         ),
-
 
         // Premium upgrade container
         Container(
@@ -382,6 +354,7 @@ class HoroscopePalaceDetailView extends GetView<HoroscopePalaceDetailController>
                   fontSize: 24.sp,
                   fontWeight: FontWeight.w700,
                   color: const Color(0xFF2D3282),
+                  fontFamily: 'SVN-Gilroy',
                 ),
               ),
 
@@ -391,9 +364,10 @@ class HoroscopePalaceDetailView extends GetView<HoroscopePalaceDetailController>
                 'Nâng cấp tài khoản lên Premium để xem nội dung chi tiết các cung và xem thêm tiểu vận, đại vận, lời khuyên cho bạn.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 17.sp,
+                  fontSize: 18.sp,
                   fontWeight: FontWeight.w400,
                   color: const Color(0xFF434343),
+                  fontFamily: 'SVN-Gilroy',
                 ),
               ),
 
@@ -436,6 +410,7 @@ class HoroscopePalaceDetailView extends GetView<HoroscopePalaceDetailController>
                               fontSize: 16.sp,
                               fontWeight: FontWeight.w700,
                               color: Colors.white,
+                              fontFamily: 'SVN-Gilroy',
                             ),
                           ),
                         ),
@@ -509,8 +484,8 @@ class HoroscopePalaceDetailView extends GetView<HoroscopePalaceDetailController>
       width: double.infinity,
       height: 80.h + bottomPadding,
       padding: EdgeInsets.only(
-        left: 20.w,
-        right: 20.w,
+        left: 12.w,
+        right: 12.w,
         top: 16.h,
         bottom: 16.h + bottomPadding,
       ),
@@ -577,6 +552,7 @@ class HoroscopePalaceDetailView extends GetView<HoroscopePalaceDetailController>
                       fontWeight: FontWeight.w600,
                       color: Colors.black,
                       height: 1.0,
+                      fontFamily: 'SVN-Gilroy',
                     ),
                     textAlign: TextAlign.center,
                   )),

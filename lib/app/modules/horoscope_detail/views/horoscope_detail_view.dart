@@ -1,12 +1,15 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-
+import 'package:share_plus/share_plus.dart';
+import 'package:dio/dio.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/widgets/pattern_background.dart';
 import '../../../core/widgets/custom_back_button.dart';
 import '../../../core/widgets/horoscope_image_widget.dart';
+import '../../../core/widgets/zoomable_horoscope_dialog.dart';
 import '../../../core/models/horoscope_api_models.dart';
 import '../controllers/horoscope_detail_controller.dart';
 
@@ -15,6 +18,25 @@ class HoroscopeDetailView extends GetView<HoroscopeDetailController> {
 
   @override
   Widget build(BuildContext context) {
+    // ScrollController for managing scroll position
+    final ScrollController scrollController = ScrollController();
+    final RxBool showScrollToTop = false.obs;
+
+    // Listen to scroll changes
+    void onScroll() {
+      showScrollToTop.value = scrollController.offset > 200;
+    }
+
+    scrollController.addListener(onScroll);
+
+    // Scroll to top method
+    void scrollToTop() {
+      scrollController.animateTo(
+        0,
+        duration: const Duration(milliseconds: 500),
+        curve: Curves.easeOutCubic,
+      );
+    }
     return Scaffold(
       backgroundColor: AppColors.primary,
       extendBodyBehindAppBar: true,
@@ -42,6 +64,24 @@ class HoroscopeDetailView extends GetView<HoroscopeDetailController> {
           ),
         ),
         centerTitle: true,
+        actions: [
+
+          // Share button
+          Padding(
+            padding: EdgeInsets.only(right: 16.w),
+            child: GestureDetector(
+              onTap: _handleShareTap,
+              child: Padding(
+                padding: EdgeInsets.all(6.w),
+                child: Image.asset(
+                  'assets/icons/share.png',
+                  width: 29.w,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
       body: ClipRect(
         child: Stack(
@@ -64,6 +104,7 @@ class HoroscopeDetailView extends GetView<HoroscopeDetailController> {
                   ),
                 ),
                 child: SingleChildScrollView(
+                  controller: scrollController,
                   child: Column(
                     children: [
                         SizedBox(height: 20.h),
@@ -93,7 +134,7 @@ class HoroscopeDetailView extends GetView<HoroscopeDetailController> {
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(10.r),
                             child: GestureDetector(
-                              onTap: () => _showZoomOverlay(context),
+                              onTap: () => _showZoomDialog(context),
                               child: Container(
                                 width: double.infinity,
                                 height: 510.h,
@@ -169,6 +210,7 @@ class HoroscopeDetailView extends GetView<HoroscopeDetailController> {
                             ),
                           ),
                         ),
+                      
 
                         SizedBox(height: 20.h),
 
@@ -192,14 +234,16 @@ class HoroscopeDetailView extends GetView<HoroscopeDetailController> {
                                   child: Material(
                                     color: Colors.transparent,
                                     child: InkWell(
-                                      onTap: controller.isDownloading.value
+                                      onTap: (controller.isDownloading.value ||
+                                              controller.cooldownSeconds.value > 0)
                                           ? null
                                           : controller.handleDownload,
                                       borderRadius: BorderRadius.circular(18.r),
                                       child: Row(
                                         mainAxisAlignment: MainAxisAlignment.center,
                                         children: [
-                                          if (controller.isDownloading.value)
+                                          if (controller.isDownloading.value ||
+                                              controller.cooldownSeconds.value > 0)
                                             SizedBox(
                                               width: 20.sp,
                                               height: 20.sp,
@@ -218,11 +262,14 @@ class HoroscopeDetailView extends GetView<HoroscopeDetailController> {
                                           Text(
                                             controller.isDownloading.value
                                                 ? 'Đang tải...'
-                                                : 'Tải lá số',
+                                                : controller.cooldownSeconds.value > 0
+                                                    ? 'Đợi ${controller.cooldownSeconds.value}s...'
+                                                    : 'Tải lá số',
                                             style: TextStyle(
                                               fontSize: 18.sp,
                                               fontWeight: FontWeight.w600,
-                                              color: controller.isDownloading.value
+                                              color: (controller.isDownloading.value ||
+                                                      controller.cooldownSeconds.value > 0)
                                                   ? AppColors.primary.withValues(alpha: 0.6)
                                                   : Color(0xFF3538CD),
                                             ),
@@ -288,11 +335,52 @@ class HoroscopeDetailView extends GetView<HoroscopeDetailController> {
                         // Tổng quan section
                         _buildOverviewSection(),
 
+                        // Extra padding to avoid scroll-to-top button overlapping content
+                        SizedBox(height: 40.h),
+
                       ],
                     ),
                   ),
                 ),
               ),
+
+            // Scroll to top button
+            Obx(() => AnimatedPositioned(
+              duration: const Duration(milliseconds: 300),
+              bottom: showScrollToTop.value ? 40.h : -100.h,
+              right: 20.w,
+              child: GestureDetector(
+                onTap: scrollToTop,
+                child: Container(
+                  width: 56.w,
+                  height: 56.w,
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [
+                        Color(0xFF6172F3),
+                        Color(0xFFA4BCFD),
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(28.r),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF6172F3).withValues(alpha: 0.3),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Image.asset(
+                    'assets/icons/arrow.png',
+                    width: 32.w,
+                    height: 32.h,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            )),
 
           ],
         ),
@@ -310,128 +398,260 @@ class HoroscopeDetailView extends GetView<HoroscopeDetailController> {
     );
   }
 
-  /// Handle share button tap
-  void _handleShareTap() async {
-    // Implement share functionality
-    Get.snackbar(
-      'Chia sẻ',
-      'Tính năng chia sẻ đang được phát triển',
-      snackPosition: SnackPosition.TOP,
-    );
-  }
+  /// Handle share button tap with image resolution
+  Future<void> _handleShareTap() async {
+    try {
+      debugPrint('📤 [SHARE] Starting share process...');
 
-  /// Show zoom overlay with interactive viewer
-  void _showZoomOverlay(BuildContext context) {
-    showDialog(
-      context: context,
-      barrierDismissible: true,
-      barrierColor: Colors.black87,
-      builder: (context) => Dialog(
-        backgroundColor: Colors.transparent,
-        insetPadding: EdgeInsets.zero,
-        child: Stack(
-          children: [
-            // Dismissible area - tap outside to close
-            GestureDetector(
-              onTap: () => Navigator.of(context).pop(),
-              child: Container(
-                width: double.infinity,
-                height: double.infinity,
-                color: Colors.transparent,
+      // Prepare share message
+      String message = 'Tử vi tổng quan - ${controller.name.value}';
+
+      // Add birth info if available
+      final birthDate = controller.birthDate.value;
+      if (birthDate != null) {
+        final dateStr = '${birthDate.day}/${birthDate.month}/${birthDate.year}';
+        message += '\nNgày sinh: $dateStr';
+      }
+
+      final birthHour = controller.birthHour.value;
+      if (birthHour.isNotEmpty) {
+        message += ' - $birthHour';
+      }
+
+      message += '\nTừ ứng dụng Tử Vi Việt Nam';
+
+      Uint8List? imageBytes;
+
+      // Try local file first if available
+      final localImagePath = controller.localImagePath.value;
+      if (localImagePath.isNotEmpty) {
+        try {
+          final localFile = File(localImagePath);
+          if (await localFile.exists()) {
+            debugPrint('⚡ [SHARE] Using cached local image: ${localFile.path}');
+            imageBytes = await localFile.readAsBytes();
+            debugPrint('✅ [SHARE] Loaded ${(imageBytes.length / 1024).toStringAsFixed(2)} KB from cache');
+          }
+        } catch (e) {
+          debugPrint('⚠️ [SHARE] Failed to read local file: $e');
+        }
+      }
+
+      // Download from network if no local file
+      if (imageBytes == null) {
+        final imageUrl = controller.imageUrl.value;
+        if (imageUrl.isEmpty) {
+          Get.snackbar(
+            'Lỗi chia sẻ',
+            'Không có ảnh để chia sẻ',
+            backgroundColor: Colors.red,
+            colorText: Colors.white,
+            icon: const Icon(Icons.error_outline, color: Colors.white),
+            duration: const Duration(seconds: 2),
+          );
+          return;
+        }
+
+        // Show loading dialog
+        Get.dialog(
+          PopScope(
+            canPop: false,
+            child: Dialog(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20.r),
               ),
-            ),
-            // Zoomable placeholder
-            Center(
               child: Container(
-                width: MediaQuery.of(context).size.width,
-                height: MediaQuery.of(context).size.height * 0.8,
-                child: InteractiveViewer(
-                  minScale: 0.5,
-                  maxScale: 5.0,
-                  child: Container(
-                    width: MediaQuery.of(context).size.width,
-                    height: MediaQuery.of(context).size.height * 0.8,
-                    color: Colors.white,
-                    child: Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Container(
-                            width: 120.w,
-                            height: 120.w,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: AppColors.primary.withValues(alpha: 0.1),
-                            ),
-                            child: Icon(
-                              Icons.auto_awesome,
-                              size: 60.sp,
-                              color: AppColors.primary,
-                            ),
-                          ),
-                          SizedBox(height: 24.h),
-                          Text(
-                            'Lá số tử vi chi tiết',
-                            style: TextStyle(
-                              fontSize: 24.sp,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                          SizedBox(height: 8.h),
-                          Obx(() => Text(
-                            controller.name.value,
-                            style: TextStyle(
-                              fontSize: 18.sp,
-                              color: AppColors.textSecondary,
-                            ),
-                          )),
-                        ],
+                padding: EdgeInsets.all(24.w),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [
+                      Color(0xFFF8F9FF),
+                      Color(0xFFFFFFFF),
+                    ],
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                  ),
+                  borderRadius: BorderRadius.circular(20.r),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 64.w,
+                      height: 64.w,
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [
+                            Color(0xFF6172F3),
+                            Color(0xFF3538CD),
+                          ],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Padding(
+                        padding: EdgeInsets.all(16.w),
+                        child: const CircularProgressIndicator(
+                          strokeWidth: 3,
+                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                        ),
                       ),
                     ),
-                  ),
+                    SizedBox(height: 20.h),
+                    Text(
+                      'Đang tải ảnh',
+                      style: TextStyle(
+                        fontSize: 20.sp,
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFF1A1A1A),
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    SizedBox(height: 12.h),
+                    Text(
+                      'Vui lòng đợi trong giây lát...',
+                      style: TextStyle(
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFF666666),
+                        height: 1.5,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                 ),
               ),
             ),
-            // Close button
-            Positioned(
-              top: 50,
-              right: 20,
-              child: GestureDetector(
-                onTap: () => Navigator.of(context).pop(),
-                child: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: Colors.black54,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: const Icon(
-                    Icons.close,
-                    color: Colors.white,
-                    size: 24,
-                  ),
-                ),
-              ),
-            ),
-            // Instructions text
-            Positioned(
-              bottom: 80,
-              left: 0,
-              right: 0,
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
-                child: Text(
-                  'Chạm và kéo để phóng to/thu nhỏ lá số',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.8),
-                    fontSize: 18.sp,
-                  ),
-                ),
-              ),
-            ),
+          ),
+          barrierDismissible: false,
+        );
+
+        try {
+          debugPrint('📥 [SHARE] Downloading from network: $imageUrl');
+          final dio = Dio();
+          final response = await dio.get(
+            imageUrl,
+            options: Options(responseType: ResponseType.bytes),
+          );
+
+          if (response.statusCode == 200) {
+            imageBytes = Uint8List.fromList(response.data as List<int>);
+            debugPrint('🔽 [SHARE] Downloaded ${(imageBytes.length / 1024).toStringAsFixed(2)} KB');
+          } else {
+            throw Exception('HTTP ${response.statusCode}');
+          }
+        } catch (e) {
+          debugPrint('❌ [SHARE] Download failed: $e');
+          // Close loading dialog
+          Get.back();
+
+          Get.snackbar(
+            'Lỗi tải ảnh',
+            'Không thể tải ảnh từ server. Vui lòng thử lại.',
+            backgroundColor: Colors.red,
+            colorText: Colors.white,
+            icon: const Icon(Icons.error_outline, color: Colors.white),
+            duration: const Duration(seconds: 3),
+          );
+          return;
+        }
+
+        // Close loading dialog
+        Get.back();
+      }
+
+      // Share image bytes
+      final fileName = 'horoscope_${controller.name.value}_${DateTime.now().millisecondsSinceEpoch}.png';
+
+      try {
+        await Share.shareXFiles(
+          [
+            XFile.fromData(
+              imageBytes,
+              mimeType: 'image/png',
+              name: fileName,
+            )
           ],
+          text: message,
+          subject: 'Tử vi tổng quan - ${controller.name.value}',
+        );
+
+        debugPrint('✅ [SHARE] Share completed successfully');
+      } on MissingPluginException catch (e) {
+        debugPrint('⚠️ [SHARE] Plugin not available: $e');
+
+        // Show user-friendly message for missing plugin
+        Get.snackbar(
+          'Tính năng đang phát triển',
+          'Chức năng chia sẻ sẽ được cập nhật trong phiên bản tiếp theo.',
+          backgroundColor: Colors.orange,
+          colorText: Colors.white,
+          icon: const Icon(Icons.info_outline, color: Colors.white),
+          duration: const Duration(seconds: 3),
+        );
+        return; // Exit early to prevent showing generic error
+      } catch (shareError) {
+        debugPrint('❌ [SHARE] Share operation failed: $shareError');
+        rethrow; // Let the outer catch handle other errors
+      }
+    } catch (e) {
+      debugPrint('❌ [SHARE] Error sharing horoscope: $e');
+      Get.snackbar(
+        'Lỗi chia sẻ',
+        'Không thể chia sẻ tử vi. Vui lòng thử lại.',
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+        icon: const Icon(Icons.error_outline, color: Colors.white),
+        duration: const Duration(seconds: 2),
+      );
+    }
+  }
+
+  /// Show zoom dialog using reusable widget
+  void _showZoomDialog(BuildContext context) {
+    // Create horoscope item for zoom dialog
+    final horoscopeItem = HoroscopeItem(
+      hoTen: controller.name.value,
+      gioiTinh: controller.gender.value,
+      ngaySinh: controller.birthDate.value,
+      gioSinh: controller.birthHour.value,
+      namXem: controller.viewYear.value,
+      data: controller.horoscopeData.value,
+      createdAt: DateTime.now().toIso8601String(),
+      localImagePath: controller.localImagePath.value.isEmpty ? null : controller.localImagePath.value,
+      cachedImageUrl: controller.imageUrl.value.isEmpty ? null : controller.imageUrl.value,
+    );
+
+    ZoomableHoroscopeDialog.show(
+      context: context,
+      localImagePath: controller.localImagePath.value.isEmpty ? null : controller.localImagePath.value,
+      cachedImageUrl: controller.imageUrl.value.isEmpty ? null : controller.imageUrl.value,
+      horoscopeItem: horoscopeItem,
+      errorWidget: (context) => Container(
+        color: Colors.black26,
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.error_outline,
+                color: Colors.white,
+                size: 48.sp,
+              ),
+              SizedBox(height: 16.h),
+              Text(
+                controller.imageError.value.isEmpty
+                    ? 'Không thể hiển thị ảnh'
+                    : controller.imageError.value,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 16.sp,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -202,6 +202,12 @@ class HoroscopeConfirmationDialog extends StatelessWidget {
       final storageService = HoroscopeStorageService.instance;
       final existingItems = await storageService.loadHoroscopeList();
 
+      // Calculate cung mệnh và cung thân from birth data
+      final cungMenh = _calculateCungMenh();
+      final cungThan = _calculateCungThan();
+
+      print('🔮 Calculated - Cung Mệnh: $cungMenh, Cung Thân: $cungThan');
+
       final horoscopeItem = SavedHoroscopeItem(
         id: storageService.generateId(),
         title: storageService.generateTitle(existingItems),
@@ -212,6 +218,8 @@ class HoroscopeConfirmationDialog extends StatelessWidget {
         birthPlace: controller.birthPlaceController.text,
         viewYear: controller.selectedViewYear.value.toString(),
         isLunar: controller.selectedIsLunar.value,
+        cungMenh: cungMenh, // ✅ Thêm cung mệnh
+        cungThan: cungThan, // ✅ Thêm cung thân
         createdAt: DateTime.now(),
         horoscopeData: {
           // Additional data for horoscope calculation
@@ -222,6 +230,8 @@ class HoroscopeConfirmationDialog extends StatelessWidget {
           'birthPlace': controller.birthPlaceController.text,
           'viewYear': controller.selectedViewYear.value,
           'isLunar': controller.selectedIsLunar.value,
+          'cungMenh': cungMenh,
+          'cungThan': cungThan,
         },
       );
 
@@ -245,8 +255,8 @@ class HoroscopeConfirmationDialog extends StatelessWidget {
           'birthHour': _getFormattedBirthTime(),
           'birthPlace': controller.birthPlaceController.text,
           'viewYear': controller.selectedViewYear.value,
-          'cungMenh': horoscopeItem.horoscopeData?['cungMenh'] ?? '',
-          'cungThan': horoscopeItem.horoscopeData?['cungThan'] ?? '',
+          'cungMenh': cungMenh,
+          'cungThan': cungThan,
           'horoscopeData': horoscopeItem.horoscopeData,
         },
       );
@@ -281,8 +291,8 @@ class HoroscopeConfirmationDialog extends StatelessWidget {
         'birthHour': _getFormattedBirthTime(),
         'birthPlace': controller.birthPlaceController.text,
         'viewYear': controller.selectedViewYear.value,
-        'cungMenh': '',
-        'cungThan': '',
+        'cungMenh': _calculateCungMenh(),
+        'cungThan': _calculateCungThan(),
         'horoscopeData': {
           'name': controller.nameController.text,
           'gender': controller.selectedGenderDisplay,
@@ -293,6 +303,175 @@ class HoroscopeConfirmationDialog extends StatelessWidget {
           'isLunar': controller.selectedIsLunar.value,
         },
       });
+    }
+  }
+
+  /// Calculate Cung Mệnh from API data or fallback to simple calculation
+  /// Cung Mệnh = tên sao chính tinh đầu tiên trong cung có "cung_chuc_nang" chứa "MỆNH"
+  String _calculateCungMenh([Map<String, dynamic>? apiData]) {
+    try {
+      // If we have API data, parse from it
+      if (apiData != null) {
+        return _extractCungMenhFromApiData(apiData);
+      }
+
+      // Fallback: Simple calculation based on birth data
+      final birthYear = controller.selectedDate.value.year;
+      final mainStars = [
+        'Thiên Phủ', 'Liêm Trinh', 'Thiên Đồng', 'Vũ Khúc', 'Thái Dương', 'Thiên Cơ',
+        'Tử Vi', 'Thái Âm', 'Tham Lang', 'Cự Môn', 'Thiên Tướng', 'Thiên Lương'
+      ];
+
+      final remainder = birthYear % 12;
+      return mainStars[remainder];
+    } catch (e) {
+      print('❌ Error calculating Cung Mệnh: $e');
+      return 'Thiên Phủ';
+    }
+  }
+
+  /// Calculate Cung Thân from API data or fallback to simple calculation
+  /// Cung Thân = tên cung có "cung_chuc_nang" chứa "(THÂN)"
+  String _calculateCungThan([Map<String, dynamic>? apiData]) {
+    try {
+      // If we have API data, parse from it
+      if (apiData != null) {
+        return _extractCungThanFromApiData(apiData);
+      }
+
+      // Fallback: Simple mapping based on birth hour
+      final birthHour = controller.selectedBirthHour?.name ?? controller.birthTime.value;
+      final hourToPalaceMapping = {
+        'Tý sớm': 'Mệnh',
+        'Sửu': 'Phụ Mẫu',
+        'Dần': 'Phúc Đức',
+        'Mão': 'Điền Trạch',
+        'Thìn': 'Quan Lộc',
+        'Tỵ': 'Nô Bộc',
+        'Ngọ': 'Thiên Di',
+        'Mùi': 'Tật Ách',
+        'Thân': 'Tài Bạch',
+        'Dậu': 'Tử Tức',
+        'Tuất': 'Phụ Thê',
+        'Hợi': 'Huynh Đệ',
+      };
+
+      return hourToPalaceMapping[birthHour] ?? 'Mệnh';
+    } catch (e) {
+      print('❌ Error calculating Cung Thân: $e');
+      return 'Mệnh';
+    }
+  }
+
+  /// Extract Cung Mệnh from API data (correct logic)
+  String _extractCungMenhFromApiData(Map<String, dynamic> data) {
+    try {
+      // Check different possible API response structures
+      Map<String, dynamic>? apiData;
+      if (data.containsKey('data')) {
+        apiData = data['data'];
+      } else if (data.containsKey('result')) {
+        apiData = data['result'];
+      } else {
+        apiData = data;
+      }
+
+      if (apiData == null) return 'Thiên Phủ';
+
+      // Look for palace data
+      Map<String, dynamic>? palaces;
+      if (apiData.containsKey('laso_details') && apiData['laso_details'] is Map<String, dynamic>) {
+        final lasoDetails = apiData['laso_details'] as Map<String, dynamic>;
+        if (lasoDetails.containsKey('palaces')) {
+          palaces = lasoDetails['palaces'] as Map<String, dynamic>?;
+        }
+      } else if (apiData.containsKey('palaces')) {
+        palaces = apiData['palaces'] as Map<String, dynamic>?;
+      }
+
+      if (palaces == null) return 'Thiên Phủ';
+
+      // Find palace with MỆNH function
+      for (String key in palaces.keys) {
+        final palaceInfo = palaces[key];
+        if (palaceInfo is! Map<String, dynamic>) continue;
+
+        final cungChucNang = palaceInfo['cung_chuc_nang']?.toString() ?? '';
+
+        // Check if this palace has MỆNH function
+        if (cungChucNang.contains('MỆNH')) {
+          // Get first main star name
+          final chinhTinh = palaceInfo['chinh_tinh'];
+          if (chinhTinh is List && chinhTinh.isNotEmpty) {
+            final firstStar = chinhTinh[0];
+            if (firstStar is Map<String, dynamic>) {
+              final starName = firstStar['name']?.toString() ?? '';
+              if (starName.isNotEmpty) {
+                print('✅ Found Cung Mệnh from API: $starName');
+                return starName;
+              }
+            }
+          }
+        }
+      }
+
+      return 'Vô chính diệu';
+    } catch (e) {
+      print('❌ Error extracting Cung Mệnh from API: $e');
+      return 'Thiên Phủ';
+    }
+  }
+
+  /// Extract Cung Thân from API data (correct logic)
+  String _extractCungThanFromApiData(Map<String, dynamic> data) {
+    try {
+      // Check different possible API response structures
+      Map<String, dynamic>? apiData;
+      if (data.containsKey('data')) {
+        apiData = data['data'];
+      } else if (data.containsKey('result')) {
+        apiData = data['result'];
+      } else {
+        apiData = data;
+      }
+
+      if (apiData == null) return 'Mệnh';
+
+      // Look for palace data
+      Map<String, dynamic>? palaces;
+      if (apiData.containsKey('laso_details') && apiData['laso_details'] is Map<String, dynamic>) {
+        final lasoDetails = apiData['laso_details'] as Map<String, dynamic>;
+        if (lasoDetails.containsKey('palaces')) {
+          palaces = lasoDetails['palaces'] as Map<String, dynamic>?;
+        }
+      } else if (apiData.containsKey('palaces')) {
+        palaces = apiData['palaces'] as Map<String, dynamic>?;
+      }
+
+      if (palaces == null) return 'Mệnh';
+
+      // Find palace with (THÂN) indicator
+      for (String key in palaces.keys) {
+        final palaceInfo = palaces[key];
+        if (palaceInfo is! Map<String, dynamic>) continue;
+
+        final cungChucNang = palaceInfo['cung_chuc_nang']?.toString() ?? '';
+
+        // Check if this palace has (THÂN) indicator
+        if (cungChucNang.contains('(THÂN)')) {
+          // Extract palace name by removing (THÂN)
+          String palaceName = cungChucNang.replaceAll('(THÂN)', '').trim();
+          if (palaceName.isNotEmpty) {
+            print('✅ Found Cung Thân from API: $palaceName');
+            return palaceName;
+          }
+        }
+      }
+
+      return 'Mệnh';
+    } catch (e) {
+      print('❌ Error extracting Cung Thân from API: $e');
+      return 'Mệnh';
     }
   }
 }

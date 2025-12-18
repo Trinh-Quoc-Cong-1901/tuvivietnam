@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../horoscope/controllers/horoscope_controller.dart';
+import '../../../core/widgets/custom_dropdown_dialog.dart';
 
 
 class HoroscopePalaceDetailController extends GetxController {
@@ -16,6 +17,13 @@ class HoroscopePalaceDetailController extends GetxController {
   final RxString birthPlace = ''.obs;
   final RxString viewYear = ''.obs;
   final RxString source = ''.obs;
+
+  // Horoscope image data
+  final RxString imageUrl = ''.obs;
+  final RxString localImagePath = ''.obs;
+
+  // Palace specific data
+  Map<String, dynamic>? palaceData;
 
   // Content state
   final RxBool isLoadingInterpretation = false.obs;
@@ -52,6 +60,10 @@ class HoroscopePalaceDetailController extends GetxController {
       birthPlace.value = arguments['birthPlace'] as String? ?? '';
       viewYear.value = arguments['viewYear'] as String? ?? '';
       source.value = arguments['source'] as String? ?? '';
+
+      // Initialize image data
+      imageUrl.value = arguments['imageUrl'] as String? ?? '';
+      localImagePath.value = arguments['localImagePath'] as String? ?? '';
 
       // Always set page number from arguments if provided
       if (arguments.containsKey('pageNumber')) {
@@ -219,6 +231,8 @@ Dựa trên phân tích của cung này, chúng tôi có một số lời khuyê
         'gender': gender.value,
         'birthPlace': birthPlace.value,
         'viewYear': viewYear.value,
+        'imageUrl': imageUrl.value,
+        'localImagePath': localImagePath.value,
       });
     } else if (source.value == 'interpretation') {
       // From horoscope_interpretation -> use Get.back()
@@ -279,12 +293,18 @@ Dựa trên phân tích của cung này, chúng tôi có một số lời khuyê
         12: 'Cung Thiên Di',
       };
       palaceName.value = pageToName[currentPage.value] ?? 'Chi tiết cung';
+
+      // Extract palace data for current palace
+      palaceData = _getPalaceDataFromHoroscope(palaceName.value);
     } else if (currentPage.value == 13) {
       palaceName.value = 'Tiểu Vận';
+      palaceData = null;
     } else if (currentPage.value == 14) {
       palaceName.value = 'Đại Vận';
+      palaceData = null;
     } else if (currentPage.value == 15) {
       palaceName.value = 'Lời Khuyên';
+      palaceData = null;
     }
   }
 
@@ -302,99 +322,39 @@ Dựa trên phân tích của cung này, chúng tôi có một số lời khuyê
   }
 
   void showPageSelectionDialog() {
-    Get.dialog(
-      Dialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16.r),
-        ),
-        child: Container(
-          padding: EdgeInsets.all(20.w),
-          constraints: BoxConstraints(maxHeight: 400.h),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'Chọn trang',
-                style: TextStyle(
-                  fontSize: 20.sp,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              SizedBox(height: 16.h),
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      _buildPageOption(1, 'Cung Mệnh'),
-                      _buildPageOption(2, 'Cung Huynh Đệ'),
-                      _buildPageOption(3, 'Cung Phúc Đức'),
-                      _buildPageOption(4, 'Cung Tài Bạch'),
-                      _buildPageOption(5, 'Cung Quan Lộc'),
-                      _buildPageOption(6, 'Cung Tật Ách'),
-                      _buildPageOption(7, 'Cung Phu Thê'),
-                      _buildPageOption(8, 'Cung Phụ Mẫu'),
-                      _buildPageOption(9, 'Cung Tử Tức'),
-                      _buildPageOption(10, 'Cung Điền Trạch'),
-                      _buildPageOption(11, 'Cung Nô Bộc'),
-                      _buildPageOption(12, 'Cung Thiên Di'),
-                      _buildPageOption(13, 'Tiểu Vận'),
-                      _buildPageOption(14, 'Đại Vận'),
-                      _buildPageOption(15, 'Lời Khuyên'),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+    final items = [
+      DropdownItem(title: '1. Cung Mệnh', value: 1),
+      DropdownItem(title: '2. Cung Huynh Đệ', value: 2),
+      DropdownItem(title: '3. Cung Phúc Đức', value: 3),
+      DropdownItem(title: '4. Cung Tài Bạch', value: 4),
+      DropdownItem(title: '5. Cung Quan Lộc', value: 5),
+      DropdownItem(title: '6. Cung Tật Ách', value: 6),
+      DropdownItem(title: '7. Cung Phu Thê', value: 7),
+      DropdownItem(title: '8. Cung Phụ Mẫu', value: 8),
+      DropdownItem(title: '9. Cung Tử Tức', value: 9),
+      DropdownItem(title: '10. Cung Điền Trạch', value: 10),
+      DropdownItem(title: '11. Cung Nô Bộc', value: 11),
+      DropdownItem(title: '12. Cung Thiên Di', value: 12),
+      DropdownItem(title: '13. Tiểu Vận', value: 13),
+      DropdownItem(title: '14. Đại Vận', value: 14),
+      DropdownItem(title: '15. Lời Khuyên', value: 15),
+    ];
 
-  Widget _buildPageOption(int pageNumber, String title) {
-    return Obx(() => ListTile(
-      leading: Container(
-        width: 32.w,
-        height: 32.h,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: currentPage.value == pageNumber
-            ? const Color(0xFF437AEE)
-            : Colors.grey[200],
-        ),
-        child: Center(
-          child: Text(
-            pageNumber.toString(),
-            style: TextStyle(
-              fontSize: 14.sp,
-              fontWeight: FontWeight.w600,
-              color: currentPage.value == pageNumber
-                ? Colors.white
-                : Colors.grey[600],
-            ),
-          ),
-        ),
-      ),
-      title: Text(
-        title,
-        style: TextStyle(
-          fontSize: 16.sp,
-          fontWeight: currentPage.value == pageNumber
-            ? FontWeight.w600
-            : FontWeight.w400,
-          color: currentPage.value == pageNumber
-            ? const Color(0xFF437AEE)
-            : Colors.black,
-        ),
-      ),
-      onTap: () {
-        currentPage.value = pageNumber;
+    CustomDropdownDialog.show(
+      items: items,
+      currentValue: currentPage.value,
+      title: '', // Empty title since we don't need header
+      onItemSelected: (value) {
+        currentPage.value = value;
         _updatePageData();
         _scrollToTop();
         _loadContent();
-        Get.back(); // Close dialog
       },
-    ));
+      top: 490.h,
+      left: 64.w,
+      right: 64.w,
+      maxHeight: 200.h,
+    );
   }
 
   // Create horoscope sheet object for ActiveSheetCard
@@ -415,5 +375,310 @@ Dựa trên phân tích của cung này, chúng tôi có một số lời khuyê
   String getGenderLabel() {
     final genderEnum = gender.value == 'Nữ' ? HoroscopeGender.female : HoroscopeGender.male;
     return genderEnum == HoroscopeGender.female ? 'Nữ' : 'Nam';
+  }
+
+  // ===================
+  // PALACE DATA METHODS
+  // ===================
+
+  /// Get palace data from horoscope data (supports both old and new structure)
+  Map<String, dynamic>? _getPalaceDataFromHoroscope(String palaceName) {
+    try {
+      debugPrint('🔍 Getting data for palace: $palaceName');
+
+      if (horoscopeData.value == null) {
+        debugPrint('❌ HoroscopeData is empty');
+        return null;
+      }
+
+      // Debug: Print actual horoscope data structure
+      final rootData = horoscopeData.value!;
+      debugPrint('📊 HoroscopeData root keys: ${rootData.keys.toList()}');
+
+      // Direct structure: root has 'palaces' field directly
+      final palaces = rootData['palaces'];
+      if (palaces == null || palaces is! Map<String, dynamic>) {
+        debugPrint('❌ No palaces field or invalid type');
+        return null;
+      }
+
+      debugPrint('✅ Found palaces with ${palaces.length} entries');
+
+      // Search for matching palace using the function name
+      final searchKey = palaceName.replaceAll('Cung ', '').toUpperCase();
+      debugPrint('🎯 Searching for: $searchKey');
+
+      for (String key in palaces.keys) {
+        try {
+          final palaceInfo = palaces[key];
+          if (palaceInfo is! Map<String, dynamic>) continue;
+
+          final cungChucNang = palaceInfo['cung_chuc_nang']?.toString() ?? '';
+
+          if (cungChucNang.toUpperCase().contains(searchKey)) {
+            debugPrint('✅ Found match: $key -> $cungChucNang');
+            return Map<String, dynamic>.from(palaceInfo);
+          }
+        } catch (e) {
+          debugPrint('⚠️ Error processing palace $key: $e');
+          continue;
+        }
+      }
+
+      // Debug: show available palaces
+      debugPrint('❌ No match found. Available:');
+      palaces.forEach((key, value) {
+        if (value is Map<String, dynamic>) {
+          final cungChucNang = value['cung_chuc_nang']?.toString() ?? '';
+          debugPrint('  $key: $cungChucNang');
+        }
+      });
+
+      return null;
+    } catch (e, stackTrace) {
+      debugPrint('💥 Exception in _getPalaceDataFromHoroscope: $e');
+      debugPrint('Stack trace: $stackTrace');
+      return null;
+    }
+  }
+
+  /// Get palace position (can chi)
+  String getPalacePosition() {
+    try {
+      final canChi = palaceData?['can_chi_cung']?.toString() ?? '';
+      if (canChi.isNotEmpty) {
+        // Format "Mậu.Tý" to "M.Tý" (abbreviate the can)
+        final parts = canChi.split('.');
+        if (parts.length == 2) {
+          final canAbbrev = _getCanAbbreviation(parts[0]);
+          return '$canAbbrev.${parts[1]}';
+        }
+        return canChi;
+      }
+
+      // For demo purposes, return sample data based on palace
+      if (palaceName.value == 'Cung Mệnh') {
+        return 'N.Thân';
+      }
+      return '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  /// Get can abbreviation
+  String _getCanAbbreviation(String can) {
+    const canMap = {
+      'Giáp': 'G',
+      'Ất': 'Ấ',
+      'Bính': 'B',
+      'Đinh': 'Đ',
+      'Mậu': 'M',
+      'Kỷ': 'K',
+      'Canh': 'C',
+      'Tân': 'T',
+      'Nhâm': 'N',
+      'Quý': 'Q',
+    };
+    return canMap[can] ?? can;
+  }
+
+  /// Get palace function with body palace indicator
+  String getPalaceFunction() {
+    try {
+      // Try new structure first (cung_chuc_nang)
+      String function = palaceData?['cung_chuc_nang']?.toString() ?? '';
+
+      // Fallback to old structure (chuc_nang)
+      if (function.isEmpty) {
+        function = palaceData?['chuc_nang']?.toString() ?? '';
+      }
+
+      // Remove (THÂN) indicator if present and return clean function name
+      if (function.isNotEmpty) {
+        return function.replaceAll('(THÂN)', '').trim().toUpperCase();
+      }
+
+      return palaceName.value.replaceAll('Cung ', '').toUpperCase();
+    } catch (e) {
+      return palaceName.value.replaceAll('Cung ', '').toUpperCase();
+    }
+  }
+
+  /// Get earthly branch (dv_chuc_nang - matching lich-am)
+  String getEarthlyBranch() {
+    try {
+      return palaceData?['dv_chuc_nang']?.toString() ?? '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  /// Get palace number
+  String getPalaceNumber() {
+    try {
+      return palaceData?['dai_van']?.toString() ?? '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  /// Check if this is a body palace
+  bool isBodyPalace() {
+    try {
+      // Try new structure first (cung_chuc_nang contains "(THÂN)")
+      String function = palaceData?['cung_chuc_nang']?.toString() ?? '';
+      if (function.contains('(THÂN)')) {
+        return true;
+      }
+
+      // Fallback to old structure (than_cung boolean)
+      return palaceData?['than_cung'] == true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /// Get main star display
+  String getMainStarDisplay() {
+    try {
+      final mainStars = palaceData?['chinh_tinh'];
+      if (mainStars is List && mainStars.isNotEmpty) {
+        final firstStar = mainStars[0];
+        if (firstStar is Map) {
+          String starName = firstStar['name']?.toString() ?? '';
+          String brightness = firstStar['bright']?.toString() ?? '';
+          if (brightness.isNotEmpty && brightness != 'null' && brightness.toLowerCase() != 'null') {
+            return '$starName ($brightness)';
+          }
+          return starName;
+        }
+      }
+      return '';
+    } catch (e) {
+      debugPrint('Error getting main star: $e');
+      return '';
+    }
+  }
+
+  /// Get main star data for color mapping
+  Map<String, dynamic>? getMainStarData() {
+    try {
+      final mainStars = palaceData?['chinh_tinh'];
+      if (mainStars is List && mainStars.isNotEmpty) {
+        final firstStar = mainStars[0];
+        if (firstStar is Map) {
+          return Map<String, dynamic>.from(firstStar);
+        }
+      }
+      return null;
+    } catch (e) {
+      debugPrint('Error getting main star data: $e');
+      return null;
+    }
+  }
+
+  /// Get left column stars (phu_tinh_cat)
+  List<Map<String, dynamic>> getLeftStars() {
+    try {
+      final phuTinhCat = palaceData?['phu_tinh_cat'];
+      if (phuTinhCat is List) {
+        return phuTinhCat
+            .whereType<Map>()
+            .map((star) {
+              // Convert to our expected format with 'ten' key for compatibility with view
+              return <String, dynamic>{
+                'ten': star['name']?.toString() ?? '',
+                'loai': 'cat', // Mark as good star for green color
+                'name': star['name'], // Keep original for reference
+                'bright': star['bright'],
+                'class': star['class'],
+                'hanh': star['hanh'], // Add hanh for color mapping
+              };
+            })
+            .where((star) => star['ten']?.toString().isNotEmpty ?? false)
+            .toList();
+      }
+      return [];
+    } catch (e) {
+      debugPrint('Error getting left stars: $e');
+      return [];
+    }
+  }
+
+  /// Get right column stars (phu_tinh_sat + special)
+  List<Map<String, dynamic>> getRightStars() {
+    try {
+      final result = <Map<String, dynamic>>[];
+
+      // Add phu_tinh_sat (bad stars)
+      final phuTinhSat = palaceData?['phu_tinh_sat'];
+      if (phuTinhSat is List) {
+        result.addAll(
+          phuTinhSat
+              .whereType<Map>()
+              .map((star) {
+                // Convert to our expected format with 'ten' key for compatibility with view
+                return <String, dynamic>{
+                  'ten': star['name']?.toString() ?? '',
+                  'loai': 'sat', // Mark as bad star for red color
+                  'name': star['name'], // Keep original for reference
+                  'bright': star['bright'],
+                  'class': star['class'],
+                  'hanh': star['hanh'], // Add hanh for color mapping
+                };
+              })
+              .where((star) => star['ten']?.toString().isNotEmpty ?? false),
+        );
+      }
+
+      // Add special stars
+      final special = palaceData?['special'];
+      if (special is List) {
+        result.addAll(
+          special
+              .whereType<Map>()
+              .map((star) {
+                return <String, dynamic>{
+                  'ten': star['name']?.toString() ?? '',
+                  'loai': 'special', // Mark as special for default color
+                  'name': star['name'], // Keep original for reference
+                  'bright': star['bright'],
+                  'class': star['class'],
+                  'hanh': star['hanh'], // Add hanh for color mapping
+                };
+              })
+              .where((star) => star['ten']?.toString().isNotEmpty ?? false),
+        );
+      }
+
+      return result;
+    } catch (e) {
+      debugPrint('Error getting right stars: $e');
+      return [];
+    }
+  }
+
+  /// Get additional info (vong_trang_sinh - matching lich-am)
+  String getAdditionalInfo() {
+    try {
+      return palaceData?['vong_trang_sinh']?.toString() ?? '';
+    } catch (e) {
+      debugPrint('Error getting additional info: $e');
+      return '';
+    }
+  }
+
+  /// Get month number (thang_am - matching lich-am)
+  String getMonthNumber() {
+    try {
+      final thangAm = palaceData?['thang_am']?.toString() ?? '';
+      if (thangAm.isNotEmpty) {
+        return 'th.$thangAm';
+      }
+      return '';
+    } catch (e) {
+      return '';
+    }
   }
 }

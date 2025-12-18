@@ -45,5 +45,9 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Chia sẻ hình ảnh tử vi của bạn với bạn bè</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Lưu hình ảnh tử vi vào thư viện ảnh của bạn</string>
 </dict>
 </plist>
