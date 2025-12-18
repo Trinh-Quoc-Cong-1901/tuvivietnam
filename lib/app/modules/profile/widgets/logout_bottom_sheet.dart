@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tu_vi_dau_so/app/core/constants/app_colors.dart';
+import '../../../core/utils/device_utils.dart';
 
 /// Logout Bottom Sheet Widget
 /// Widget bottom sheet đăng xuất
@@ -25,7 +26,12 @@ class LogoutBottomSheet extends StatelessWidget {
       ),
       child: SafeArea(
         child: Padding(
-          padding: EdgeInsets.fromLTRB(24.w, 24.h, 24.w, 24.h),
+          padding: EdgeInsets.fromLTRB(
+            DeviceUtils.isIPad ? 20.w : 24.w, 
+            DeviceUtils.isIPad ? 16.h : 24.h, 
+            DeviceUtils.isIPad ? 20.w : 24.w, 
+            DeviceUtils.isIPad ? 16.h : 24.h
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -51,30 +57,30 @@ class LogoutBottomSheet extends StatelessWidget {
                   ),
                 ),
               ),
-              SizedBox(height: 18.h),
+              SizedBox(height: DeviceUtils.isIPad ? 12.h : 18.h),
               // Title
               Text(
                 'Bạn có chắc chắn muốn đăng xuất',
                 style: TextStyle(
-                  fontSize: 20.sp,
+                  fontSize: DeviceUtils.isIPad ? 18.sp : 20.sp,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
                 ),
                 textAlign: TextAlign.left,
               ),
-              SizedBox(height: 6.h),
+              SizedBox(height: DeviceUtils.isIPad ? 4.h : 6.h),
               // Description
               Text(
                 'Khi đăng xuất, bạn sẽ mất toàn bộ dữ liệu trong ứng dụng!',
                 style: TextStyle(
-                  fontSize: 18.sp,
+                  fontSize: DeviceUtils.isIPad ? 16.sp : 18.sp,
                   fontWeight: FontWeight.w400,
                   color: Color(0xFF434343),
                   height: 1.4,
                 ),
                 textAlign: TextAlign.left,
               ),
-              SizedBox(height: 32.h),
+              SizedBox(height: DeviceUtils.isIPad ? 20.h : 32.h),
               // Buttons
               Column(
                 children: [
@@ -117,7 +123,7 @@ class LogoutBottomSheet extends StatelessWidget {
                       ),
                     ),
                   ),
-                  SizedBox(height: 12.h),
+                  SizedBox(height: DeviceUtils.isIPad ? 8.h : 12.h),
                   // Logout button (gray) without border
                   SizedBox(
                     width: double.infinity,

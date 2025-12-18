@@ -10,10 +10,7 @@ import 'progress_section_widget.dart';
 class FullCalendarDialog extends StatelessWidget {
   final UtilitiesController controller;
 
-  const FullCalendarDialog({
-    super.key,
-    required this.controller,
-  });
+  const FullCalendarDialog({super.key, required this.controller});
 
   /// Show the full calendar dialog
   static void show(UtilitiesController controller) {
@@ -24,15 +21,11 @@ class FullCalendarDialog extends StatelessWidget {
           Positioned.fill(
             child: GestureDetector(
               onTap: () => Get.back(),
-              child: Container(
-                color: Colors.black.withValues(alpha: 0.5),
-              ),
+              child: Container(color: Colors.black.withValues(alpha: 0.5)),
             ),
           ),
           // Dialog content
-          Center(
-            child: FullCalendarDialog(controller: controller),
-          ),
+          Center(child: FullCalendarDialog(controller: controller)),
         ],
       ),
       barrierDismissible: true,
@@ -64,7 +57,9 @@ class FullCalendarDialog extends StatelessWidget {
                 ],
               ),
               child: Padding(
-                padding: EdgeInsets.all(12.w), // Giảm padding để dialog nhỏ gọn hơn
+                padding: EdgeInsets.all(
+                  12.w,
+                ), // Giảm padding để dialog nhỏ gọn hơn
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -88,12 +83,7 @@ class FullCalendarDialog extends StatelessWidget {
               ),
             ),
             // Header positioned at the top
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: _buildDialogHeader(),
-            ),
+            Positioned(top: 0, left: 0, right: 0, child: _buildDialogHeader()),
           ],
         ),
       ),
@@ -115,8 +105,6 @@ class FullCalendarDialog extends StatelessWidget {
             'assets/images/diemdanh.png',
             width: double.infinity,
             height: 70.h,
-            
-            
           ),
         ),
         // Text overlay
@@ -136,43 +124,44 @@ class FullCalendarDialog extends StatelessWidget {
     );
   }
 
-
   /// Build calendar header
   /// Tạo header calendar với navigation
   Widget _buildCalendarHeader() {
     return Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Obx(() => Text(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Obx(
+          () => Text(
             controller.formattedMonthYear,
             style: TextStyle(
               fontSize: 18.sp,
               fontWeight: FontWeight.w600,
               color: AppColors.textPrimary,
             ),
-          )),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                onPressed: controller.previousMonth,
-                icon: Icon(
-                  Icons.chevron_left,
-                  color: AppColors.textPrimary,
-                  size: 24.sp,
-                ),
-              ),
-              IconButton(
-                onPressed: controller.nextMonth,
-                icon: Icon(
-                  Icons.chevron_right,
-                  color: AppColors.textPrimary,
-                  size: 24.sp,
-                ),
-              ),
-            ],
           ),
-        ],
+        ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              onPressed: controller.previousMonth,
+              icon: Icon(
+                Icons.chevron_left,
+                color: AppColors.textPrimary,
+                size: 24.sp,
+              ),
+            ),
+            IconButton(
+              onPressed: controller.nextMonth,
+              icon: Icon(
+                Icons.chevron_right,
+                color: AppColors.textPrimary,
+                size: 24.sp,
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 
@@ -185,19 +174,23 @@ class FullCalendarDialog extends StatelessWidget {
       children: [
         // Weekday headers
         Row(
-          children: weekdays.map((day) => Expanded(
-            child: Container(
-              alignment: Alignment.center,
-              child: Text(
-                day,
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w500,
-                  color: Color(0xFF8C8C8C),
+          children: weekdays
+              .map(
+                (day) => Expanded(
+                  child: Container(
+                    alignment: Alignment.center,
+                    child: Text(
+                      day,
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF8C8C8C),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-          )).toList(),
+              )
+              .toList(),
         ),
         SizedBox(height: 4.h),
         // Calendar days grid
@@ -210,8 +203,16 @@ class FullCalendarDialog extends StatelessWidget {
   /// Tạo lưới các ngày trong tháng
   Widget _buildCalendarDaysGrid() {
     // Get all days in current month view
-    final firstDayOfMonth = DateTime(controller.currentMonth.value.year, controller.currentMonth.value.month, 1);
-    final lastDayOfMonth = DateTime(controller.currentMonth.value.year, controller.currentMonth.value.month + 1, 0);
+    final firstDayOfMonth = DateTime(
+      controller.currentMonth.value.year,
+      controller.currentMonth.value.month,
+      1,
+    );
+    final lastDayOfMonth = DateTime(
+      controller.currentMonth.value.year,
+      controller.currentMonth.value.month + 1,
+      0,
+    );
 
     // Calculate starting day (Monday = 1, Sunday = 7)
     int firstWeekday = firstDayOfMonth.weekday;
@@ -226,13 +227,22 @@ class FullCalendarDialog extends StatelessWidget {
 
     // Add all days of the month
     for (int day = 1; day <= lastDayOfMonth.day; day++) {
-      allDays.add(DateTime(controller.currentMonth.value.year, controller.currentMonth.value.month, day));
+      allDays.add(
+        DateTime(
+          controller.currentMonth.value.year,
+          controller.currentMonth.value.month,
+          day,
+        ),
+      );
     }
 
     // Build grid rows
     List<Widget> rows = [];
     for (int i = 0; i < allDays.length; i += 7) {
-      List<DateTime?> weekDays = allDays.sublist(i, i + 7 > allDays.length ? allDays.length : i + 7);
+      List<DateTime?> weekDays = allDays.sublist(
+        i,
+        i + 7 > allDays.length ? allDays.length : i + 7,
+      );
 
       // Fill remaining days in week with nulls
       while (weekDays.length < 7) {
@@ -241,9 +251,9 @@ class FullCalendarDialog extends StatelessWidget {
 
       rows.add(
         Row(
-          children: weekDays.map((date) => Expanded(
-            child: _buildCalendarDay(date),
-          )).toList(),
+          children: weekDays
+              .map((date) => Expanded(child: _buildCalendarDay(date)))
+              .toList(),
         ),
       );
     }
@@ -272,8 +282,8 @@ class FullCalendarDialog extends StatelessWidget {
           color: isAttended
               ? Color(0xFF3538CD)
               : isToday
-                  ? Color(0xFFEEF4FF)
-                  : Colors.transparent,
+              ? Color(0xFFEEF4FF)
+              : Colors.transparent,
           borderRadius: BorderRadius.circular(8.r),
           border: isToday && !isAttended
               ? Border.all(color: Color(0xFF8098F9), width: 1.w)
@@ -283,12 +293,14 @@ class FullCalendarDialog extends StatelessWidget {
           '${date.day}',
           style: TextStyle(
             fontSize: 16.sp,
-            fontWeight: isAttended || isToday ? FontWeight.bold : FontWeight.w500,
+            fontWeight: isAttended || isToday
+                ? FontWeight.bold
+                : FontWeight.w500,
             color: isAttended
                 ? AppColors.white
                 : isCurrentMonth
-                    ? AppColors.textPrimary
-                    : Colors.grey,
+                ? AppColors.textPrimary
+                : Colors.grey,
           ),
         ),
       ),

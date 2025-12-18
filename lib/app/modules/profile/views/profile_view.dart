@@ -9,6 +9,7 @@ import '../../../core/controllers/premium_controller.dart';
 import '../../../core/widgets/pattern_background.dart';
 import '../../../core/widgets/positioned_user_avatar.dart';
 import '../../../core/widgets/premium_card_widget.dart';
+import '../../../core/utils/device_utils.dart';
 
 class ProfileView extends GetView<ProfileController> {
   const ProfileView({super.key});
@@ -175,31 +176,60 @@ class ProfileView extends GetView<ProfileController> {
           width: 1.w,
         ),
             ),
-            child: ListTile(
-              leading: Image.asset(
-                'assets/icons/avatarmini.png',
-                width: 40.w,
-              ),
-              title: Text(
-                'Thông tin cá nhân',
-                style: TextStyle(
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              subtitle: Text(
-                'Quản lý chi tiết tài khoản',
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  color: Color(0xFF595959),
-                ),
-              ),
-              trailing: Icon(
-                Icons.chevron_right,
-                color: Color(0xFF8C8C8C),
-              ),
+            child: InkWell(
               onTap: controller.goToProfileDetails,
+              borderRadius: BorderRadius.circular(12.r),
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: DeviceUtils.isIPad ? 20.w : 16.w,
+                  vertical: DeviceUtils.isIPad ? 16.h : 12.h,
+                ),
+                child: Row(
+                  children: [
+                    // Leading icon
+                    SizedBox(
+                      width: DeviceUtils.isIPad ? 48.w : 40.w,
+                      height: DeviceUtils.isIPad ? 48.w : 40.w,
+                      child: Image.asset(
+                        'assets/icons/avatarmini.png',
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                    SizedBox(width: DeviceUtils.isIPad ? 20.w : 16.w),
+                    // Title and subtitle
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'Thông tin cá nhân',
+                            style: TextStyle(
+                              fontSize: DeviceUtils.isIPad ? 18.sp : 16.sp,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          SizedBox(height: 4.h),
+                          Text(
+                            'Quản lý chi tiết tài khoản',
+                            style: TextStyle(
+                              fontSize: DeviceUtils.isIPad ? 16.sp : 14.sp,
+                              color: Color(0xFF595959),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    // Trailing icon
+                    Icon(
+                      Icons.chevron_right,
+                      color: Color(0xFF8C8C8C),
+                      size: DeviceUtils.isIPad ? 28.sp : 24.sp,
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         ],

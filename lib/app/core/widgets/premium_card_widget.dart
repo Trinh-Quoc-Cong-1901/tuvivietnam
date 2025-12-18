@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import '../constants/app_colors.dart';
 import '../controllers/premium_controller.dart';
 import '../../routes/app_pages.dart';
+import '../utils/device_utils.dart';
 
 /// Premium Card Widget with reactive status detection
 /// - PremiumStatus.free: Navigate to premium upgrade
@@ -191,7 +192,7 @@ class PremiumCardWidget extends StatelessWidget {
   Widget _buildFreeLayout() {
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 20.w),
-      height: 120.h,
+      height: DeviceUtils.isIPad ? 380.h : 120.h,
       clipBehavior: Clip.none,
       decoration: BoxDecoration(
         image: DecorationImage(
@@ -231,16 +232,16 @@ class PremiumCardWidget extends StatelessWidget {
                       Text(
                         'Nâng cấp gói Premium',
                         style: TextStyle(
-                          fontSize: 18.sp,
+                          fontSize: DeviceUtils.isIPad ? 20.sp : 18.sp,
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
                         ),
                       ),
-                      SizedBox(height: 4.h),
+                      SizedBox(height: DeviceUtils.isIPad ? 6.h : 4.h),
                       Text(
                         'Phân tích chuyên sâu &\nxóa quảng cáo xem tử vi',
                         style: TextStyle(
-                          fontSize: 16.sp,
+                          fontSize: DeviceUtils.isIPad ? 18.sp : 16.sp,
                           color: Colors.white,
                           height: 1.3,
                         ),

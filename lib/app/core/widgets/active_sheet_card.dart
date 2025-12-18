@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../modules/horoscope/controllers/horoscope_controller.dart';
 import '../constants/app_colors.dart';
+import '../utils/device_utils.dart';
 
 /// Reusable card showing the active horoscope sheet
 class ActiveSheetCard extends StatelessWidget {
@@ -89,46 +90,93 @@ class ActiveSheetCard extends StatelessWidget {
               ),
             ),
             SizedBox(height: 8.h),
-            Row(
-              children: [
-                Image.asset(
-                  'assets/icons/ngaysinh.png',
-                  width: 18.w,
-                  height: 18.w,
-                  color: Colors.white,
-                ),
-                SizedBox(width: 8.w),
-                Text(
-                  '${sheet.birthDate} (${sheet.calendarType})',
-                  style: TextStyle(
-                    fontSize: 15.sp,
-                    color: Colors.white,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                SizedBox(width: 10.w),
-                Icon(Icons.circle, color: Colors.white, size: 6.w),
-                SizedBox(width: 10.w),
-                Image.asset(
-                  'assets/icons/giosinh.png',
-                  width: 18.w,
-                  color: Colors.white,
-                ),
-                SizedBox(width: 6.w),
-                Flexible(
-                  child: Text(
-                    _formatTimeRange(sheet.timeRange),
-                    style: TextStyle(
-                      fontSize: 15.sp,
-                      color: Colors.white,
-                      fontWeight: FontWeight.w500,
+            DeviceUtils.isIPad 
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Image.asset(
+                          'assets/icons/ngaysinh.png',
+                          width: 20.w,
+                          height: 20.w,
+                          color: Colors.white,
+                        ),
+                        SizedBox(width: 10.w),
+                        Text(
+                          '${sheet.birthDate} (${sheet.calendarType})',
+                          style: TextStyle(
+                            fontSize: 16.sp,
+                            color: Colors.white,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
                     ),
-                    overflow: TextOverflow.ellipsis,
-                    maxLines: 1,
-                  ),
+                    SizedBox(height: 6.h),
+                    Row(
+                      children: [
+                        Image.asset(
+                          'assets/icons/giosinh.png',
+                          width: 20.w,
+                          color: Colors.white,
+                        ),
+                        SizedBox(width: 10.w),
+                        Text(
+                          _formatTimeRange(sheet.timeRange),
+                          style: TextStyle(
+                            fontSize: 16.sp,
+                            color: Colors.white,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                )
+              : Row(
+                  children: [
+                    Image.asset(
+                      'assets/icons/ngaysinh.png',
+                      width: 18.w,
+                      height: 18.w,
+                      color: Colors.white,
+                    ),
+                    SizedBox(width: 8.w),
+                    Flexible(
+                      child: Text(
+                        '${sheet.birthDate} (${sheet.calendarType})',
+                        style: TextStyle(
+                          fontSize: 15.sp,
+                          color: Colors.white,
+                          fontWeight: FontWeight.w500,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    SizedBox(width: 8.w),
+                    Icon(Icons.circle, color: Colors.white, size: 4.w),
+                    SizedBox(width: 8.w),
+                    Image.asset(
+                      'assets/icons/giosinh.png',
+                      width: 18.w,
+                      color: Colors.white,
+                    ),
+                    SizedBox(width: 6.w),
+                    Flexible(
+                      child: Text(
+                        _formatTimeRange(sheet.timeRange),
+                        style: TextStyle(
+                          fontSize: 15.sp,
+                          color: Colors.white,
+                          fontWeight: FontWeight.w500,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 1,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
             SizedBox(height: 12.h),
             Container(
               padding: EdgeInsets.all(5.w),
