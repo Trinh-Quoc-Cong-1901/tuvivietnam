@@ -1,4 +1,4 @@
-package com.example.tu_vi_dau_so
+package com.rvn.tuvidauso
 
 import io.flutter.embedding.android.FlutterActivity
 

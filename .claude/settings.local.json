@@ -8,7 +8,9 @@
       "Bash(cp:*)",
       "Bash(python3:*)",
       "Bash(sed:*)",
-      "Bash(open \"/Users/cong/StudioProjects/tu_vi_dau_so/ios/Runner.xcworkspace\")"
+      "Bash(open \"/Users/cong/StudioProjects/tu_vi_dau_so/ios/Runner.xcworkspace\")",
+      "Bash(mv:*)",
+      "Bash(rm:*)"
     ],
     "deny": []
   }
