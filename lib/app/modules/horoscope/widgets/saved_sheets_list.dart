@@ -9,13 +9,32 @@ class SavedSheetsList extends StatelessWidget {
   final List<HoroscopeSheet> sheets;
   final Color Function(HoroscopeGender) genderColor;
   final String Function(HoroscopeGender) genderLabel;
+  final Function(HoroscopeSheet)? onSheetTap;
 
   const SavedSheetsList({
     super.key,
     required this.sheets,
     required this.genderColor,
     required this.genderLabel,
+    this.onSheetTap,
   });
+
+  /// Format time range to add parentheses around time period
+  /// Example: "Dần 3h - 5h" -> "Dần (3h - 5h)"
+  String _formatTimeRange(String timeRange) {
+    // Check if timeRange contains time period (format: "Name XhXX - XhXX")
+    final RegExp timePattern = RegExp(r'^(.+?)\s+(\d+h\s*-\s*\d+h)$');
+    final match = timePattern.firstMatch(timeRange);
+
+    if (match != null) {
+      final hourName = match.group(1); // e.g., "Dần"
+      final timeSpan = match.group(2); // e.g., "3h - 5h"
+      return '$hourName ($timeSpan)';
+    }
+
+    // Return original if pattern doesn't match
+    return timeRange;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -28,22 +47,24 @@ class SavedSheetsList extends StatelessWidget {
         final backgroundClr = sheet.gender == HoroscopeGender.female
             ? const Color(0xFFFDF2FA)
             : const Color(0xFFECFDF3);
-        return Container(
-          width: double.infinity,
-          margin: EdgeInsets.only(bottom: 12.h),
-          padding: EdgeInsets.all(14.w),
-          decoration: BoxDecoration(
-            color: AppColors.white,
-            borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(color: AppColors.greyLight),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.04),
-                blurRadius: 10.r,
-                offset: Offset(0, 4.h),
-              ),
-            ],
-          ),
+        return GestureDetector(
+          onTap: onSheetTap != null ? () => onSheetTap!(sheet) : null,
+          child: Container(
+            width: double.infinity,
+            margin: EdgeInsets.only(bottom: 12.h),
+            padding: EdgeInsets.all(14.w),
+            decoration: BoxDecoration(
+              color: AppColors.white,
+              borderRadius: BorderRadius.circular(12.r),
+              border: Border.all(color: AppColors.greyLight),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.04),
+                  blurRadius: 10.r,
+                  offset: Offset(0, 4.h),
+                ),
+              ],
+            ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -81,7 +102,7 @@ class SavedSheetsList extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14.sp,
                   color: Color(0xFF434343),
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.w400,
                 ),
               ),
               Text(
@@ -89,7 +110,7 @@ class SavedSheetsList extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14.sp,
                   color: Color(0xFF434343),
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.w400,
                 ),
               ),
               SizedBox(height: 10.h),
@@ -118,18 +139,23 @@ class SavedSheetsList extends StatelessWidget {
                   color: Color(0xFF8C8C8C),
                 ),
                   SizedBox(width: 6.w),
-                  Text(
-                    sheet.timeRange,
-                    style: TextStyle(
-                      fontSize: 14.sp,
-                      color: Color(0xFF434343),
-                      fontWeight: FontWeight.w500,
+                  Flexible(
+                    child: Text(
+                      _formatTimeRange(sheet.timeRange),
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        color: Color(0xFF434343),
+                        fontWeight: FontWeight.w500,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 1,
                     ),
                   ),
                 ],
               ),
             ],
           ),
+        ),
         );
       }).toList(),
     );

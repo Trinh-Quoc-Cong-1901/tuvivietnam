@@ -15,64 +15,86 @@ class FullCalendarDialog extends StatelessWidget {
     required this.controller,
   });
 
+  /// Show the full calendar dialog
+  static void show(UtilitiesController controller) {
+    Get.dialog(
+      Stack(
+        children: [
+          // Transparent barrier that covers the entire screen
+          Positioned.fill(
+            child: GestureDetector(
+              onTap: () => Get.back(),
+              child: Container(
+                color: Colors.black.withValues(alpha: 0.5),
+              ),
+            ),
+          ),
+          // Dialog content
+          Center(
+            child: FullCalendarDialog(controller: controller),
+          ),
+        ],
+      ),
+      barrierDismissible: true,
+      barrierColor: Colors.transparent, // We handle the barrier ourselves
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      alignment: Alignment.center,
-      child: Center(
-        child: Container(
-          margin: EdgeInsets.symmetric(horizontal: 0.w), // Thêm margin 2 bên
-          child: Stack(
-            alignment: Alignment.topCenter,
-            children: [
-              // Main content
-              Container(
-                margin: EdgeInsets.only(top: 24.h),
-                decoration: BoxDecoration(
-                  color: AppColors.white,
-                  borderRadius: BorderRadius.circular(16.r),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.1),
-                      blurRadius: 8,
-                      offset: Offset(0, 2),
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: 20.w),
+      child: Material(
+        color: Colors.transparent,
+        child: Stack(
+          alignment: Alignment.topCenter,
+          children: [
+            // Main content
+            Container(
+              margin: EdgeInsets.only(top: 24.h),
+              decoration: BoxDecoration(
+                color: AppColors.white,
+                borderRadius: BorderRadius.circular(16.r),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.1),
+                    blurRadius: 8,
+                    offset: Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Padding(
+                padding: EdgeInsets.all(12.w), // Giảm padding để dialog nhỏ gọn hơn
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(height: 6.h),
+                    // Space for header
+                    SizedBox(height: 28.h),
+                    ProgressSectionWidget(
+                      controller: controller,
+                      textColor: AppColors.textPrimary,
+                      progressBackgroundColor: Color(0xFFF0F0F0),
                     ),
+                    SizedBox(height: 6.h),
+                    _buildCalendarHeader(),
+                    SizedBox(height: 6.h),
+                    _buildFullCalendarGrid(),
+                    SizedBox(height: 12.h),
+                    _buildPremiumButton(),
+                    SizedBox(height: 4.h),
                   ],
                 ),
-                child: Padding(
-                  padding: EdgeInsets.all(12.w), // Giảm padding để dialog nhỏ gọn hơn
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SizedBox(height: 6.h),
-                      // Space for header
-                      SizedBox(height: 28.h),
-                      ProgressSectionWidget(
-                        controller: controller,
-                        textColor: AppColors.textPrimary,
-                        progressBackgroundColor: Color(0xFFF0F0F0),
-                      ),
-                      SizedBox(height: 6.h),
-                      _buildCalendarHeader(),
-                      SizedBox(height: 6.h),
-                      _buildFullCalendarGrid(),
-                      SizedBox(height: 12.h),
-                      _buildPremiumButton(),
-                      SizedBox(height: 4.h),
-                    ],
-                  ),
-                ),
               ),
-              // Header positioned at the top
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                child: _buildDialogHeader(),
-              ),
-            ],
-          ),
+            ),
+            // Header positioned at the top
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: _buildDialogHeader(),
+            ),
+          ],
         ),
       ),
     );

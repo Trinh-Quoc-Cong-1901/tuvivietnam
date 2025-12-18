@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../controllers/utilities_controller.dart';
 import '../../../core/constants/app_colors.dart';
 import 'full_calendar_dialog.dart';
+import '../../../routes/app_pages.dart';
 
 /// Calendar Section Widget
 /// Widget hiển thị phần lịch với banner điểm danh
@@ -14,6 +15,20 @@ class CalendarSectionWidget extends StatelessWidget {
     super.key,
     required this.controller,
   });
+
+  /// Handle button tap - either attendance or premium upgrade
+  /// Xử lý tap button - hoặc điểm danh hoặc chuyển premium
+  void _handleButtonTap() {
+    final isAttendedToday = controller.isDateAttended(DateTime.now());
+
+    if (isAttendedToday) {
+      // Đã điểm danh, chuyển sang premium upgrade
+      Get.toNamed(Routes.PREMIUM_UPGRADE);
+    } else {
+      // Chưa điểm danh, thực hiện điểm danh
+      controller.markAttendanceForToday();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +74,7 @@ class CalendarSectionWidget extends StatelessWidget {
                         SizedBox(
                           width: 255.w,
                           child: GestureDetector(
-                            onTap: controller.markAttendanceForToday,
+                            onTap: _handleButtonTap,
                             child: Container(
                               padding: EdgeInsets.symmetric(vertical: 6.h),
                               decoration: BoxDecoration(
@@ -144,11 +159,7 @@ class CalendarSectionWidget extends StatelessWidget {
           right: 25.w,
           child: GestureDetector(
             onTap: () {
-              showDialog(
-                context: Get.context!,
-                barrierDismissible: true,
-                builder: (context) => FullCalendarDialog(controller: controller),
-              );
+              FullCalendarDialog.show(controller);
             },
             child: SizedBox(
               child: Image.asset(

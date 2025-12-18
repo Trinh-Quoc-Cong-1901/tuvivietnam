@@ -8,6 +8,9 @@ import '../widgets/tet_countdown_widget.dart';
 import '../widgets/horoscope_widget.dart';
 import '../widgets/calendar_section_widget.dart';
 import '../widgets/progress_section_widget.dart';
+import '../../../utils/lunar_service.dart';
+import '../../../routes/app_pages.dart';
+import '../../events_list/controllers/events_list_controller.dart';
 class UtilitiesView extends GetView<UtilitiesController> {
   const UtilitiesView({super.key});
   @override
@@ -139,6 +142,55 @@ class UtilitiesView extends GetView<UtilitiesController> {
       );
     });
   }
+
+  /// Get lunar date string from solar date
+  /// Lấy chuỗi ngày âm lịch từ ngày dương lịch
+  String _getLunarDateString(DateTime date) {
+    try {
+      final lunarDate = LunarService.getSolarToLunar(date);
+      return '${lunarDate.day.toString().padLeft(2, '0')}/${lunarDate.month.toString().padLeft(2, '0')} Âm lịch';
+    } catch (e) {
+      // If conversion fails, return empty string
+      return '';
+    }
+  }
+
+  /// Navigate to event countdown for specific event
+  /// Điều hướng đến màn hình đếm ngược cho sự kiện cụ thể
+  void _navigateToEventCountdown(dynamic upcomingEvent) {
+    try {
+      // Lấy EventsListController để tìm Event object tương ứng
+      final eventsListController = Get.find<EventsListController>();
+
+      // Tìm Event object trong allEvents dựa trên title và date
+      final matchedEvent = eventsListController.allEvents.firstWhereOrNull(
+        (event) =>
+          event.title == upcomingEvent.title &&
+          event.actualEventDate.day == upcomingEvent.date.day &&
+          event.actualEventDate.month == upcomingEvent.date.month &&
+          event.actualEventDate.year == upcomingEvent.date.year,
+      );
+
+      if (matchedEvent != null) {
+        // Navigate với Event object
+        Get.toNamed(Routes.EVENT_COUNTDOWN, arguments: matchedEvent);
+      } else {
+        // Nếu không tìm thấy, hiển thị thông báo
+        Get.snackbar(
+          'Lỗi',
+          'Không thể tìm thấy thông tin sự kiện',
+          snackPosition: SnackPosition.TOP,
+        );
+      }
+    } catch (e) {
+      Get.snackbar(
+        'Lỗi',
+        'Không thể mở đếm ngược sự kiện',
+        snackPosition: SnackPosition.TOP,
+      );
+    }
+  }
+
   /// Build upcoming events section
   Widget _buildUpcomingEventsSection() {
     return Container(
@@ -213,11 +265,12 @@ class UtilitiesView extends GetView<UtilitiesController> {
                   ];
                   final colorScheme = eventColorSchemes[index % eventColorSchemes.length];
 
-                  return Container(
-                    padding: EdgeInsets.all(12.w),
-
-                    child: Row(
-                      children: [
+                  return GestureDetector(
+                    onTap: () => _navigateToEventCountdown(event),
+                    child: Container(
+                      padding: EdgeInsets.all(12.w),
+                      child: Row(
+                        children: [
                         // Border màu bên trái với bo góc 4px chỉ ở trên và dưới bên trái
                         Container(
                           width: 4.w,
@@ -243,6 +296,8 @@ class UtilitiesView extends GetView<UtilitiesController> {
                                   fontWeight: FontWeight.w500,
                                   color: AppColors.textPrimary,
                                 ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                               SizedBox(height: 4.h),
                               Row(
@@ -298,6 +353,7 @@ class UtilitiesView extends GetView<UtilitiesController> {
                           ),
                         ),
                       ],
+                      ),
                     ),
                   );
                 }).toList(),

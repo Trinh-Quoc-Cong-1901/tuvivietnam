@@ -9,6 +9,7 @@ import '../../../core/widgets/pattern_background.dart';
 import '../controllers/horoscope_interpretation_controller.dart';
 import '../widgets/fortune_card.dart';
 import '../widgets/advice_card.dart';
+import '../widgets/horoscope_chart_icon.dart';
 
 class HoroscopeInterpretationView extends GetView<HoroscopeInterpretationController> {
   const HoroscopeInterpretationView({super.key});
@@ -39,9 +40,13 @@ class HoroscopeInterpretationView extends GetView<HoroscopeInterpretationControl
             fontSize: 20.sp,
             fontWeight: FontWeight.w700,
             color: Colors.white,
+            fontFamily: 'SVN-Gilroy',
           ),
         )),
         centerTitle: true,
+        actions: const [
+          HoroscopeChartIcon(),
+        ],
       ),
       body: ClipRect(
         child: Stack(
@@ -73,12 +78,8 @@ class HoroscopeInterpretationView extends GetView<HoroscopeInterpretationControl
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SizedBox(height: 20.h),
 
-                      // Overview button
-                      _buildOverviewButton(),
-
-                      SizedBox(height: 30.h),
+                    
 
                       // Nội Vận Section
                       _buildDestinySection(
@@ -211,6 +212,8 @@ class HoroscopeInterpretationView extends GetView<HoroscopeInterpretationControl
                   child: Image.asset(
                     palace.imagePath,
                     fit: BoxFit.cover,
+                    width: double.infinity,
+                    height: double.infinity,
                     errorBuilder: (context, error, stackTrace) {
                       return Container(
                         decoration: BoxDecoration(
@@ -249,24 +252,37 @@ class HoroscopeInterpretationView extends GetView<HoroscopeInterpretationControl
                 mainAxisAlignment: MainAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    palace.name,
-                    style: TextStyle(
-                      fontSize: 18.sp,
-                      fontWeight: FontWeight.w700,
-                      color: const Color(0xFF2E2E2E),
-                    ),
-                    textAlign: TextAlign.left,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          palace.name,
+                          style: TextStyle(
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black,
+                          ),
+                          textAlign: TextAlign.left,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      // Arrow icon
+                      Image.asset(
+                        'assets/icons/arrow-up-right.png',
+                        width: 12.w,
+                        color: const Color(0xFF181D27),
+                      ),
+                    ],
                   ),
                   SizedBox(height: 2.h),
                   Text(
                     palace.description,
                     style: TextStyle(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w500,
-                      color: const Color(0xFF666666),
+                      fontSize: 14.sp,
+                      color: const Color(0xFF262626),
                     ),
                     textAlign: TextAlign.left,
                     maxLines: 1,
@@ -281,67 +297,13 @@ class HoroscopeInterpretationView extends GetView<HoroscopeInterpretationControl
     );
   }
 
-  Widget _buildOverviewButton() {
-    return Container(
-      width: double.infinity,
-      height: 56.h,
-      decoration: BoxDecoration(
-        color: const Color(0xFFFEFBE8), // Light yellow background
-        borderRadius: BorderRadius.circular(24.r),
-        border: Border.all(
-          color: const Color(0xFFEAA907), // Golden border
-          width: 2.w,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: ElevatedButton(
-        onPressed: () => controller.navigateToPalaceDetail(
-          pageNumber: 1,
-          palaceName: 'Tổng quan',
-        ),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.transparent,
-          shadowColor: Colors.transparent,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(28.r),
-          ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.visibility,
-              size: 22.sp,
-              color: const Color(0xFF542C0D), // Brown color
-            ),
-            SizedBox(width: 8.w),
-            Text(
-              'Xem Tổng Quan',
-              style: TextStyle(
-                fontSize: 18.sp,
-                fontWeight: FontWeight.w600,
-                color: const Color(0xFF542C0D), // Brown color
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 
   Widget _buildBottomSections() {
     return Column(
       children: [
         // Top row: Đại vận và Tiểu vận
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: 2.w),
+          padding: EdgeInsets.symmetric(horizontal: 1.w),
           child: Row(
             children: [
               // Đại vận
