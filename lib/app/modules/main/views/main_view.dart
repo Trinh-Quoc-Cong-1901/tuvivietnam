@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../controllers/main_controller.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/utils/device_utils.dart';
 import '../../horoscope/views/horoscope_view.dart';
 import '../../compatibility/views/compatibility_view.dart';
 import '../../utilities/views/utilities_view.dart';
@@ -65,39 +66,55 @@ class MainView extends GetView<MainController> {
               Row(
                 children: [
                   Expanded(
-                    child: _buildNavItem(
-                      index: 0,
-                      iconPath: 'assets/icons/luangiai.png',
-                      activeIconPath: 'assets/icons/luangiaichon.png',
-                      label: 'Luận giải',
-                      isActive: currentIndex == 0,
+                    child: GestureDetector(
+                      onTap: () => controller.changeTabIndex(0),
+                      behavior: HitTestBehavior.opaque,
+                      child: _buildNavItem(
+                        index: 0,
+                        iconPath: 'assets/icons/luangiai.png',
+                        activeIconPath: 'assets/icons/luangiaichon.png',
+                        label: 'Luận giải',
+                        isActive: currentIndex == 0,
+                      ),
                     ),
                   ),
                   Expanded(
-                    child: _buildNavItem(
-                      index: 1,
-                      iconPath: 'assets/icons/tuonghop.png',
-                      activeIconPath: 'assets/icons/tuonghopchon.png',
-                      label: 'Tương hợp',
-                      isActive: currentIndex == 1,
+                    child: GestureDetector(
+                      onTap: () => controller.changeTabIndex(1),
+                      behavior: HitTestBehavior.opaque,
+                      child: _buildNavItem(
+                        index: 1,
+                        iconPath: 'assets/icons/tuonghop.png',
+                        activeIconPath: 'assets/icons/tuonghopchon.png',
+                        label: 'Tương hợp',
+                        isActive: currentIndex == 1,
+                      ),
                     ),
                   ),
                   Expanded(
-                    child: _buildNavItem(
-                      index: 2,
-                      iconPath: 'assets/icons/tienich.png',
-                      activeIconPath: 'assets/icons/tienichchon.png',
-                      label: 'Tiện ích',
-                      isActive: currentIndex == 2,
+                    child: GestureDetector(
+                      onTap: () => controller.changeTabIndex(2),
+                      behavior: HitTestBehavior.opaque,
+                      child: _buildNavItem(
+                        index: 2,
+                        iconPath: 'assets/icons/tienich.png',
+                        activeIconPath: 'assets/icons/tienichchon.png',
+                        label: 'Tiện ích',
+                        isActive: currentIndex == 2,
+                      ),
                     ),
                   ),
                   Expanded(
-                    child: _buildNavItem(
-                      index: 3,
-                      iconPath: 'assets/icons/canhan.png',
-                      activeIconPath: 'assets/icons/canhanchon.png',
-                      label: 'Cá nhân',
-                      isActive: currentIndex == 3,
+                    child: GestureDetector(
+                      onTap: () => controller.changeTabIndex(3),
+                      behavior: HitTestBehavior.opaque,
+                      child: _buildNavItem(
+                        index: 3,
+                        iconPath: 'assets/icons/canhan.png',
+                        activeIconPath: 'assets/icons/canhanchon.png',
+                        label: 'Cá nhân',
+                        isActive: currentIndex == 3,
+                      ),
                     ),
                   ),
                 ],
@@ -149,36 +166,35 @@ class MainView extends GetView<MainController> {
     required String label,
     required bool isActive,
   }) {
-    return GestureDetector(
-      onTap: () => controller.changeTabIndex(index),
-      child: Container(
-        padding: EdgeInsets.symmetric(vertical: 8.h),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(vertical: DeviceUtils.isIPad ? 5.h : 8.h),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 200),
               child: Image.asset(
                 isActive ? activeIconPath : iconPath,
                 key: ValueKey(isActive ? 'active_$index' : 'inactive_$index'),
-                width: 24.w,
-                height: 24.w,
+                width: DeviceUtils.isIPad ? 20.w : 24.w,
+                height: DeviceUtils.isIPad ? 20.w : 24.w,
                 fit: BoxFit.contain,
                 errorBuilder: (context, error, stackTrace) {
                   return Icon(
                     Icons.error_outline,
-                    size: 24.sp,
+                    size: DeviceUtils.isIPad ? 20.sp : 24.sp,
                     color: isActive ? AppColors.primary : Colors.grey,
                   );
                 },
               ),
             ),
-            SizedBox(height: 4.h),
+            SizedBox(height: DeviceUtils.isIPad ? 2.h : 4.h),
             AnimatedDefaultTextStyle(
               duration: const Duration(milliseconds: 200),
               curve: Curves.easeInOut,
               style: TextStyle(
-                fontSize: 14.sp,
+                fontSize: DeviceUtils.isIPad ? 10.sp : 14.sp,
                 fontWeight: isActive ? FontWeight.w600 : FontWeight.normal,
                 color: isActive ? AppColors.primary : Colors.grey,
               ),
@@ -186,7 +202,6 @@ class MainView extends GetView<MainController> {
             ),
           ],
         ),
-      ),
-    );
+      );
   }
 }
