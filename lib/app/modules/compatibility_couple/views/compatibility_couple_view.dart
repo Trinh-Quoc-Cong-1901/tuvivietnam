@@ -4,7 +4,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/widgets/pattern_background.dart';
+import '../../../core/widgets/custom_back_button.dart';
 import '../controllers/compatibility_couple_controller.dart';
+import '../widgets/couple_person_content.dart';
 
 class CompatibilityCoupleResultView
     extends GetView<CompatibilityCoupleController> {
@@ -15,36 +17,61 @@ class CompatibilityCoupleResultView
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.primary,
-      body: Stack(
-        children: [
-          // 1. Background Layers
-          PatternBackground.utilities(),
-          PatternBackground.utilitiesCircle(),
+    print('🏗️ CompatibilityCoupleResultView build() - checking controller...');
 
-          // 2. Main Content
-          SafeArea(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    // Ensure controller is available
+    if (!Get.isRegistered<CompatibilityCoupleController>()) {
+      print('⚠️ Controller not registered, initializing...');
+      Get.put(CompatibilityCoupleController());
+    }
+
+    return Scaffold(
+      body: Container(
+        color: AppColors.primary,
+        child: RefreshIndicator(
+          onRefresh: controller.refreshData,
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            child: Stack(
               children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: EdgeInsets.symmetric(horizontal: 16.w),
-                    physics: const ClampingScrollPhysics(),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SizedBox(height: 24.h),
-                        _buildHeader(),
-                        SizedBox(height: 20.h),
-                        _buildCoupleProfileCard(),
-                        SizedBox(height: 80.h),
-                      ],
-                    ),
+                // Background layers
+                PatternBackground.utilities(),
+                PatternBackground.utilitiesCircle(),
+
+                // Foreground content
+                SafeArea(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(height: 16.h),
+                      _buildHeader(),
+                      SizedBox(height: 20.h),
+                      _buildCoupleProfileCard(),
+                      SizedBox(height: 80.h),
+                    ],
                   ),
                 ),
               ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader() {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
+      child: Row(
+        children: [
+          TransparentBackButton(onTap: Get.back),
+          SizedBox(width: 12.w),
+          Text(
+            'Tương hợp cặp đôi',
+            style: TextStyle(
+              fontSize: 24.sp,
+              color: AppColors.white,
+              fontWeight: FontWeight.bold,
             ),
           ),
         ],
@@ -52,32 +79,22 @@ class CompatibilityCoupleResultView
     );
   }
 
-  Widget _buildHeader() {
-    return Text(
-      'Tương hợp cặp đôi',
-      style: TextStyle(
-        fontSize: 24.sp,
-        color: AppColors.white,
-        fontWeight: FontWeight.bold,
-      ),
-    );
-  }
-
   Widget _buildCoupleProfileCard() {
-    return Container(
-      padding: EdgeInsets.all(16.w),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.primary, width: 2.w),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
+      child: Container(
+        padding: EdgeInsets.all(16.w),
+        decoration: BoxDecoration(
+          color: AppColors.white,
+          borderRadius: BorderRadius.circular(16.r),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.black.withOpacity(0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -102,7 +119,7 @@ class CompatibilityCoupleResultView
                     vertical: 6.h,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withOpacity(0.1),
+                    color: Color(0xFFEEF4FF),
                     borderRadius: BorderRadius.circular(18.r),
                   ),
                   child: Row(
@@ -110,14 +127,14 @@ class CompatibilityCoupleResultView
                       Icon(
                         Icons.add,
                         size: 20.sp,
-                        color: AppColors.primaryDark,
+                        color: Color(0xFF2D31A6),
                       ),
                       Text(
-                        ' Thêm',
+                        'Thêm',
                         style: TextStyle(
                           fontSize: 16.sp,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.primaryDark,
+                          color: Color(0xFF2D31A6),
                         ),
                       ),
                     ],
@@ -128,165 +145,120 @@ class CompatibilityCoupleResultView
           ),
           SizedBox(height: 16.h),
 
-          Container(
-            padding: EdgeInsets.all(12.w),
-            decoration: BoxDecoration(
-              color: AppColors.greyLight,
-              borderRadius: BorderRadius.circular(12.r),
-              border: Border.all(color: AppColors.white, width: 1.w),
-            ),
-            child: Column(
-              children: [
-                Obx(
-                  () => _buildPersonContent(
-                    controller.personOne.value,
-                    isMe: true,
-                  ),
-                ),
-
-                Center(
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Container(
-                        height: 1.h,
-                        color: _dividerColor,
-                        margin: EdgeInsets.symmetric(horizontal: 0),
-                      ),
-
-                      Padding(
-                        padding: EdgeInsets.symmetric(vertical: 10.h),
-                        child: Image.asset(
-                          'assets/icons/traitim.png',
-                          width: 30.sp,
-                          height: 30.sp,
-                          color: _heartColor,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                Obx(
-                  () => _buildPersonContent(
-                    controller.personTwo.value,
-                    isMe: false,
-                  ),
-                ),
-              ],
+          // Display all couples in the list
+          Obx(
+            () => Column(
+              children: controller.couplesList.isEmpty
+                  ? [_buildEmptyState()]
+                  : controller.couplesList.asMap().entries.map((entry) {
+                      final int index = entry.key;
+                      final coupleData = entry.value;
+                      return Column(
+                        children: [
+                          _buildSingleCoupleCard(coupleData, index),
+                          if (index < controller.couplesList.length - 1)
+                            SizedBox(height: 18.h),
+                        ],
+                      );
+                    }).toList(),
             ),
           ),
         ],
       ),
+      ),
     );
   }
 
-  Widget _buildPersonContent(CouplePerson person, {required bool isMe}) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  Widget _buildSingleCoupleCard(CoupleData coupleData, int index) {
+    return GestureDetector(
+      onTap: () => Get.toNamed('/compatibility-result'),
+      child: Container(
+        padding: EdgeInsets.all(12.w),
+        decoration: BoxDecoration(
+          color: Color(0xFFFAFAFA),
+          borderRadius: BorderRadius.circular(12.r),
+          border: Border.all(color: Color(0xFF8098F9), width: 1.w),
+        ),
+        child: Column(
           children: [
-            Text(
-              isMe ? 'Lá số của tôi' : 'Lá số đối phương',
-              style: TextStyle(
-                fontSize: 16.sp,
-                fontWeight: FontWeight.w500,
-                color: AppColors.textBlue,
+            CouplePersonContent(
+              person: coupleData.personOne,
+              isMe: true,
+              controller: controller,
+            ),
+
+            Center(
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Container(
+                    height: 1.h,
+                    color: _dividerColor,
+                    margin: EdgeInsets.symmetric(horizontal: 0),
+                  ),
+
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: 10.h),
+                    child: Text(
+                      '💞',
+                      style: TextStyle(
+                        fontSize: 28.sp,
+                        color: _heartColor,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-            _buildGenderTag(person.gender),
-          ],
-        ),
-        SizedBox(height: 8.h),
 
-        Text(
-          person.name,
-          style: TextStyle(
-            fontSize: 18.sp,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textBlack,
-          ),
-        ),
-        SizedBox(height: 12.h),
-
-        Text(
-          'Cung mệnh: ${person.destiny}',
-          style: TextStyle(fontSize: 16.sp, color: AppColors.textPrimary),
-        ),
-        SizedBox(height: 8.h),
-        Text(
-          'Cung thân: ${person.cungThan}',
-          style: TextStyle(fontSize: 16.sp, color: AppColors.textPrimary),
-        ),
-        SizedBox(height: 12.h),
-
-        Row(
-          children: [
-            Image.asset(
-              'assets/icons/ngaysinh.png',
-              width: 18.sp,
-              height: 18.sp,
-              color: AppColors.grey,
-            ),
-            SizedBox(width: 6.w),
-            Text(
-              '${person.birthDate}(${person.calendarType})',
-              style: TextStyle(fontSize: 16.sp, color: AppColors.textPrimary),
-            ),
-
-            SizedBox(width: 12.w),
-
-            Image.asset(
-              'assets/icons/giosinh.png',
-              width: 18.sp,
-              height: 18.sp,
-              color: AppColors.grey,
-            ),
-            SizedBox(width: 6.w),
-            Text(
-              person.timeRange,
-              style: TextStyle(fontSize: 16.sp, color: AppColors.textPrimary),
+            CouplePersonContent(
+              person: coupleData.personTwo,
+              isMe: false,
+              controller: controller,
             ),
           ],
         ),
-      ],
+      ),
     );
   }
 
-  Widget _buildGenderTag(CoupleGender gender) {
-    final tagColor = controller.getGenderColor(gender);
-    final bgColor = controller.getBackgroundColor(gender);
-    final borderColor = controller.getBorderColor(gender);
-
+  Widget _buildEmptyState() {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 3.h),
+      padding: EdgeInsets.all(24.w),
       decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(color: borderColor, width: 1.5),
+        color: Color(0xFFF9F9F9),
+        borderRadius: BorderRadius.circular(12.r),
+        border: Border.all(color: Color(0xFFE0E0E0), width: 1.w),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+      child: Column(
         children: [
-          Container(
-            width: 6.r,
-            height: 6.r,
-            decoration: BoxDecoration(color: tagColor, shape: BoxShape.circle),
+          Icon(
+            Icons.favorite_border,
+            size: 48.sp,
+            color: Color(0xFFB0B0B0),
           ),
-          SizedBox(width: 4.w),
-
+          SizedBox(height: 12.h),
           Text(
-            controller.getGenderLabel(gender),
+            'Chưa có lá số cặp đôi nào',
+            style: TextStyle(
+              fontSize: 16.sp,
+              color: Color(0xFF666666),
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          SizedBox(height: 8.h),
+          Text(
+            'Nhấn "Thêm" để tạo lá số cặp đôi đầu tiên',
             style: TextStyle(
               fontSize: 14.sp,
-              fontWeight: FontWeight.bold,
-              color: tagColor,
+              color: Color(0xFF999999),
             ),
+            textAlign: TextAlign.center,
           ),
         ],
       ),
     );
   }
+
+
 }

@@ -1,6 +1,5 @@
 import 'package:get/get.dart';
 import '../../horoscope_palace_detail/controllers/horoscope_palace_detail_controller.dart';
-import '../../horoscope/controllers/horoscope_controller.dart';
 
 class HoroscopeInterpretationController extends GetxController {
   // Data from previous screen
@@ -70,41 +69,7 @@ class HoroscopeInterpretationController extends GetxController {
     });
   }
 
-  void handleBackNavigation() async {
-    // If coming from horoscope or horoscope_detail, use simple back navigation
-    if (source.value == 'horoscope' || source.value == 'horoscope_detail') {
-      Get.back();
-      return;
-    }
-
-    // If coming from horoscope_create (first time user), navigate to horoscope tab
-    if (source.value == 'horoscope_create') {
-      try {
-        // Set the active horoscope based on current data
-        if (horoscopeData.value != null || name.value.isNotEmpty) {
-          if (Get.isRegistered<HoroscopeController>()) {
-            final horoscopeController = Get.find<HoroscopeController>();
-
-            if (horoscopeData.value != null) {
-              // Use horoscope data if available
-              await horoscopeController.setActiveHoroscopeByData(horoscopeData.value!);
-            } else if (name.value.isNotEmpty) {
-              // Otherwise use name to find and set active horoscope
-              horoscopeController.setActiveHoroscopeByName(name.value);
-            }
-          }
-        }
-      } catch (e) {
-        print('⚠️ Error setting active horoscope before navigation: $e');
-      }
-
-      // Navigate to main screen with horoscope tab selected
-      print('🚀 Navigating to horoscope tab after creating first horoscope');
-      Get.offAllNamed('/main', arguments: {'initialTab': 0});
-      return;
-    }
-
-    // For other sources, use simple back navigation as fallback
+  void handleBackNavigation() {
     Get.back();
   }
 }

@@ -321,18 +321,23 @@ class ProfileDetailsFields extends StatelessWidget {
                         : null,
                     child: YearDropdown(
                       selectedYear: controller.selectedViewYear.value,
-                      enabled: controller.isEditing.value,
+                      enabled:
+                          controller.isEditing.value &&
+                          controller.isViewYearEditable,
                       showHeader: false,
                       isFocused:
                           controller.focusedField.value == 'viewYear' &&
                           controller.isEditing.value,
                       onTap: () {
-                        if (controller.isEditing.value) {
+                        if (controller.isEditing.value &&
+                            controller.isViewYearEditable) {
                           controller.setFocusedField('viewYear');
                         }
                       },
                       onChanged: (String? year) {
-                        if (controller.isEditing.value && year != null) {
+                        if (controller.isEditing.value &&
+                            controller.isViewYearEditable &&
+                            year != null) {
                           controller.updateViewYear(year);
                         }
                       },

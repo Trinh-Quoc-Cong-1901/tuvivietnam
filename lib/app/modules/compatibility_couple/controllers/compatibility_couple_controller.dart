@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../core/constants/app_colors.dart';
+import '../../../core/models/birth_hour.dart';
+import '../../../core/services/compatibility_couple_storage_service.dart';
+import '../../../core/models/horoscope_api_models.dart';
 
 enum CoupleGender { male, female }
 
@@ -25,26 +28,180 @@ class CouplePerson {
   });
 }
 
-class CompatibilityCoupleController extends GetxController {
-  final Rx<CouplePerson> personOne = const CouplePerson(
-    name: 'Nguyễn Thùy Trang',
-    destiny: 'Thiên Lương',
-    cungThan: 'Mệnh',
-    birthDate: '03/06/2002',
-    calendarType: 'DL',
-    timeRange: 'Tý (23h-1h)',
-    gender: CoupleGender.female,
-  ).obs;
+class CoupleData {
+  final CouplePerson personOne;
+  final CouplePerson personTwo;
+  final String id;
 
-  final Rx<CouplePerson> personTwo = const CouplePerson(
-    name: 'Lê Anh Tuấn',
-    destiny: 'Thiên Cơ',
-    cungThan: 'Thiên Di',
-    birthDate: '07/09/2000',
-    calendarType: 'DL',
-    timeRange: 'Mão (7h-9h)',
-    gender: CoupleGender.male,
-  ).obs;
+  const CoupleData({
+    required this.personOne,
+    required this.personTwo,
+    required this.id,
+  });
+}
+
+class CompatibilityCoupleController extends GetxController {
+  final CompatibilityCoupleStorageService _storageService =
+      CompatibilityCoupleStorageService.instance;
+
+  // Danh sách các cặp đôi
+  final RxList<CoupleData> couplesList = <CoupleData>[].obs;
+
+  // Compatibility với code cũ - hiển thị cặp đầu tiên hoặc default data
+  Rx<CouplePerson> get personOne => (couplesList.isNotEmpty
+          ? couplesList.first.personOne
+          : const CouplePerson(
+              name: 'Nguyễn Thùy Trang',
+              destiny: 'Thiên Lương',
+              cungThan: 'Mệnh',
+              birthDate: '03/06/2002',
+              calendarType: 'DL',
+              timeRange: 'Tý (23h-1h)',
+              gender: CoupleGender.female,
+            ))
+      .obs;
+
+  Rx<CouplePerson> get personTwo => (couplesList.isNotEmpty
+          ? couplesList.first.personTwo
+          : const CouplePerson(
+              name: 'Lê Anh Tuấn',
+              destiny: 'Thiên Cơ',
+              cungThan: 'Thiên Di',
+              birthDate: '07/09/2000',
+              calendarType: 'DL',
+              timeRange: 'Mão (7h-9h)',
+              gender: CoupleGender.male,
+            ))
+      .obs;
+
+  @override
+  void onInit() {
+    super.onInit();
+    _loadFromStorage();
+  }
+
+  Future<void> _loadFromStorage() async {
+    try {
+      final savedList = await _storageService.loadCouplesList();
+      if (savedList.isNotEmpty) {
+        couplesList.value = savedList
+            .map((saved) => CoupleData(
+                  personOne: _toCouplePerson(saved.personOne),
+                  personTwo: _toCouplePerson(saved.personTwo),
+                  id: DateTime.now().millisecondsSinceEpoch.toString(),
+                ))
+            .toList();
+      } else {
+        // Backward compatibility - load old single couple data
+        final saved = await _storageService.loadCoupleData();
+        if (saved != null) {
+          final coupleData = CoupleData(
+            personOne: _toCouplePerson(saved.personOne),
+            personTwo: _toCouplePerson(saved.personTwo),
+            id: DateTime.now().millisecondsSinceEpoch.toString(),
+          );
+          couplesList.add(coupleData);
+          // Save to new format
+          await _saveCouplesListToStorage();
+        }
+      }
+    } catch (e) {
+      print('❌ Error loading couple data: $e');
+    }
+  }
+
+  Future<void> applySavedCoupleData(SavedCoupleData data) async {
+    final newCouple = CoupleData(
+      personOne: _toCouplePerson(data.personOne),
+      personTwo: _toCouplePerson(data.personTwo),
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+    );
+    couplesList.add(newCouple);
+    await _saveCouplesListToStorage();
+  }
+
+  Future<void> _saveCouplesListToStorage() async {
+    try {
+      final savedDataList = couplesList
+          .map((couple) => SavedCoupleData(
+                personOne: _toSavedCouplePerson(couple.personOne),
+                personTwo: _toSavedCouplePerson(couple.personTwo),
+              ))
+          .toList();
+      await _storageService.saveCouplesList(savedDataList);
+    } catch (e) {
+      print('❌ Error saving couples list: $e');
+    }
+  }
+
+  SavedCouplePerson _toSavedCouplePerson(CouplePerson person) {
+    return SavedCouplePerson(
+      name: person.name,
+      destiny: person.destiny,
+      cungThan: person.cungThan,
+      birthDate: _parseDate(person.birthDate),
+      isLunar: person.calendarType == 'AL',
+      birthHour: person.timeRange,
+      gender: person.gender == CoupleGender.female ? 'Nữ' : 'Nam',
+    );
+  }
+
+  DateTime _parseDate(String dateStr) {
+    try {
+      final parts = dateStr.split('/');
+      if (parts.length == 3) {
+        final day = int.parse(parts[0]);
+        final month = int.parse(parts[1]);
+        final year = int.parse(parts[2]);
+        return DateTime(year, month, day);
+      }
+    } catch (e) {
+      print('❌ Error parsing date: $dateStr');
+    }
+    return DateTime.now();
+  }
+
+  Future<void> removeCoupleAt(int index) async {
+    if (index >= 0 && index < couplesList.length) {
+      couplesList.removeAt(index);
+      await _saveCouplesListToStorage();
+    }
+  }
+
+  CouplePerson _toCouplePerson(SavedCouplePerson data) {
+    final hour = BirthHour.findByName(data.birthHour);
+    final timeRange = hour != null ? hour.name : data.birthHour;
+
+    // Try to extract destiny and cung thân from horoscope data first
+    final destinyInfo = _extractDestinyInfo(data.horoscopeData);
+    final extractedDestiny = destinyInfo['destiny'];
+    final extractedCungThan = destinyInfo['cungThan'];
+
+    // Use extracted values if available, otherwise fallback to saved values or default
+    String finalDestiny = extractedDestiny ??
+                         (data.destiny.isNotEmpty && data.destiny != 'Chưa xác định' ? data.destiny : 'Chưa xác định');
+    String finalCungThan = extractedCungThan ??
+                          (data.cungThan.isNotEmpty && data.cungThan != 'Chưa xác định' ? data.cungThan : 'Chưa xác định');
+
+    print('🔮 [COUPLE] ${data.name}: Extracted destiny=$extractedDestiny, cungThan=$extractedCungThan');
+
+    return CouplePerson(
+      name: data.name,
+      destiny: finalDestiny,
+      cungThan: finalCungThan,
+      birthDate: _formatDate(data.birthDate),
+      calendarType: data.isLunar ? 'AL' : 'DL',
+      timeRange: timeRange,
+      gender: data.gender == 'Nữ' ? CoupleGender.female : CoupleGender.male,
+    );
+  }
+
+  String _formatDate(DateTime date) {
+    final day = date.day.toString().padLeft(2, '0');
+    final month = date.month.toString().padLeft(2, '0');
+    final year = date.year.toString();
+    return '$day/$month/$year';
+  }
 
   Color getGenderColor(CoupleGender gender) {
     return gender == CoupleGender.female
@@ -66,6 +223,143 @@ class CompatibilityCoupleController extends GetxController {
 
   String getGenderLabel(CoupleGender gender) {
     return gender == CoupleGender.female ? 'Nữ' : 'Nam';
+  }
+
+  /// Extract destiny and cung thân information from horoscope data
+  Map<String, String?> _extractDestinyInfo(HoroscopeData? horoscopeData) {
+    if (horoscopeData == null) {
+      return {'destiny': null, 'cungThan': null};
+    }
+
+    String? destiny;
+    String? cungThan;
+
+    // Try to extract from horoscopeDetails
+    if (horoscopeData.horoscopeDetails != null) {
+      final palaces = _findPalacesInApiData(horoscopeData.horoscopeDetails!);
+
+      if (palaces != null) {
+        destiny = _extractCungMenhFromPalaces(palaces);
+        cungThan = _extractCungThanFromPalaces(palaces);
+      }
+    }
+
+    return {
+      'destiny': destiny,
+      'cungThan': cungThan,
+    };
+  }
+
+  /// Helper method to find palaces data in API response
+  Map<String, dynamic>? _findPalacesInApiData(Map<String, dynamic> data) {
+    try {
+      // Strategy 1: Direct palaces key
+      if (data.containsKey('palaces') && data['palaces'] is Map<String, dynamic>) {
+        return data['palaces'] as Map<String, dynamic>;
+      }
+
+      // Strategy 2: Nested in laso_details
+      if (data.containsKey('laso_details') && data['laso_details'] is Map<String, dynamic>) {
+        final lasoDetails = data['laso_details'] as Map<String, dynamic>;
+        if (lasoDetails.containsKey('palaces') && lasoDetails['palaces'] is Map<String, dynamic>) {
+          return lasoDetails['palaces'] as Map<String, dynamic>;
+        }
+      }
+
+      // Strategy 3: Nested in data.laso_details
+      if (data.containsKey('data') && data['data'] is Map<String, dynamic>) {
+        final innerData = data['data'] as Map<String, dynamic>;
+        if (innerData.containsKey('laso_details') && innerData['laso_details'] is Map<String, dynamic>) {
+          final lasoDetails = innerData['laso_details'] as Map<String, dynamic>;
+          if (lasoDetails.containsKey('palaces') && lasoDetails['palaces'] is Map<String, dynamic>) {
+            return lasoDetails['palaces'] as Map<String, dynamic>;
+          }
+        }
+      }
+
+      return null;
+    } catch (e) {
+      print('⚠️ [FIND PALACES] Error finding palaces: $e');
+      return null;
+    }
+  }
+
+  /// Extract Cung Mệnh from palaces data
+  String? _extractCungMenhFromPalaces(Map<String, dynamic> palaces) {
+    try {
+      // Find palace with MỆNH function
+      for (String key in palaces.keys) {
+        final palaceInfo = palaces[key];
+        if (palaceInfo is! Map<String, dynamic>) continue;
+
+        final cungChucNang = palaceInfo['cung_chuc_nang']?.toString() ?? '';
+
+        // Check if this palace has MỆNH function
+        if (cungChucNang.contains('MỆNH')) {
+          // Get first main star name
+          final starName = _extractMainStarFromPalace(palaceInfo);
+          if (starName.isNotEmpty) {
+            return starName;
+          }
+          return 'Vô chính diệu';
+        }
+      }
+      return 'Vô chính diệu';
+    } catch (e) {
+      print('❌ [EXTRACT MỆNH] Error: $e');
+      return 'Vô chính diệu';
+    }
+  }
+
+  /// Extract Cung Thân from palaces data
+  String? _extractCungThanFromPalaces(Map<String, dynamic> palaces) {
+    try {
+      // Find palace with (THÂN) indicator
+      for (String key in palaces.keys) {
+        final palaceInfo = palaces[key];
+        if (palaceInfo is! Map<String, dynamic>) continue;
+
+        final cungChucNang = palaceInfo['cung_chuc_nang']?.toString() ?? '';
+
+        // Check if this palace has (THÂN) indicator
+        if (cungChucNang.contains('(THÂN)')) {
+          // Extract palace name by removing (THÂN)
+          String palaceName = cungChucNang.replaceAll('(THÂN)', '').trim();
+          if (palaceName.isNotEmpty) {
+            return palaceName;
+          }
+        }
+      }
+      return 'Mệnh';
+    } catch (e) {
+      print('❌ [EXTRACT THÂN] Error: $e');
+      return 'Mệnh';
+    }
+  }
+
+  /// Helper method to extract main star name from palace info
+  String _extractMainStarFromPalace(Map<String, dynamic> palaceInfo) {
+    try {
+      final chinhTinh = palaceInfo['chinh_tinh'];
+      if (chinhTinh is List && chinhTinh.isNotEmpty) {
+        final firstStar = chinhTinh[0];
+        if (firstStar is Map<String, dynamic>) {
+          final starName = firstStar['name']?.toString() ?? '';
+          return starName.trim();
+        } else if (firstStar is String) {
+          return firstStar.trim();
+        }
+      }
+      return '';
+    } catch (e) {
+      print('⚠️ [EXTRACT STAR] Error extracting main star: $e');
+      return '';
+    }
+  }
+
+  /// Refresh data to apply new extraction logic
+  Future<void> refreshData() async {
+    await _loadFromStorage();
   }
 
   void navigateToAddProfile() {

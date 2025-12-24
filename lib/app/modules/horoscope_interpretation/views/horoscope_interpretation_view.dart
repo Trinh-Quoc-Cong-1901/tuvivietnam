@@ -10,6 +10,8 @@ import '../controllers/horoscope_interpretation_controller.dart';
 import '../widgets/fortune_card.dart';
 import '../widgets/advice_card.dart';
 import '../widgets/horoscope_chart_icon.dart';
+import '../widgets/palace_card.dart';
+import '../models/palace_info.dart';
 
 class HoroscopeInterpretationView extends GetView<HoroscopeInterpretationController> {
   const HoroscopeInterpretationView({super.key});
@@ -72,8 +74,8 @@ class HoroscopeInterpretationView extends GetView<HoroscopeInterpretationControl
                   padding: EdgeInsets.only(
                     left: 20.w,
                     right: 20.w,
-                    top: 20.w,
-                    bottom: 20.w + MediaQuery.of(context).padding.bottom,
+                    top: 24.w,
+                    bottom: 24.w + MediaQuery.of(context).padding.bottom,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -155,145 +157,20 @@ class HoroscopeInterpretationView extends GetView<HoroscopeInterpretationControl
           padding: EdgeInsets.zero,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2,
-            crossAxisSpacing: 12.w,
-            mainAxisSpacing: 12.h,
-            childAspectRatio: 1.1,
+            crossAxisSpacing: 16.w,
+            mainAxisSpacing: 16.h,
+            childAspectRatio: 1.12,
           ),
           itemCount: palaces.length,
           itemBuilder: (context, index) {
             final palace = palaces[index];
-            return _buildPalaceCard(palace);
+            return PalaceCard(
+              palace: palace,
+              onTap: () => _navigateToPalaceDetail(palace),
+            );
           },
         ),
       ],
-    );
-  }
-
-  Widget _buildPalaceCard(PalaceInfo palace) {
-    return GestureDetector(
-      onTap: () => _navigateToPalaceDetail(palace),
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16.r),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.1),
-              blurRadius: 8,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Column(
-          children: [
-            // Image section
-            Expanded(
-              child: Container(
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      palace.backgroundColor,
-                      palace.backgroundColor.withValues(alpha: 0.7),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(16.r),
-                    topRight: Radius.circular(16.r),
-                  ),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(16.r),
-                    topRight: Radius.circular(16.r),
-                  ),
-                  child: Image.asset(
-                    palace.imagePath,
-                    fit: BoxFit.cover,
-                    width: double.infinity,
-                    height: double.infinity,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Container(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              palace.backgroundColor,
-                              palace.backgroundColor.withValues(alpha: 0.7),
-                            ],
-                          ),
-                        ),
-                        child: Center(
-                          child: Icon(
-                            Icons.image,
-                            size: 40.sp,
-                            color: Colors.grey[400],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ),
-            ),
-
-            // Text section
-            Container(
-              width: double.infinity,
-              constraints: BoxConstraints(
-                minHeight: 50.h,
-              ),
-              padding: EdgeInsets.all(8.w),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          palace.name,
-                          style: TextStyle(
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.black,
-                          ),
-                          textAlign: TextAlign.left,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      // Arrow icon
-                      Image.asset(
-                        'assets/icons/arrow-up-right.png',
-                        width: 12.w,
-                        color: const Color(0xFF181D27),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 2.h),
-                  Text(
-                    palace.description,
-                    style: TextStyle(
-                      fontSize: 14.sp,
-                      color: const Color(0xFF262626),
-                    ),
-                    textAlign: TextAlign.left,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 
@@ -460,18 +337,4 @@ class HoroscopeInterpretationView extends GetView<HoroscopeInterpretationControl
       ),
     ];
   }
-}
-
-class PalaceInfo {
-  final String name;
-  final String description;
-  final String imagePath;
-  final Color backgroundColor;
-
-  PalaceInfo({
-    required this.name,
-    required this.description,
-    required this.imagePath,
-    required this.backgroundColor,
-  });
 }

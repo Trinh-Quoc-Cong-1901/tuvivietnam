@@ -8,6 +8,8 @@ import '../modules/compatibility_card/bindings/compatibility_card_binding.dart';
 import '../modules/compatibility_card/views/compatibility_card_view.dart';
 import '../modules/compatibility_couple/bindings/compatibility_couple_binding.dart';
 import '../modules/compatibility_couple/views/compatibility_couple_view.dart';
+import '../modules/compatibility_partner/bindings/compatibility_partner_binding.dart';
+import '../modules/compatibility_partner/views/compatibility_partner_view.dart';
 import '../modules/compatibility_create/bindings/compatibility_create_binding.dart';
 import '../modules/compatibility_create/views/compatibility_create_view.dart';
 import '../modules/compatibility_result/bindings/compatibility_result_bindings.dart';
@@ -123,6 +125,11 @@ class AppPages {
       name: _Paths.COMPATIBILITY_COUPLE,
       page: () => const CompatibilityCoupleResultView(),
       binding: CompatibilityCoupleBinding(),
+    ),
+    GetPage(
+      name: _Paths.COMPATIBILITY_PARTNER,
+      page: () => const CompatibilityPartnerResultView(),
+      binding: CompatibilityPartnerBinding(),
     ),
     GetPage(
       name: _Paths.COMPATIBILITY_CREATE,

@@ -7,6 +7,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/services/storage_service.dart';
 import '../../../core/controllers/premium_controller.dart';
 import '../../../core/widgets/custom_back_button.dart';
+import '../../../core/widgets/premium_locked_content.dart';
 import '../../../routes/app_pages.dart';
 import '../controllers/horoscope_palace_detail_controller.dart';
 import '../widgets/palace_card.dart';
@@ -300,7 +301,10 @@ class HoroscopePalaceDetailView extends GetView<HoroscopePalaceDetailController>
   Widget _buildSuccessContent() {
     // Check if content should be locked for free users
     if (_shouldShowLockedContent) {
-      return _buildLockedContent();
+      return PremiumLockedContent(
+        previewText: _getPreviewText(),
+        onUpgradeTap: _navigateToPremium,
+      );
     }
 
     return Text(
@@ -314,117 +318,6 @@ class HoroscopePalaceDetailView extends GetView<HoroscopePalaceDetailController>
     );
   }
 
-  /// Build locked content for premium features
-  Widget _buildLockedContent() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Preview text with ellipsis
-        Text(
-          _getPreviewText(),
-          style: TextStyle(
-            fontSize: 16.sp,
-            color: const Color(0xFF2E2E2E),
-            height: 1.6,
-            fontFamily: 'SVN-Gilroy',
-          ),
-        ),
-
-        // Premium upgrade container
-        Container(
-          width: double.infinity,
-          padding: EdgeInsets.all(20.w),
-          child: Column(
-            children: [
-              // Crown icon
-              SizedBox(
-                child: Center(
-                  child: Transform.rotate(
-                    angle: -0.2, // Rotate slightly to make it straighter
-                    child: Image.asset(
-                      'assets/images/vohan.png',
-                      width: 92.w,
-                    ),
-                  ),
-                ),
-              ),
-              Text(
-                'Gói Premium',
-                style: TextStyle(
-                  fontSize: 24.sp,
-                  fontWeight: FontWeight.w700,
-                  color: const Color(0xFF2D3282),
-                  fontFamily: 'SVN-Gilroy',
-                ),
-              ),
-
-              SizedBox(height: 8.h),
-
-              Text(
-                'Nâng cấp tài khoản lên Premium để xem nội dung chi tiết các cung và xem thêm tiểu vận, đại vận, lời khuyên cho bạn.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 18.sp,
-                  fontWeight: FontWeight.w400,
-                  color: const Color(0xFF434343),
-                  fontFamily: 'SVN-Gilroy',
-                ),
-              ),
-
-              SizedBox(height: 20.h),
-
-              Container(
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      Color(0xFFF5E2AE),
-                      Color(0xFFFFFAEE),
-                      Color(0xFFDBC896),
-                      Color(0xFFFFFBF0),
-                      Color(0xFFF5E2AE),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(23.r),
-                ),
-                padding: EdgeInsets.all(2.w), // Border width
-                child: Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF6172F3),
-                    borderRadius: BorderRadius.circular(22.r), // Inner radius = outer - border
-                  ),
-                  child: Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      onTap: _navigateToPremium,
-                      borderRadius: BorderRadius.circular(22.r),
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(vertical: 12.h),
-                        child: Center(
-                          child: Text(
-                            'ĐĂNG KÝ NGAY',
-                            style: TextStyle(
-                              fontSize: 16.sp,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
-                              fontFamily: 'SVN-Gilroy',
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
 
   /// Get preview text based on current page
   String _getPreviewText() {

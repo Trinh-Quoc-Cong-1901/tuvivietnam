@@ -36,4 +36,6 @@ abstract class FormControllerInterface {
     // Default implementation for optional focused field tracking
     focusedField.value = field;
   }
+
+  bool get isViewYearEditable => true;
 }

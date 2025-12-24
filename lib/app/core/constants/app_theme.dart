@@ -14,6 +14,9 @@ class AppTheme {
       useMaterial3: true,
       brightness: Brightness.light,
 
+      // Default font family
+      fontFamily: 'SF Pro',
+
       // Primary colors
       primaryColor: AppColors.primary,
 
@@ -211,6 +214,10 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
+
+      // Default font family
+      fontFamily: 'SF Pro',
+
       primaryColor: AppColors.primary,
 
       colorScheme: const ColorScheme.dark(

@@ -47,6 +47,9 @@ class ProfileDetailsController extends GetxController implements FormControllerI
   String get selectedGenderDisplay => selectedGender.value;
 
   @override
+  bool get isViewYearEditable => true;
+
+  @override
   BirthHour? get selectedBirthHour => _selectedBirthHour.value;
 
   @override

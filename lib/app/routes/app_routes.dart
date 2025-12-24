@@ -20,6 +20,7 @@ abstract class Routes {
   static const PROFILE_DETAILS = _Paths.PROFILE_DETAILS;
   static const COMPATIBILITY_CREATE = _Paths.COMPATIBILITY_CREATE;
   static const COMPATIBILITY_COUPLE = _Paths.COMPATIBILITY_COUPLE;
+  static const COMPATIBILITY_PARTNER = _Paths.COMPATIBILITY_PARTNER;
   static const COMPATIBILITY_RESULT = _Paths.COMPATIBILITY_RESULT;
   static const COMPATIBILITY_OVERVIEW = _Paths.COMPATIBILITY_OVERVIEW;
   static const COMPATIBILITY_DETAIL = _Paths.COMPATIBILITY_DETAIL;
@@ -44,6 +45,7 @@ abstract class _Paths {
   static const PROFILE_DETAILS = '/profile-details';
   static const COMPATIBILITY_CREATE = '/compatibility-create';
   static const COMPATIBILITY_COUPLE = '/compatibility-couple';
+  static const COMPATIBILITY_PARTNER = '/compatibility-partner';
   static const COMPATIBILITY_RESULT = '/compatibility-result';
   static const COMPATIBILITY_OVERVIEW = '/compatibility-overview';
   static const COMPATIBILITY_DETAIL = '/compatibility-detail';

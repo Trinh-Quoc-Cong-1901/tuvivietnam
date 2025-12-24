@@ -60,6 +60,9 @@ class HoroscopeCreateController extends GetxController implements FormController
   RxString get selectedViewYear => viewYear;
 
   @override
+  bool get isViewYearEditable => true;
+
+  @override
   BirthHour? get selectedBirthHour => BirthHour.findByName(birthTime.value);
 
   bool get isFormValid =>

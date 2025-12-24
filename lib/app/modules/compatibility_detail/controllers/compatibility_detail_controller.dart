@@ -5,7 +5,6 @@ class CompatibilityDetailController extends GetxController {
   var isDropdownOpen = false.obs;
 
   final List<String> sections = [
-    'Tổng quan',
     'Tình cảm & duyên phận',
     'Phong cách làm việc',
     'Sự nghiệp & tài chính',
@@ -20,7 +19,17 @@ class CompatibilityDetailController extends GetxController {
     super.onInit();
     final args = Get.arguments;
     if (args != null && args['initialIndex'] != null) {
-      currentIndex.value = args['initialIndex'];
+      // Adjust index because we removed "Tổng quan" (was index 0)
+      // Now: index 1 from overview -> 0 in detail, index 2 -> 1, etc.
+      int receivedIndex = args['initialIndex'] as int;
+      currentIndex.value = receivedIndex - 1;
+
+      // Ensure the index is within valid range
+      if (currentIndex.value < 0) {
+        currentIndex.value = 0;
+      } else if (currentIndex.value >= sections.length) {
+        currentIndex.value = sections.length - 1;
+      }
     }
   }
 
@@ -43,15 +52,5 @@ class CompatibilityDetailController extends GetxController {
 
   void toggleDropdown() {
     isDropdownOpen.value = !isDropdownOpen.value;
-  }
-
-  @override
-  void onReady() {
-    super.onReady();
-  }
-
-  @override
-  void onClose() {
-    super.onClose();
   }
 }

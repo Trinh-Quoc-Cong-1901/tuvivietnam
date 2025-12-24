@@ -56,22 +56,26 @@ class CompatibilityCreateView extends GetView<CompatibilityCreateController> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Tạo lá số tử vi',
+                Obx(() => Text(
+                  controller.compatibilityType.value == CompatibilityType.couple
+                      ? 'Tương hợp cặp đôi'
+                      : 'Tương hợp đối tác',
                   style: TextStyle(
                     fontSize: 24.sp,
                     color: AppColors.white,
                     fontWeight: FontWeight.w700,
                   ),
-                ),
-                Text(
-                  'Nhập thông tin ngày sinh và họ tên\nđể tạo lá số tử vi của bạn',
+                )),
+                Obx(() => Text(
+                  controller.compatibilityType.value == CompatibilityType.couple
+                      ? 'Nhập thông tin của bản thân và đối phương'
+                      : 'Nhập thông tin của bản thân và đối tác',
                   style: TextStyle(
                     fontSize: 18.sp,
                     color: Colors.white.withValues(alpha: 0.9),
                     height: 1.4,
                   ),
-                ),
+                )),
               ],
             ),
           ),
@@ -85,7 +89,9 @@ class CompatibilityCreateView extends GetView<CompatibilityCreateController> {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.white,
-        borderRadius: BorderRadius.circular(18.r),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(18.r),
+        ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.06),
@@ -101,7 +107,9 @@ class CompatibilityCreateView extends GetView<CompatibilityCreateController> {
             () => ProfileDetailsFields(
               controller: controller,
               nameLabel: controller.isFinalStep
-                  ? 'Tên của đối phương'
+                  ? (controller.compatibilityType.value == CompatibilityType.couple
+                      ? 'Tên của đối phương'
+                      : 'Tên của đối tác')
                   : 'Tên của tôi',
             ),
           ),
@@ -125,7 +133,7 @@ class CompatibilityCreateView extends GetView<CompatibilityCreateController> {
                   onPressed: controller.backStep,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.greyLight,
-                    foregroundColor: Colors.black87,
+                    foregroundColor: Colors.black,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16.r),
@@ -143,26 +151,48 @@ class CompatibilityCreateView extends GetView<CompatibilityCreateController> {
               SizedBox(width: 12.w),
               Expanded(
                 child: ElevatedButton(
-                  onPressed: controller.canCreate.value
+                  onPressed: controller.canCreate.value && !controller.isCreatingCompatibility.value
                       ? controller.createCompatibility
                       : null,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: controller.canCreate.value
+                    backgroundColor: controller.canCreate.value && !controller.isCreatingCompatibility.value
                         ? AppColors.primary
                         : AppColors.greyLight,
                     foregroundColor: Colors.white,
-                    elevation: controller.canCreate.value ? 4 : 0,
+                    elevation: controller.canCreate.value && !controller.isCreatingCompatibility.value ? 4 : 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16.r),
                     ),
                   ),
-                  child: Text(
-                    'Tạo bộ lá số',
-                    style: TextStyle(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+                  child: controller.isCreatingCompatibility.value
+                      ? Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            SizedBox(
+                              width: 18.sp,
+                              height: 18.sp,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.w,
+                                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                              ),
+                            ),
+                            SizedBox(width: 8.w),
+                            Text(
+                              'Đang tạo lá số...',
+                              style: TextStyle(
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        )
+                      : Text(
+                          'Tạo Bộ Lá Số',
+                          style: TextStyle(
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                 ),
               ),
             ],

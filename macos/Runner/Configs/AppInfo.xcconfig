@@ -8,7 +8,7 @@
 PRODUCT_NAME = tu_vi_dau_so
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.example.tuViDauSo
+PRODUCT_BUNDLE_IDENTIFIER = com.rvn.tuvidauso
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2025 com.example. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2025 com.rvn. All rights reserved.

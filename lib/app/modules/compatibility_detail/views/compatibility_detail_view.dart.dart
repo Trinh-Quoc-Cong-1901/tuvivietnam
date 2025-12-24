@@ -5,6 +5,8 @@ import 'package:get/get.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/widgets/custom_back_button.dart';
 import '../../../core/widgets/pattern_background.dart';
+import '../../../core/widgets/premium_locked_content.dart';
+import '../../../routes/app_pages.dart';
 import '../../compatibility_card/views/compatibility_card_view.dart';
 import '../controllers/compatibility_detail_controller.dart';
 
@@ -136,7 +138,7 @@ class CompatibilityDetailView extends GetView<CompatibilityDetailController> {
   Widget _buildHeader() {
     return Container(
       color: Colors.transparent,
-      padding: EdgeInsets.fromLTRB(20.w, 40.h, 20.w, 15.h),
+      padding: EdgeInsets.only(left: 16.w, top: 8.h, bottom: 8.h),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -185,91 +187,25 @@ class CompatibilityDetailView extends GetView<CompatibilityDetailController> {
           ),
         ),
         SizedBox(height: 16.h),
-        Text(
-          'Bạn sinh năm Kỷ Tỵ (1989), mệnh Đại Lâm Mộc, thuộc Âm Nam, an mệnh tại Tý, cục Thủy Nhị Cục. Mệnh Mộc sinh Thủy Cục, nên cuộc đời bạn có....',
-          style: TextStyle(fontSize: 15.sp, color: Colors.black87, height: 1.5),
+        PremiumLockedContent(
+          previewText: 'Bạn sinh năm Kỷ Tỵ (1989), mệnh Đại Lâm Mộc, thuộc Âm Nam, an mệnh tại Tý, cục Thủy Nhị Cục. Mệnh Mộc sinh Thủy Cục, nên cuộc đời bạn có....',
+          onUpgradeTap: _onUpgradeTap,
+          description: 'Nâng cấp Premium để luận giải nghiệp duyên cặp đôi: xác định là phúc duyên hay nghiệp nợ, mức độ gắn bó qua đại vận, xu hướng đồng hành hay phân ly về hậu vận, cùng chìa khóa hóa giải để bền lâu.',
+          iconAsset: 'assets/icons/premium.png',
         ),
-        SizedBox(height: 10.h),
-        _buildPremiumSection(),
       ],
     );
   }
 
-  Widget _buildPremiumSection() {
-    return Column(
-      children: [
-        Image.asset('assets/icons/premium.png', width: 100.w, height: 100.h),
-        Text(
-          'Gói Premium',
-          style: TextStyle(
-            fontSize: 20.sp,
-            fontWeight: FontWeight.bold,
-            color: const Color(0XFF2D3282),
-          ),
-        ),
-        SizedBox(height: 2.h),
-        Text(
-          'Nâng cấp tài khoản lên Premium để xem nội dung chi tiết các cung và xem thêm tiêu văn, đại vận, lời khuyên cho bạn.',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 14.sp,
-            color: const Color(0XFF434343),
-            height: 1.4,
-          ),
-        ),
-        SizedBox(height: 10.h),
-        Container(
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Color(0xFFF5E2AE),
-                Color(0xFFFFFAEE),
-                Color(0xFFDBC896),
-                Color(0xFFFFFBF0),
-                Color(0xFFF5E2AE),
-              ],
-              stops: [0.0281, 0.3062, 0.5989, 0.8525, 1.0428],
-            ),
-            borderRadius: BorderRadius.circular(24.r),
-          ),
-          padding: EdgeInsets.all(2.w),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(22.r),
-            ),
-            child: ElevatedButton(
-              onPressed: () {
-                Get.snackbar('Thông báo', 'Chức năng đăng ký Premium');
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0XFF6172F3),
-                padding: EdgeInsets.symmetric(
-                  vertical: 14.h,
-                  horizontal: 100.w,
-                ),
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(22.r),
-                ),
-              ),
-              child: Center(
-                child: Text(
-                  'ĐĂNG KÝ NGAY',
-                  style: TextStyle(
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
+  void _onUpgradeTap() {
+    try {
+      Get.toNamed(Routes.PREMIUM_UPGRADE, arguments: {
+        'source': 'compatibility_detail'
+      });
+    } catch (e) {
+      debugPrint('❌ Navigation to premium upgrade failed: $e');
+      Get.snackbar('Lỗi', 'Không thể mở màn hình nâng cấp Premium');
+    }
   }
 
   Widget _buildNavigationBar() {

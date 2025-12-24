@@ -698,8 +698,42 @@ class HoroscopeDetailController extends GetxController {
     }
   }
 
-  /// Navigate back to result view
-  void navigateBackToResult() {
+  /// Navigate back with smart logic based on source
+  void navigateBackToResult() async {
+    // If coming from horoscope or horoscope_detail, use simple back navigation
+    if (source.value == 'horoscope' || source.value == 'horoscope_detail') {
+      Get.back();
+      return;
+    }
+
+    // If coming from horoscope_create (first time user), navigate to horoscope tab
+    if (source.value == 'horoscope_create') {
+      try {
+        // Set the active horoscope based on current data
+        if (horoscopeData.value.isNotEmpty || name.value.isNotEmpty) {
+          if (Get.isRegistered<HoroscopeController>()) {
+            final horoscopeController = Get.find<HoroscopeController>();
+
+            if (horoscopeData.value.isNotEmpty) {
+              // Use horoscope data if available
+              await horoscopeController.setActiveHoroscopeByData(horoscopeData.value);
+            } else if (name.value.isNotEmpty) {
+              // Otherwise use name to find and set active horoscope
+              horoscopeController.setActiveHoroscopeByName(name.value);
+            }
+          }
+        }
+      } catch (e) {
+        debugPrint('⚠️ Error setting active horoscope before navigation: $e');
+      }
+
+      // Navigate to main screen with horoscope tab selected
+      debugPrint('🚀 Navigating to horoscope tab after creating first horoscope');
+      Get.offAllNamed('/main', arguments: {'initialTab': 0});
+      return;
+    }
+
+    // For other sources, use simple back navigation as fallback
     Get.back();
   }
 
@@ -848,7 +882,7 @@ class HoroscopeDetailController extends GetxController {
         message += ' - $birthHourValue';
       }
 
-      message += '\nTừ ứng dụng Tư Vi Việt Nam';
+      message += '\nTừ ứng dụng Tư Vi Đại Cát';
 
       Uint8List? imageBytes;
 

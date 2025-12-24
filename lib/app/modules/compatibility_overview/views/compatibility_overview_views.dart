@@ -6,6 +6,9 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/widgets/custom_back_button.dart';
 import '../../../core/widgets/pattern_background.dart';
 import '../controllers/compatibility_overview_controllers.dart';
+import '../../horoscope_interpretation/models/palace_info.dart';
+import '../../horoscope_interpretation/widgets/palace_card.dart';
+import '../../horoscope_interpretation/widgets/advice_card.dart';
 
 class CompatibilityOverviewView
     extends GetView<CompatibilityOverviewController> {
@@ -59,7 +62,7 @@ class CompatibilityOverviewView
   Widget _buildHeader() {
     return Container(
       color: Colors.transparent,
-      padding: EdgeInsets.fromLTRB(20.w, 40.h, 20.w, 15.h),
+      padding: EdgeInsets.fromLTRB(18.w, 12.h, 12.w, 18.h),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -67,7 +70,7 @@ class CompatibilityOverviewView
           Text(
             'Tổng Quan',
             style: TextStyle(
-              fontSize: 24.sp,
+              fontSize: 22.sp,
               color: Colors.white,
               fontWeight: FontWeight.bold,
             ),
@@ -129,179 +132,31 @@ class CompatibilityOverviewView
         crossAxisCount: 2,
         crossAxisSpacing: 16.w,
         mainAxisSpacing: 16.h,
-        childAspectRatio: 0.8,
+        childAspectRatio: 0.79,
       ),
       itemCount: categories.length,
       itemBuilder: (context, index) {
-        return _buildCategoryCard(
-          categories[index]['image'] as String,
-          categories[index]['title'] as String,
-          categories[index]['subtitle'] as String,
-          categories[index]['index'] as int,
+        final palace = PalaceInfo(
+          name: categories[index]['title'] as String,
+          description: categories[index]['subtitle'] as String,
+          imagePath: categories[index]['image'] as String,
+          backgroundColor: AppColors.primary,
+        );
+        return PalaceCard(
+          palace: palace,
+          onTap: () =>
+              controller.navigateToDetail(categories[index]['index'] as int),
+          showFullText: true,
         );
       },
     );
   }
 
-  Widget _buildCategoryCard(
-    String imagePath,
-    String title,
-    String subtitle,
-    int sectionIndex,
-  ) {
-    return GestureDetector(
-      onTap: () => controller.navigateToDetail(sectionIndex),
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16.r),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.08),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              height: 80.h,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(14.r),
-                  topRight: Radius.circular(14.r),
-                ),
-                image: DecorationImage(
-                  image: AssetImage(imagePath),
-                  fit: BoxFit.cover,
-                ),
-              ),
-            ),
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.all(10.w),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            title,
-                            style: TextStyle(
-                              fontSize: 16.sp,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.black87,
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        SizedBox(width: 8.w),
-                        Image.asset(
-                          'assets/icons/onright.png',
-                          width: 15.w,
-                          height: 15.h,
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 4.h),
-                    Text(
-                      subtitle,
-                      style: TextStyle(
-                        fontSize: 12.sp,
-                        color: AppColors.textNeutral,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _buildAdviceSection() {
-    return GestureDetector(
+    return AdviceCard(
+      title: 'Lời khuyên',
+      subtitle: '"Những lời khuyên giúp hai bạn hiểu nhau hơn và giữ được sự hòa hợp."',
       onTap: () => controller.navigateToDetail(7),
-      child: Container(
-        width: double.infinity,
-        padding: EdgeInsets.all(20.w),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [AppColors.textBlue, AppColors.onboardingTitle],
-            stops: [0.6, 1.0],
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-          ),
-          borderRadius: BorderRadius.circular(20.r),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Image.asset(
-              'assets/icons/loikhuyen.png',
-              width: 60.w,
-              height: 60.h,
-            ),
-            SizedBox(width: 16.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Lời khuyên',
-                    style: TextStyle(
-                      fontSize: 22.sp,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
-                  SizedBox(height: 2.h),
-                  Text(
-                    '"Những lời khuyên giúp hai bạn hiểu nhau hơn và giữ được sự hòa hợp."',
-                    style: TextStyle(
-                      fontSize: 16.sp,
-                      color: Colors.white,
-                      height: 1.4,
-                    ),
-                  ),
-                  SizedBox(height: 10.h),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 24.w,
-                        vertical: 6.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.backgroundYellow300,
-                        borderRadius: BorderRadius.circular(20.r),
-                        border: Border.all(color: AppColors.white, width: 2.w),
-                      ),
-                      child: Text(
-                        'Xem ngay',
-                        style: TextStyle(
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textBlack,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
