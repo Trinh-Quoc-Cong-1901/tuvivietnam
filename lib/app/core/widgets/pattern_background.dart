@@ -59,7 +59,7 @@ class PatternBackground extends StatelessWidget {
   static Widget utilities() {
     return PatternBackground(
       top: 68.h,
-      left: -600.w,
+      left: -600.w, 
       right: -600.w,
       height: 820.h,
     );

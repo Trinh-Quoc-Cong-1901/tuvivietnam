@@ -5,8 +5,11 @@ import '../../../core/services/compatibility_partner_storage_service.dart';
 
 class CompatibilityResultController extends GetxController {
   RxInt selectedTab = 0.obs;
-  final scrollController = ScrollController();
+  late ScrollController scrollController;
   final RxBool showScrollToTop = false.obs;
+  int? _selectedIndex;
+  String? _lastArgsType;
+  int? get selectedIndex => _selectedIndex;
 
   // Couple data
   final Rx<SavedCoupleData?> coupleData = Rx<SavedCoupleData?>(null);
@@ -24,17 +27,21 @@ class CompatibilityResultController extends GetxController {
   // Computed getters for horoscope images
   String? get person1ImageUrl {
     if (compatibilityType.value == 'couple') {
-      return coupleData.value?.personOne.imageUrl;
+      return coupleData.value?.personOne.imageUrl ??
+          coupleData.value?.personOne.horoscopeData?.imageUrl;
     } else {
-      return partnerData.value?.personOne.imageUrl;
+      return partnerData.value?.personOne.imageUrl ??
+          partnerData.value?.personOne.horoscopeData?.imageUrl;
     }
   }
 
   String? get person2ImageUrl {
     if (compatibilityType.value == 'couple') {
-      return coupleData.value?.personTwo.imageUrl;
+      return coupleData.value?.personTwo.imageUrl ??
+          coupleData.value?.personTwo.horoscopeData?.imageUrl;
     } else {
-      return partnerData.value?.personTwo.imageUrl;
+      return partnerData.value?.personTwo.imageUrl ??
+          partnerData.value?.personTwo.horoscopeData?.imageUrl;
     }
   }
 
@@ -51,7 +58,9 @@ class CompatibilityResultController extends GetxController {
   }
 
   void _onScroll() {
-    showScrollToTop.value = scrollController.offset > 200;
+    if (scrollController.hasClients) {
+      showScrollToTop.value = scrollController.offset > 200;
+    }
   }
 
   void changeTab(int index) {
@@ -59,60 +68,94 @@ class CompatibilityResultController extends GetxController {
   }
 
   void overviewCompatibility() {
-    Get.toNamed('/compatibility-overview');
+    Get.toNamed(
+      '/compatibility-overview',
+      arguments: {
+        'type': compatibilityType.value,
+        'index': selectedIndex,
+      },
+    );
   }
 
   /// Smart back navigation - phân biệt 2 trường hợp bằng cách khác
   void smartBackNavigation() {
-    final targetRoute = compatibilityType.value == 'couple'
-        ? '/compatibility-couple'
-        : '/compatibility-partner';
-
-    // Kiểm tra có thể pop 2 lần không (tức là có đủ 2 route trước đó)
-    if (Navigator.of(Get.context!).canPop()) {
-      Get.back(); // result → create
-
-      if (Navigator.of(Get.context!).canPop()) {
-        Get.back(); // create → previous
-
-        // Kiểm tra xem route hiện tại có phải target route không
-        if (Get.currentRoute == targetRoute) {
-          // TRƯỜNG HỢP 2: Đã back về target route thành công
-          return;
-        } else {
-          // TRƯỜNG HỢP 1: Back về compatibility, cần navigate đến target route
-          Get.toNamed(targetRoute);
-        }
-      } else {
-        // Chỉ có 1 route, dùng offAllNamed
-        Get.offAllNamed(targetRoute);
+    final targetRoute = '/compatibility-couple';
+    final targetArgs = compatibilityType.value == 'partner'
+        ? {'type': 'partner'}
+        : {'type': 'couple'};
+    var foundTarget = false;
+    Get.until((route) {
+      if (route.settings.name == targetRoute) {
+        foundTarget = true;
+        return true;
       }
-    } else {
-      // Không thể pop, dùng offAllNamed
-      Get.offAllNamed(targetRoute);
+      return false;
+    });
+    if (!foundTarget) {
+      Get.toNamed(targetRoute, arguments: targetArgs);
     }
   }
 
 
   void scrollToTop() {
-    scrollController.animateTo(
-      0,
-      duration: const Duration(milliseconds: 600),
-      curve: Curves.easeInOut,
-    );
+    if (scrollController.hasClients) {
+      scrollController.animateTo(
+        0,
+        duration: const Duration(milliseconds: 600),
+        curve: Curves.easeInOut,
+      );
+    }
   }
 
   /// Load compatibility data from storage based on type
   Future<void> loadCompatibilityData() async {
     try {
       if (compatibilityType.value == 'couple') {
-        final data = await _coupleStorageService.loadCoupleData();
-        coupleData.value = data;
-        print('📊 Loaded couple data: ${data?.personOne.name} + ${data?.personTwo.name}');
+        final list = await _coupleStorageService.loadCouplesList();
+        if (_selectedIndex != null &&
+            _selectedIndex! >= 0 &&
+            _selectedIndex! < list.length) {
+          final data = list[_selectedIndex!];
+          coupleData.value = data;
+          print(
+            '📊 Loaded couple data by index $_selectedIndex: ${data.personOne.name} + ${data.personTwo.name}',
+          );
+        } else if (list.isNotEmpty) {
+          final data = list.last;
+          coupleData.value = data;
+          print(
+            '📊 Loaded latest couple data: ${data.personOne.name} + ${data.personTwo.name}',
+          );
+        } else {
+          final data = await _coupleStorageService.loadCoupleData();
+          coupleData.value = data;
+          print(
+            '📊 Loaded single couple data: ${data?.personOne.name} + ${data?.personTwo.name}',
+          );
+        }
       } else {
-        final data = await _partnerStorageService.loadPartnerData();
-        partnerData.value = data;
-        print('📊 Loaded partner data: ${data?.personOne.name} + ${data?.personTwo.name}');
+        final list = await _partnerStorageService.loadPartnersList();
+        if (_selectedIndex != null &&
+            _selectedIndex! >= 0 &&
+            _selectedIndex! < list.length) {
+          final data = list[_selectedIndex!];
+          partnerData.value = data;
+          print(
+            '📊 Loaded partner data by index $_selectedIndex: ${data.personOne.name} + ${data.personTwo.name}',
+          );
+        } else if (list.isNotEmpty) {
+          final data = list.last;
+          partnerData.value = data;
+          print(
+            '📊 Loaded latest partner data: ${data.personOne.name} + ${data.personTwo.name}',
+          );
+        } else {
+          final data = await _partnerStorageService.loadPartnerData();
+          partnerData.value = data;
+          print(
+            '📊 Loaded single partner data: ${data?.personOne.name} + ${data?.personTwo.name}',
+          );
+        }
       }
       print('🖼️ Person 1 image: ${person1ImageUrl}');
       print('🖼️ Person 2 image: ${person2ImageUrl}');
@@ -124,20 +167,38 @@ class CompatibilityResultController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    scrollController = ScrollController();
     scrollController.addListener(_onScroll);
+  }
 
-    // Check for compatibility type from arguments
+  @override
+  void onReady() {
+    super.onReady();
+    syncFromArgs();
+  }
+
+  void syncFromArgs() {
     final args = Get.arguments as Map<String, dynamic>?;
-    if (args?['type'] == 'partner') {
-      compatibilityType.value = 'partner';
-    }
+    final nextType = args?['type'] == 'partner' ? 'partner' : 'couple';
+    final dynamic rawIndex = args?['index'];
+    final int? nextIndex = rawIndex is int ? rawIndex : null;
 
-    loadCompatibilityData();
+    final shouldReload =
+        _lastArgsType != nextType || _selectedIndex != nextIndex;
+    _lastArgsType = nextType;
+    _selectedIndex = nextIndex;
+    compatibilityType.value = nextType;
+
+    if (shouldReload) {
+      loadCompatibilityData();
+    }
   }
 
   @override
   void onClose() {
-    scrollController.removeListener(_onScroll);
+    if (scrollController.hasClients) {
+      scrollController.removeListener(_onScroll);
+    }
     scrollController.dispose();
     super.onClose();
   }

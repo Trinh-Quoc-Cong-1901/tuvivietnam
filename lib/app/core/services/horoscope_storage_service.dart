@@ -17,6 +17,8 @@ class SavedHoroscopeItem {
   final String? cungThan;
   final DateTime createdAt;
   final Map<String, dynamic>? horoscopeData; // Dữ liệu chi tiết lá số từ API
+  final String? imageUrl;
+  final String? localImagePath;
 
   const SavedHoroscopeItem({
     required this.id,
@@ -32,6 +34,8 @@ class SavedHoroscopeItem {
     this.cungThan,
     required this.createdAt,
     this.horoscopeData,
+    this.imageUrl,
+    this.localImagePath,
   });
 
   /// Convert to JSON for storage
@@ -50,6 +54,8 @@ class SavedHoroscopeItem {
       'cungThan': cungThan,
       'createdAt': createdAt.toIso8601String(),
       'horoscopeData': horoscopeData,
+      if (imageUrl != null) 'imageUrl': imageUrl,
+      if (localImagePath != null) 'localImagePath': localImagePath,
     };
   }
 
@@ -69,6 +75,8 @@ class SavedHoroscopeItem {
       cungThan: json['cungThan'],
       createdAt: DateTime.tryParse(json['createdAt'] ?? '') ?? DateTime.now(),
       horoscopeData: json['horoscopeData'],
+      imageUrl: json['imageUrl'],
+      localImagePath: json['localImagePath'],
     );
   }
 
@@ -87,6 +95,8 @@ class SavedHoroscopeItem {
     String? cungThan,
     DateTime? createdAt,
     Map<String, dynamic>? horoscopeData,
+    String? imageUrl,
+    String? localImagePath,
   }) {
     return SavedHoroscopeItem(
       id: id ?? this.id,
@@ -102,6 +112,8 @@ class SavedHoroscopeItem {
       cungThan: cungThan ?? this.cungThan,
       createdAt: createdAt ?? this.createdAt,
       horoscopeData: horoscopeData ?? this.horoscopeData,
+      imageUrl: imageUrl ?? this.imageUrl,
+      localImagePath: localImagePath ?? this.localImagePath,
     );
   }
 }

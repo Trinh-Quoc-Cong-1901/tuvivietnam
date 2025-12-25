@@ -156,7 +156,15 @@ class CompatibilityDetailView extends GetView<CompatibilityDetailController> {
           GestureDetector(
             onTap: () {
               Get.dialog(
-                const CompatibilityCardView(),
+                CompatibilityCardView(
+                  primaryImageUrl: controller.person1ImageUrl.value.isNotEmpty
+                      ? controller.person1ImageUrl.value
+                      : null,
+                  secondaryImageUrl: controller.person2ImageUrl.value.isNotEmpty
+                      ? controller.person2ImageUrl.value
+                      : null,
+                  isPartner: controller.compatibilityType.value == 'partner',
+                ),
                 barrierColor: Colors.black.withOpacity(0.92),
                 barrierDismissible: true,
               );
@@ -188,7 +196,7 @@ class CompatibilityDetailView extends GetView<CompatibilityDetailController> {
         ),
         SizedBox(height: 16.h),
         PremiumLockedContent(
-          previewText: 'Bạn sinh năm Kỷ Tỵ (1989), mệnh Đại Lâm Mộc, thuộc Âm Nam, an mệnh tại Tý, cục Thủy Nhị Cục. Mệnh Mộc sinh Thủy Cục, nên cuộc đời bạn có....',
+          previewText: _getPreviewText(),
           onUpgradeTap: _onUpgradeTap,
           description: 'Nâng cấp Premium để luận giải nghiệp duyên cặp đôi: xác định là phúc duyên hay nghiệp nợ, mức độ gắn bó qua đại vận, xu hướng đồng hành hay phân ly về hậu vận, cùng chìa khóa hóa giải để bền lâu.',
           iconAsset: 'assets/icons/premium.png',
@@ -313,5 +321,38 @@ class CompatibilityDetailView extends GetView<CompatibilityDetailController> {
         ),
       ),
     );
+  }
+
+  String _getPreviewText() {
+    final isPartner = controller.compatibilityType.value == 'partner';
+    final index = controller.currentIndex.value;
+
+    if (isPartner) {
+      const partnerTexts = [
+        'Phân tích tính cách, cách phản ứng cảm xúc và mức độ tương thích giữa hai người.',
+        'Đánh giá cách hai bạn phối hợp, giao tiếp, phân chia vai trò và tác động của nhau trong công việc.',
+        'Xem khả năng kiếm tiền, quản lý tài chính và mức độ hỗ trợ, bổ sung tài vận cho nhau.',
+        'Phân tích mức độ tin tưởng, sự ổn định trong mối quan hệ và khả năng xây dựng gắn kết.',
+        'Đánh giá vận trình theo thời gian, các giai đoạn thuận – nghịch và mức độ đồng hành.',
+      ];
+      if (index >= 0 && index < partnerTexts.length) {
+        return partnerTexts[index];
+      }
+      return 'Phân tích tổng quan về mối quan hệ đối tác và khả năng đồng hành lâu dài.';
+    }
+
+    const coupleTexts = [
+      'Đánh giá đời sống cảm xúc, mức độ gắn kết, sự thấu hiểu và khả năng hòa hợp giữa hai người trong mối quan hệ.',
+      'Phân tích cách hai bạn phối hợp, ảnh hưởng lẫn nhau, hỗ trợ hay cản trở nhau trong quá trình làm việc và phát triển.',
+      'Xem mức độ hỗ trợ, bổ sung và tác động của mỗi người đến tài chính, sự nghiệp và định hướng phát triển chung.',
+      'Phân tích sự ổn định trong sinh hoạt, nếp sống gia đình và cách hai bạn xây dựng tổ ấm bền vững.',
+      'Đánh giá đường con cái, mối liên kết với con và sự phù hợp trong việc nuôi dạy, đồng hành cùng con.',
+      'Xem mối quan hệ là phúc hay nghiệp, những ràng buộc sâu xa và xu hướng gắn bó lâu dài về sau.',
+    ];
+
+    if (index >= 0 && index < coupleTexts.length) {
+      return coupleTexts[index];
+    }
+    return 'Luận giải tổng quan về mức độ hòa hợp và sự gắn kết của hai bạn.';
   }
 }

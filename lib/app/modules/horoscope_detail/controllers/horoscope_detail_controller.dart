@@ -63,8 +63,9 @@ class HoroscopeDetailController extends GetxController {
       if (args != null && args is Map<String, dynamic>) {
         _parseArguments(args);
       }
-
-      await _generateSimpleHoroscopeImage();
+      if (imageUrl.value.isEmpty && localImagePath.value.isEmpty) {
+        await _generateSimpleHoroscopeImage();
+      }
     } catch (e) {
       debugPrint('❌ [INIT SIMPLE] Failed to initialize: $e');
       imageError.value = 'Không thể tải lá số. Vui lòng thử lại.';
@@ -82,6 +83,8 @@ class HoroscopeDetailController extends GetxController {
       birthPlace.value = args['birthPlace']?.toString() ?? '';
       cungMenh.value = args['cungMenh']?.toString() ?? '';
       cungThan.value = args['cungThan']?.toString() ?? '';
+      imageUrl.value = args['imageUrl']?.toString() ?? '';
+      localImagePath.value = args['localImagePath']?.toString() ?? '';
 
       // Handle horoscope data with type safety
       final horoscopeDataArg = args['horoscopeData'];
@@ -89,6 +92,14 @@ class HoroscopeDetailController extends GetxController {
         horoscopeData.value = horoscopeDataArg;
       } else {
         horoscopeData.value = {};
+      }
+
+      if (imageUrl.value.isEmpty && horoscopeData.value.isNotEmpty) {
+        final rawImageUrl = horoscopeData.value['image_url'] ??
+            horoscopeData.value['imageUrl'];
+        if (rawImageUrl is String && rawImageUrl.isNotEmpty) {
+          imageUrl.value = rawImageUrl;
+        }
       }
 
       // Extract birth data for API
@@ -246,6 +257,7 @@ class HoroscopeDetailController extends GetxController {
       if (response.success && response.data?.imageUrl != null) {
         imageUrl.value = response.data!.imageUrl!;
         hasImage.value = true;
+        _saveImageMetadataToStorage();
 
         // Save horoscope data for future reference
         horoscopeData.value = response.data!.horoscopeDetails ?? {};
@@ -470,6 +482,7 @@ class HoroscopeDetailController extends GetxController {
 
       // Update local path only after successful save
       localImagePath.value = relativePath;
+      _saveImageMetadataToStorage();
 
       debugPrint('✅ [CACHE] Saved image: $relativePath (${(bytes.length / 1024).toStringAsFixed(2)} KB)');
     } catch (e) {
@@ -1473,6 +1486,8 @@ class HoroscopeDetailController extends GetxController {
         cungMenh: cungMenh,
         cungThan: cungThan,
         horoscopeData: horoscopeData.value.isNotEmpty ? horoscopeData.value : null,
+        imageUrl: imageUrl.value.isNotEmpty ? imageUrl.value : null,
+        localImagePath: localImagePath.value.isNotEmpty ? localImagePath.value : null,
       );
 
       await storageService.updateHoroscopeItem(targetItem.id, updatedItem)
@@ -1482,6 +1497,27 @@ class HoroscopeDetailController extends GetxController {
       await _safeRefreshHoroscopeController();
     } catch (e) {
       throw Exception('Failed to update horoscope item: $e');
+    }
+  }
+
+  Future<void> _saveImageMetadataToStorage() async {
+    if (name.value.isEmpty || birthDate.value == null) {
+      return;
+    }
+
+    try {
+      final storageService = HoroscopeStorageService.instance;
+      final horoscopeList = await storageService.loadHoroscopeList();
+      final targetItem = _findMatchingHoroscopeItem(horoscopeList);
+      if (targetItem == null) return;
+
+      final updatedItem = targetItem.copyWith(
+        imageUrl: imageUrl.value.isNotEmpty ? imageUrl.value : null,
+        localImagePath: localImagePath.value.isNotEmpty ? localImagePath.value : null,
+      );
+      await storageService.updateHoroscopeItem(targetItem.id, updatedItem);
+    } catch (e) {
+      debugPrint('⚠️ [SAVE IMAGE] Error saving image metadata: $e');
     }
   }
 

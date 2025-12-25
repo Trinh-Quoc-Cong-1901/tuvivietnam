@@ -226,6 +226,8 @@ class HoroscopeView extends GetView<HoroscopeController> {
         'birthDate': _parseBirthDate(sheet.birthDate),
         'birthHour': sheet.timeRange,
         'viewYear': savedItem.viewYear,
+        'imageUrl': savedItem.imageUrl,
+        'localImagePath': savedItem.localImagePath,
         'horoscopeData': savedItem.horoscopeData ?? {
           'name': sheet.name,
           'gender': controller.genderLabel(sheet.gender),

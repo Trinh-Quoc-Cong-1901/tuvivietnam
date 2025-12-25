@@ -60,6 +60,7 @@ class GenericActionButton extends StatelessWidget {
     VoidCallback? onTap,
     String text = 'Xem luận giải',
     IconData icon = Icons.visibility_outlined,
+    String? iconAsset,
     Color backgroundColor = const Color(0xFF6172F3),
     Color textColor = Colors.white,
     Color iconColor = Colors.white,
@@ -68,7 +69,8 @@ class GenericActionButton extends StatelessWidget {
     return GenericActionButton(
       text: text,
       onTap: onTap,
-      icon: icon,
+      icon: iconAsset == null ? icon : null,
+      iconAsset: iconAsset,
       backgroundColor: backgroundColor,
       textColor: textColor,
       iconColor: iconColor,

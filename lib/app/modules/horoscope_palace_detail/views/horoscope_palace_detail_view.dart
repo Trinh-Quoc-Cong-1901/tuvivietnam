@@ -325,29 +325,29 @@ class HoroscopePalaceDetailView extends GetView<HoroscopePalaceDetailController>
 
     switch (currentPage) {
       case 1:
-        return 'Bạn sinh năm Ký Tỵ (1989), mệnh Đại Lâm Mộc, thuộc Âm Nam, an mệnh tại Tỵ, cục Thủy Nhị Cục. Mệnh Mộc sinh Thủy Cục, nên cuộc đời bạn có....';
+        return 'Cung Mệnh là nền tảng cốt lõi của lá số tử vi, phản ánh bản chất, khí chất và tiềm năng bẩm sinh – “gốc rễ” hình thành nên con người bạn từ khi sinh ra.';
       case 2:
-        return 'Cung Huynh Đệ của bạn có sao Thiên Cơ và Cự Môn chiếu vào. Điều này cho thấy mối quan hệ với anh chị em ruột và bạn bè thân thiết của bạn...';
+        return 'Phản ánh mối quan hệ với anh chị em và những người thân thiết như huynh đệ, mức độ gắn bó và hỗ trợ lẫn nhau.';
       case 3:
-        return 'Cung Phúc Đức được chiếu bởi các sao cát tinh, cho thấy bạn có phúc phần tốt trong cuộc sống. Bạn thường được hưởng những điều may mắn...';
+        return 'Phản ánh đời sống tinh thần, lý tưởng sống và nền tảng phúc đức tổ tiên, cùng sự gắn kết trong dòng họ.';
       case 4:
-        return 'Cung Tài Bạch của bạn có những yếu tố tích cực, cho thấy khả năng tích lũy tài sản và quản lý tài chính của bạn khá tốt...';
+        return 'Cung Tài Bạch phản ánh năng lực kiếm tiền, cách quản lý và sử dụng tài chính, đồng thời cho thấy quan điểm của bạn đối với tiền bạc và giá trị vật chất.';
       case 5:
-        return 'Cung Quan Lộc phản ánh sự nghiệp và địa vị xã hội của bạn. Với những sao tốt chiếu vào, bạn có cơ hội thăng tiến trong công việc...';
+        return 'Cung Quan Lộc phản ánh con đường học tập, sự nghiệp, năng lực chuyên môn và thái độ làm việc, giúp định hướng nghề nghiệp và con đường phát triển trong công việc.';
       case 6:
-        return 'Cung Tật Ách liên quan đến sức khỏe và những khó khăn trong cuộc sống. Cần chú ý đến việc chăm sóc sức khỏe và phòng tránh bệnh tật...';
+        return 'Phản ánh sức khỏe thể chất, đời sống nội tâm, những điểm yếu tiềm ẩn và rủi ro trong cuộc sống.';
       case 7:
-        return 'Cung Phu Thê phản ánh mối quan hệ vợ chồng và tình cảm của bạn. Những yếu tố trong cung này cho thấy tình duyên và hôn nhân...';
+        return 'Phản ánh hôn nhân, người bạn đời và quan điểm của bạn về tình yêu, sự gắn bó và đồng hành.';
       case 8:
-        return 'Cung Phụ Mẫu thể hiện mối quan hệ với cha mẹ và những người lớn tuổi. Sự ảnh hưởng của gia đình đến cuộc đời bạn rất quan trọng...';
+        return 'Cung Phụ Mẫu phản ánh mối quan hệ với cha mẹ và các bậc trưởng bối, cũng như ảnh hưởng của họ đến cuộc đời, tính cách và con đường trưởng thành của bạn.';
       case 9:
-        return 'Cung Tử Tức liên quan đến con cái và thế hệ sau của bạn. Những yếu tố trong cung này cho biết về tương lai của con em và mối quan hệ...';
+        return 'Thể hiện vấn đề con cái, mối quan hệ với con, người dưới cấp và các “dự án tinh thần” bạn tạo ra.';
       case 10:
-        return 'Cung Điền Trạch phản ánh tài sản bất động sản và môi trường sống của bạn. Khả năng sở hữu nhà đất và điều kiện sinh sống...';
+        return 'Phản ánh nhà cửa, bất động sản, môi trường sống và sự ổn định gia đạo của bạn.';
       case 11:
-        return 'Cung Nô Bộc thể hiện mối quan hệ với cấp dưới, nhân viên và những người phục vụ. Khả năng lãnh đạo và quản lý con người...';
+        return 'Phản ánh các mối quan hệ xã hội như bạn bè, đồng nghiệp, người dưới quyền và cách bạn xây dựng uy tín, duy trì sự gắn kết.';
       case 12:
-        return 'Cung Thiên Di liên quan đến việc di chuyển, du lịch và thay đổi môi trường sống. Những cơ hội từ việc di chuyển nơi ở...';
+        return 'Thể hiện hình ảnh, thái độ và mức độ thuận lợi của bạn khi bước ra xã hội, cũng như khả năng đi xa và vị thế bên ngoài.';
       case 13:
         return 'Tiểu vận năm ${DateTime.now().year} của bạn mang những ảnh hưởng tích cực đến cuộc sống. Đây là thời điểm thuận lợi để...';
       case 14:

@@ -8,6 +8,7 @@ import '../widgets/tet_countdown_widget.dart';
 import '../widgets/horoscope_widget.dart';
 import '../widgets/calendar_section_widget.dart';
 import '../widgets/progress_section_widget.dart';
+import '../widgets/good_days_widget.dart';
 import '../../../utils/lunar_service.dart';
 import '../../../routes/app_pages.dart';
 import '../../events_list/controllers/events_list_controller.dart';
@@ -34,8 +35,11 @@ class UtilitiesView extends GetView<UtilitiesController> {
                   CalendarSectionWidget(controller: controller),
                   _buildQuotesSection(),
                   TetCountdownWidget(controller: controller),
-                  _buildUpcomingEventsSection(),
-                  HoroscopeWidget(controller: controller),
+                  GoodDaysWidget(),
+                  // Tạm ẩn phần sự kiện sắp tới
+                  // _buildUpcomingEventsSection(),
+                  // Tạm ẩn phần tử vi hôm nay
+                  // HoroscopeWidget(controller: controller),
                   SizedBox(height: 20.h),
                 ],
               ),

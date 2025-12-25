@@ -11,6 +11,7 @@ class StorageService {
   static const String _keyFirstTimeLogin = 'first_time_login';
   static const String _keyHoroscopeSheetsCount = 'horoscope_sheets_count';
   static const String _keyPremiumLifetime = 'premium_lifetime';
+  static const String _keyGoodDaysPinnedIds = 'good_days_pinned_ids';
 
   /// Initialize SharedPreferences
   static Future<void> init() async {
@@ -106,6 +107,16 @@ class StorageService {
   /// Set premium lifetime status
   static Future<void> setPremiumLifetime(bool hasLifetime) async {
     await _preferences.setBool(_keyPremiumLifetime, hasLifetime);
+  }
+
+  /// Get pinned good days ids
+  static List<String> get goodDaysPinnedIds {
+    return _preferences.getStringList(_keyGoodDaysPinnedIds) ?? <String>[];
+  }
+
+  /// Save pinned good days ids
+  static Future<void> setGoodDaysPinnedIds(List<String> ids) async {
+    await _preferences.setStringList(_keyGoodDaysPinnedIds, ids);
   }
 
   /// Debug method to print current storage state

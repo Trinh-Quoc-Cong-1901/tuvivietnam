@@ -8,8 +8,7 @@ import '../../../core/widgets/custom_back_button.dart';
 import '../controllers/compatibility_couple_controller.dart';
 import '../widgets/couple_person_content.dart';
 
-class CompatibilityCoupleResultView
-    extends GetView<CompatibilityCoupleController> {
+class CompatibilityCoupleResultView extends StatelessWidget {
   const CompatibilityCoupleResultView({super.key});
 
   final Color _heartColor = const Color(0xFFC11574);
@@ -19,11 +18,11 @@ class CompatibilityCoupleResultView
   Widget build(BuildContext context) {
     print('🏗️ CompatibilityCoupleResultView build() - checking controller...');
 
-    // Ensure controller is available
-    if (!Get.isRegistered<CompatibilityCoupleController>()) {
-      print('⚠️ Controller not registered, initializing...');
-      Get.put(CompatibilityCoupleController());
-    }
+    final CompatibilityCoupleController controller =
+        Get.isRegistered<CompatibilityCoupleController>()
+            ? Get.find<CompatibilityCoupleController>()
+            : Get.put(CompatibilityCoupleController());
+    controller.syncRelationFromArgs();
 
     return Scaffold(
       body: Container(
@@ -44,9 +43,9 @@ class CompatibilityCoupleResultView
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SizedBox(height: 16.h),
-                      _buildHeader(),
+                      _buildHeader(controller),
                       SizedBox(height: 20.h),
-                      _buildCoupleProfileCard(),
+                      _buildCoupleProfileCard(controller),
                       SizedBox(height: 80.h),
                     ],
                   ),
@@ -59,19 +58,21 @@ class CompatibilityCoupleResultView
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(CompatibilityCoupleController controller) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w),
       child: Row(
         children: [
           TransparentBackButton(onTap: Get.back),
           SizedBox(width: 12.w),
-          Text(
-            'Tương hợp cặp đôi',
-            style: TextStyle(
-              fontSize: 24.sp,
-              color: AppColors.white,
-              fontWeight: FontWeight.bold,
+          Obx(
+            () => Text(
+              controller.headerTitle,
+              style: TextStyle(
+                fontSize: 24.sp,
+                color: AppColors.white,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ],
@@ -79,7 +80,9 @@ class CompatibilityCoupleResultView
     );
   }
 
-  Widget _buildCoupleProfileCard() {
+  Widget _buildCoupleProfileCard(
+    CompatibilityCoupleController controller,
+  ) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w),
       child: Container(
@@ -101,17 +104,23 @@ class CompatibilityCoupleResultView
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Lá số cặp đôi',
-                style: TextStyle(
-                  fontSize: 20.sp,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+              Obx(
+                () => Text(
+                  controller.listTitle,
+                  style: TextStyle(
+                    fontSize: 20.sp,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
               ),
               GestureDetector(
                 onTap: () {
-                  Get.toNamed('/compatibility-create');
+                  final type = controller.relation.value ==
+                          CompatibilityRelation.partner
+                      ? 'partner'
+                      : 'couple';
+                  Get.toNamed('/compatibility-create', arguments: {'type': type});
                 },
                 child: Container(
                   padding: EdgeInsets.symmetric(
@@ -149,13 +158,17 @@ class CompatibilityCoupleResultView
           Obx(
             () => Column(
               children: controller.couplesList.isEmpty
-                  ? [_buildEmptyState()]
+                  ? [_buildEmptyState(controller)]
                   : controller.couplesList.asMap().entries.map((entry) {
                       final int index = entry.key;
                       final coupleData = entry.value;
                       return Column(
                         children: [
-                          _buildSingleCoupleCard(coupleData, index),
+                          _buildSingleCoupleCard(
+                            controller,
+                            coupleData,
+                            index,
+                          ),
                           if (index < controller.couplesList.length - 1)
                             SizedBox(height: 18.h),
                         ],
@@ -169,9 +182,21 @@ class CompatibilityCoupleResultView
     );
   }
 
-  Widget _buildSingleCoupleCard(CoupleData coupleData, int index) {
+  Widget _buildSingleCoupleCard(
+    CompatibilityCoupleController controller,
+    CoupleData coupleData,
+    int index,
+  ) {
     return GestureDetector(
-      onTap: () => Get.toNamed('/compatibility-result'),
+      onTap: () {
+        final type = controller.relation.value == CompatibilityRelation.partner
+            ? 'partner'
+            : 'couple';
+        Get.toNamed(
+          '/compatibility-result',
+          arguments: {'type': type, 'index': index},
+        );
+      },
       child: Container(
         padding: EdgeInsets.all(12.w),
         decoration: BoxDecoration(
@@ -199,11 +224,16 @@ class CompatibilityCoupleResultView
 
                   Padding(
                     padding: EdgeInsets.symmetric(vertical: 10.h),
-                    child: Text(
-                      '💞',
-                      style: TextStyle(
-                        fontSize: 28.sp,
-                        color: _heartColor,
+                    child: Obx(
+                      () => Text(
+                        controller.relation.value ==
+                                CompatibilityRelation.partner
+                            ? '💼'
+                            : '💞',
+                        style: TextStyle(
+                          fontSize: 28.sp,
+                          color: _heartColor,
+                        ),
                       ),
                     ),
                   ),
@@ -222,7 +252,7 @@ class CompatibilityCoupleResultView
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(CompatibilityCoupleController controller) {
     return Container(
       padding: EdgeInsets.all(24.w),
       decoration: BoxDecoration(
@@ -238,22 +268,26 @@ class CompatibilityCoupleResultView
             color: Color(0xFFB0B0B0),
           ),
           SizedBox(height: 12.h),
-          Text(
-            'Chưa có lá số cặp đôi nào',
-            style: TextStyle(
-              fontSize: 16.sp,
-              color: Color(0xFF666666),
-              fontWeight: FontWeight.w500,
+          Obx(
+            () => Text(
+              controller.emptyTitle,
+              style: TextStyle(
+                fontSize: 16.sp,
+                color: Color(0xFF666666),
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
           SizedBox(height: 8.h),
-          Text(
-            'Nhấn "Thêm" để tạo lá số cặp đôi đầu tiên',
-            style: TextStyle(
-              fontSize: 14.sp,
-              color: Color(0xFF999999),
+          Obx(
+            () => Text(
+              controller.emptySubtitle,
+              style: TextStyle(
+                fontSize: 14.sp,
+                color: Color(0xFF999999),
+              ),
+              textAlign: TextAlign.center,
             ),
-            textAlign: TextAlign.center,
           ),
         ],
       ),

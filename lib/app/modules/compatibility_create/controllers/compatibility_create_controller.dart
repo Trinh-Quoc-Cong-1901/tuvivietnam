@@ -9,7 +9,6 @@ import '../../../core/services/profile_storage_service.dart';
 import '../../../core/services/compatibility_couple_storage_service.dart';
 import '../../../core/services/compatibility_partner_storage_service.dart';
 import '../../compatibility_couple/controllers/compatibility_couple_controller.dart';
-import '../../compatibility_partner/controllers/compatibility_partner_controller.dart';
 import '../../../core/services/horoscope_api_service.dart';
 import '../../../core/models/horoscope_api_models.dart';
 
@@ -307,8 +306,15 @@ class CompatibilityCreateController extends GetxController
 
         await _coupleStorageService.saveCoupleData(data);
 
+        int? resultIndex;
         if (Get.isRegistered<CompatibilityCoupleController>()) {
-          Get.find<CompatibilityCoupleController>().applySavedCoupleData(data);
+          final controller = Get.find<CompatibilityCoupleController>();
+          await controller.applySavedCoupleData(data);
+          resultIndex = controller.couplesList.length - 1;
+        } else {
+          await _coupleStorageService.addCoupleToList(data);
+          final list = await _coupleStorageService.loadCouplesList();
+          resultIndex = list.isNotEmpty ? list.length - 1 : null;
         }
 
         Get.snackbar(
@@ -319,7 +325,10 @@ class CompatibilityCreateController extends GetxController
           colorText: Colors.white,
         );
 
-        Get.toNamed('/compatibility-result', arguments: {'type': 'couple'});
+        Get.toNamed(
+          '/compatibility-result',
+          arguments: {'type': 'couple', 'index': resultIndex},
+        );
       } else {
         // Save as partner data
         final data = SavedPartnerData(
@@ -343,8 +352,15 @@ class CompatibilityCreateController extends GetxController
 
         await _partnerStorageService.savePartnerData(data);
 
-        if (Get.isRegistered<CompatibilityPartnerController>()) {
-          Get.find<CompatibilityPartnerController>().applySavedPartnerData(data);
+        int? resultIndex;
+        if (Get.isRegistered<CompatibilityCoupleController>()) {
+          final controller = Get.find<CompatibilityCoupleController>();
+          await controller.applySavedPartnerData(data);
+          resultIndex = controller.couplesList.length - 1;
+        } else {
+          await _partnerStorageService.addPartnerToList(data);
+          final list = await _partnerStorageService.loadPartnersList();
+          resultIndex = list.isNotEmpty ? list.length - 1 : null;
         }
 
         Get.snackbar(
@@ -355,7 +371,10 @@ class CompatibilityCreateController extends GetxController
           colorText: Colors.white,
         );
 
-        Get.toNamed('/compatibility-result', arguments: {'type': 'partner'});
+        Get.toNamed(
+          '/compatibility-result',
+          arguments: {'type': 'partner', 'index': resultIndex},
+        );
       }
     } catch (e) {
       print('❌ Error creating compatibility: $e');

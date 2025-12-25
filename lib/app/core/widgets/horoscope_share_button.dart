@@ -12,6 +12,8 @@ import 'package:dio/dio.dart';
 class HoroscopeShareButton extends StatelessWidget {
   final String? localImagePath;
   final String? imageUrl;
+  final String? secondaryLocalImagePath;
+  final String? secondaryImageUrl;
   final String title;
   final String? subtitle;
   final String? birthDate;
@@ -26,6 +28,8 @@ class HoroscopeShareButton extends StatelessWidget {
     super.key,
     this.localImagePath,
     this.imageUrl,
+    this.secondaryLocalImagePath,
+    this.secondaryImageUrl,
     required this.title,
     this.subtitle,
     this.birthDate,
@@ -78,85 +82,103 @@ class HoroscopeShareButton extends StatelessWidget {
 
       message += '\n$appMessage';
 
-      Uint8List? imageBytes;
+      final imageSources = <Map<String, String?>>[
+        {'local': localImagePath, 'remote': imageUrl},
+        {
+          'local': secondaryLocalImagePath,
+          'remote': secondaryImageUrl,
+        },
+      ];
 
-      // Try local file first if available
-      if (localImagePath != null && localImagePath!.isNotEmpty) {
-        try {
-          final localFile = File(localImagePath!);
-          if (await localFile.exists()) {
-            debugPrint('⚡ [SHARE] Using cached local image: ${localFile.path}');
-            imageBytes = await localFile.readAsBytes();
-            debugPrint('✅ [SHARE] Loaded ${(imageBytes.length / 1024).toStringAsFixed(2)} KB from cache');
+      final imageBytesList = <Uint8List>[];
+      final shouldShowLoading = imageSources.any((source) {
+        final hasLocal = source['local'] != null && source['local']!.isNotEmpty;
+        final hasRemote = source['remote'] != null && source['remote']!.isNotEmpty;
+        return !hasLocal && hasRemote;
+      });
+
+      if (shouldShowLoading) {
+        _showLoadingDialog();
+      }
+
+      for (final source in imageSources) {
+        final localPath = source['local'];
+        final remoteUrl = source['remote'];
+
+        Uint8List? bytes;
+        if (localPath != null && localPath.isNotEmpty) {
+          try {
+            final localFile = File(localPath);
+            if (await localFile.exists()) {
+              debugPrint('⚡ [SHARE] Using cached local image: ${localFile.path}');
+              bytes = await localFile.readAsBytes();
+              debugPrint(
+                '✅ [SHARE] Loaded ${(bytes.length / 1024).toStringAsFixed(2)} KB from cache',
+              );
+            }
+          } catch (e) {
+            debugPrint('⚠️ [SHARE] Failed to read local file: $e');
           }
-        } catch (e) {
-          debugPrint('⚠️ [SHARE] Failed to read local file: $e');
+        }
+
+        if (bytes == null && remoteUrl != null && remoteUrl.isNotEmpty) {
+          try {
+            debugPrint('📥 [SHARE] Downloading from network: $remoteUrl');
+            final dio = Dio();
+            final response = await dio.get(
+              remoteUrl,
+              options: Options(responseType: ResponseType.bytes),
+            );
+
+            if (response.statusCode == 200) {
+              bytes = Uint8List.fromList(response.data as List<int>);
+              debugPrint(
+                '🔽 [SHARE] Downloaded ${(bytes.length / 1024).toStringAsFixed(2)} KB',
+              );
+            } else {
+              throw Exception('HTTP ${response.statusCode}');
+            }
+          } catch (e) {
+            debugPrint('❌ [SHARE] Download failed: $e');
+            bytes = null;
+          }
+        }
+
+        if (bytes != null) {
+          imageBytesList.add(bytes);
         }
       }
 
-      // Download from network if no local file
-      if (imageBytes == null) {
-        if (imageUrl == null || imageUrl!.isEmpty) {
-          Get.snackbar(
-            'Lỗi chia sẻ',
-            'Không có ảnh để chia sẻ',
-            backgroundColor: Colors.red,
-            colorText: Colors.white,
-            icon: const Icon(Icons.error_outline, color: Colors.white),
-            duration: const Duration(seconds: 2),
-          );
-          return;
-        }
-
-        // Show loading dialog
-        _showLoadingDialog();
-
-        try {
-          debugPrint('📥 [SHARE] Downloading from network: $imageUrl');
-          final dio = Dio();
-          final response = await dio.get(
-            imageUrl!,
-            options: Options(responseType: ResponseType.bytes),
-          );
-
-          if (response.statusCode == 200) {
-            imageBytes = Uint8List.fromList(response.data as List<int>);
-            debugPrint('🔽 [SHARE] Downloaded ${(imageBytes.length / 1024).toStringAsFixed(2)} KB');
-          } else {
-            throw Exception('HTTP ${response.statusCode}');
-          }
-        } catch (e) {
-          debugPrint('❌ [SHARE] Download failed: $e');
-          // Close loading dialog
-          Get.back();
-
-          Get.snackbar(
-            'Lỗi tải ảnh',
-            'Không thể tải ảnh từ server. Vui lòng thử lại.',
-            backgroundColor: Colors.red,
-            colorText: Colors.white,
-            icon: const Icon(Icons.error_outline, color: Colors.white),
-            duration: const Duration(seconds: 3),
-          );
-          return;
-        }
-
-        // Close loading dialog
+      if (shouldShowLoading) {
         Get.back();
       }
 
-      // Share image bytes
-      final fileName = 'horoscope_${DateTime.now().millisecondsSinceEpoch}.png';
+      if (imageBytesList.isEmpty) {
+        Get.snackbar(
+          'Lỗi chia sẻ',
+          'Không có ảnh để chia sẻ',
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+          icon: const Icon(Icons.error_outline, color: Colors.white),
+          duration: const Duration(seconds: 2),
+        );
+        return;
+      }
 
       try {
         await Share.shareXFiles(
-          [
-            XFile.fromData(
-              imageBytes,
-              mimeType: 'image/png',
-              name: fileName,
-            )
-          ],
+          imageBytesList
+              .asMap()
+              .entries
+              .map(
+                (entry) => XFile.fromData(
+                  entry.value,
+                  mimeType: 'image/png',
+                  name:
+                      'horoscope_${DateTime.now().millisecondsSinceEpoch}_${entry.key}.png',
+                ),
+              )
+              .toList(),
           text: message,
           subject: title,
         );

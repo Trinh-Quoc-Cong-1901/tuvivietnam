@@ -8,8 +8,6 @@ import '../modules/compatibility_card/bindings/compatibility_card_binding.dart';
 import '../modules/compatibility_card/views/compatibility_card_view.dart';
 import '../modules/compatibility_couple/bindings/compatibility_couple_binding.dart';
 import '../modules/compatibility_couple/views/compatibility_couple_view.dart';
-import '../modules/compatibility_partner/bindings/compatibility_partner_binding.dart';
-import '../modules/compatibility_partner/views/compatibility_partner_view.dart';
 import '../modules/compatibility_create/bindings/compatibility_create_binding.dart';
 import '../modules/compatibility_create/views/compatibility_create_view.dart';
 import '../modules/compatibility_result/bindings/compatibility_result_bindings.dart';
@@ -42,6 +40,8 @@ import '../modules/horoscope_palace_detail/bindings/horoscope_palace_detail_bind
 import '../modules/horoscope_palace_detail/views/horoscope_palace_detail_view.dart';
 import '../modules/premium_upgrade/bindings/premium_upgrade_binding.dart';
 import '../modules/premium_upgrade/views/premium_upgrade_view.dart';
+import '../modules/u_good_days_detail/bindings/good_days_detail_binding.dart';
+import '../modules/u_good_days_detail/views/good_days_detail_view.dart';
 
 part 'app_routes.dart';
 
@@ -127,11 +127,6 @@ class AppPages {
       binding: CompatibilityCoupleBinding(),
     ),
     GetPage(
-      name: _Paths.COMPATIBILITY_PARTNER,
-      page: () => const CompatibilityPartnerResultView(),
-      binding: CompatibilityPartnerBinding(),
-    ),
-    GetPage(
       name: _Paths.COMPATIBILITY_CREATE,
       page: () => const CompatibilityCreateView(),
       binding: CompatibilityCreateBinding(),
@@ -153,8 +148,17 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.COMPATIBILITY_CARD,
-      page: () => CompatibilityCardView(),
+      page: () => const CompatibilityCardView(
+        primaryImageUrl: null,
+        secondaryImageUrl: null,
+        isPartner: false,
+      ),
       binding: CompatibilityCardBinding(),
+    ),
+    GetPage(
+      name: _Paths.GOOD_DAYS_DETAIL,
+      page: () => const GoodDaysDetailView(),
+      binding: GoodDaysDetailBinding(),
     ),
   ];
 }

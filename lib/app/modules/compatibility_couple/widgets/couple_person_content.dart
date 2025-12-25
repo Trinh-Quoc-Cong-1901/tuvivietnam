@@ -25,7 +25,7 @@ class CouplePersonContent extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              isMe ? 'Lá số của tôi' : 'Lá số đối phương',
+              isMe ? 'Lá số của tôi' : controller.counterpartLabel,
               style: TextStyle(
                 fontSize: 16.sp,
                 fontWeight: FontWeight.w600,

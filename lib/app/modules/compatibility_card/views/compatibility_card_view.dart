@@ -1,9 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import '../../../core/widgets/horoscope_image_widget.dart';
 
 class CompatibilityCardView extends StatefulWidget {
-  const CompatibilityCardView({super.key});
+  const CompatibilityCardView({
+    super.key,
+    required this.primaryImageUrl,
+    required this.secondaryImageUrl,
+    required this.isPartner,
+  });
+
+  final String? primaryImageUrl;
+  final String? secondaryImageUrl;
+  final bool isPartner;
 
   @override
   State<CompatibilityCardView> createState() => _CompatibilityCardViewState();
@@ -22,7 +32,7 @@ class _CompatibilityCardViewState extends State<CompatibilityCardView> {
             _buildCard(),
 
             Positioned(
-              top: 120.h,
+              top: 80.h,
               right: 30.w,
               child: GestureDetector(
                 onTap: () => Get.back(),
@@ -31,7 +41,7 @@ class _CompatibilityCardViewState extends State<CompatibilityCardView> {
             ),
 
             Positioned(
-              bottom: 100.h,
+              bottom: 80.h,
               left: 20.w,
               right: 20.w,
               child: _buildSwitchGroup(),
@@ -47,8 +57,12 @@ class _CompatibilityCardViewState extends State<CompatibilityCardView> {
       child: GestureDetector(
         onTap: () {},
         child: Padding(
-          padding: EdgeInsets.all(1),
+          padding: EdgeInsets.all(8.w),
           child: Container(
+            constraints: BoxConstraints(
+              maxWidth: 0.86.sw,
+              maxHeight: 0.62.sh,
+            ),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14.r),
               border: Border.all(color: const Color(0xFFEEF4FF), width: 2),
@@ -56,10 +70,9 @@ class _CompatibilityCardViewState extends State<CompatibilityCardView> {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(12.r),
               child: InteractiveViewer(
-                child: Image.asset(
-                  tabIndex == 0
-                      ? 'assets/images/laso.png'
-                      : 'assets/images/laso.png',
+                child: HoroscopeImageWidget(
+                  cachedImageUrl:
+                      tabIndex == 0 ? widget.primaryImageUrl : widget.secondaryImageUrl,
                   fit: BoxFit.contain,
                 ),
               ),
@@ -82,7 +95,10 @@ class _CompatibilityCardViewState extends State<CompatibilityCardView> {
         child: Row(
           children: [
             _buildSwitchButton("Lá số của tôi", 0),
-            _buildSwitchButton("Lá của đối phương", 1),
+            _buildSwitchButton(
+              widget.isPartner ? "Lá số đối tác" : "Lá số đối phương",
+              1,
+            ),
           ],
         ),
       ),

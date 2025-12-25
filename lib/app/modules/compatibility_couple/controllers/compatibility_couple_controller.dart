@@ -4,9 +4,11 @@ import 'package:get/get.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/models/birth_hour.dart';
 import '../../../core/services/compatibility_couple_storage_service.dart';
+import '../../../core/services/compatibility_partner_storage_service.dart';
 import '../../../core/models/horoscope_api_models.dart';
 
 enum CoupleGender { male, female }
+enum CompatibilityRelation { couple, partner }
 
 class CouplePerson {
   final String name;
@@ -16,6 +18,8 @@ class CouplePerson {
   final String calendarType;
   final String timeRange;
   final CoupleGender gender;
+  final String? imageUrl;
+  final HoroscopeData? horoscopeData;
 
   const CouplePerson({
     required this.name,
@@ -25,6 +29,8 @@ class CouplePerson {
     required this.calendarType,
     required this.timeRange,
     required this.gender,
+    this.imageUrl,
+    this.horoscopeData,
   });
 }
 
@@ -41,8 +47,12 @@ class CoupleData {
 }
 
 class CompatibilityCoupleController extends GetxController {
-  final CompatibilityCoupleStorageService _storageService =
+  final CompatibilityCoupleStorageService _coupleStorageService =
       CompatibilityCoupleStorageService.instance;
+  final CompatibilityPartnerStorageService _partnerStorageService =
+      CompatibilityPartnerStorageService.instance;
+
+  final Rx<CompatibilityRelation> relation = CompatibilityRelation.couple.obs;
 
   // Danh sách các cặp đôi
   final RxList<CoupleData> couplesList = <CoupleData>[].obs;
@@ -58,6 +68,8 @@ class CompatibilityCoupleController extends GetxController {
               calendarType: 'DL',
               timeRange: 'Tý (23h-1h)',
               gender: CoupleGender.female,
+              imageUrl: null,
+              horoscopeData: null,
             ))
       .obs;
 
@@ -71,18 +83,73 @@ class CompatibilityCoupleController extends GetxController {
               calendarType: 'DL',
               timeRange: 'Mão (7h-9h)',
               gender: CoupleGender.male,
+              imageUrl: null,
+              horoscopeData: null,
             ))
       .obs;
 
   @override
   void onInit() {
     super.onInit();
-    _loadFromStorage();
+    syncRelationFromArgs();
+  }
+
+  void syncRelationFromArgs() {
+    final args = Get.arguments as Map<String, dynamic>?;
+    final nextRelation = args?['type'] == 'partner'
+        ? CompatibilityRelation.partner
+        : CompatibilityRelation.couple;
+    if (relation.value != nextRelation || couplesList.isEmpty) {
+      relation.value = nextRelation;
+      _loadFromStorage();
+    }
+  }
+
+  void smartBackNavigation() {
+    var foundTarget = false;
+    Get.until((route) {
+      if (route.settings.name == '/compatibility') {
+        foundTarget = true;
+        return true;
+      }
+      return false;
+    });
+    if (!foundTarget) {
+      Get.offAllNamed('/compatibility');
+    }
   }
 
   Future<void> _loadFromStorage() async {
     try {
-      final savedList = await _storageService.loadCouplesList();
+      couplesList.clear();
+
+      if (relation.value == CompatibilityRelation.partner) {
+        final savedList = await _partnerStorageService.loadPartnersList();
+        if (savedList.isNotEmpty) {
+          couplesList.value = savedList
+              .map((saved) => CoupleData(
+                    personOne: _toCouplePersonFromPartner(saved.personOne),
+                    personTwo: _toCouplePersonFromPartner(saved.personTwo),
+                    id: DateTime.now().millisecondsSinceEpoch.toString(),
+                  ))
+              .toList();
+          return;
+        }
+
+        final saved = await _partnerStorageService.loadPartnerData();
+        if (saved != null) {
+          final coupleData = CoupleData(
+            personOne: _toCouplePersonFromPartner(saved.personOne),
+            personTwo: _toCouplePersonFromPartner(saved.personTwo),
+            id: DateTime.now().millisecondsSinceEpoch.toString(),
+          );
+          couplesList.add(coupleData);
+          await _saveListToStorage();
+        }
+        return;
+      }
+
+      final savedList = await _coupleStorageService.loadCouplesList();
       if (savedList.isNotEmpty) {
         couplesList.value = savedList
             .map((saved) => CoupleData(
@@ -91,46 +158,69 @@ class CompatibilityCoupleController extends GetxController {
                   id: DateTime.now().millisecondsSinceEpoch.toString(),
                 ))
             .toList();
-      } else {
-        // Backward compatibility - load old single couple data
-        final saved = await _storageService.loadCoupleData();
-        if (saved != null) {
-          final coupleData = CoupleData(
-            personOne: _toCouplePerson(saved.personOne),
-            personTwo: _toCouplePerson(saved.personTwo),
-            id: DateTime.now().millisecondsSinceEpoch.toString(),
-          );
-          couplesList.add(coupleData);
-          // Save to new format
-          await _saveCouplesListToStorage();
-        }
+        return;
+      }
+
+      // Backward compatibility - load old single couple data
+      final saved = await _coupleStorageService.loadCoupleData();
+      if (saved != null) {
+        final coupleData = CoupleData(
+          personOne: _toCouplePerson(saved.personOne),
+          personTwo: _toCouplePerson(saved.personTwo),
+          id: DateTime.now().millisecondsSinceEpoch.toString(),
+        );
+        couplesList.add(coupleData);
+        // Save to new format
+        await _saveListToStorage();
       }
     } catch (e) {
-      print('❌ Error loading couple data: $e');
+      print('❌ Error loading compatibility data: $e');
     }
   }
 
   Future<void> applySavedCoupleData(SavedCoupleData data) async {
+    relation.value = CompatibilityRelation.couple;
     final newCouple = CoupleData(
       personOne: _toCouplePerson(data.personOne),
       personTwo: _toCouplePerson(data.personTwo),
       id: DateTime.now().millisecondsSinceEpoch.toString(),
     );
     couplesList.add(newCouple);
-    await _saveCouplesListToStorage();
+    await _saveListToStorage();
   }
 
-  Future<void> _saveCouplesListToStorage() async {
+  Future<void> applySavedPartnerData(SavedPartnerData data) async {
+    relation.value = CompatibilityRelation.partner;
+    final newCouple = CoupleData(
+      personOne: _toCouplePersonFromPartner(data.personOne),
+      personTwo: _toCouplePersonFromPartner(data.personTwo),
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+    );
+    couplesList.add(newCouple);
+    await _saveListToStorage();
+  }
+
+  Future<void> _saveListToStorage() async {
     try {
-      final savedDataList = couplesList
-          .map((couple) => SavedCoupleData(
-                personOne: _toSavedCouplePerson(couple.personOne),
-                personTwo: _toSavedCouplePerson(couple.personTwo),
-              ))
-          .toList();
-      await _storageService.saveCouplesList(savedDataList);
+      if (relation.value == CompatibilityRelation.partner) {
+        final savedDataList = couplesList
+            .map((couple) => SavedPartnerData(
+                  personOne: _toSavedPartnerPerson(couple.personOne),
+                  personTwo: _toSavedPartnerPerson(couple.personTwo),
+                ))
+            .toList();
+        await _partnerStorageService.savePartnersList(savedDataList);
+      } else {
+        final savedDataList = couplesList
+            .map((couple) => SavedCoupleData(
+                  personOne: _toSavedCouplePerson(couple.personOne),
+                  personTwo: _toSavedCouplePerson(couple.personTwo),
+                ))
+            .toList();
+        await _coupleStorageService.saveCouplesList(savedDataList);
+      }
     } catch (e) {
-      print('❌ Error saving couples list: $e');
+      print('❌ Error saving compatibility list: $e');
     }
   }
 
@@ -143,6 +233,22 @@ class CompatibilityCoupleController extends GetxController {
       isLunar: person.calendarType == 'AL',
       birthHour: person.timeRange,
       gender: person.gender == CoupleGender.female ? 'Nữ' : 'Nam',
+      imageUrl: person.imageUrl,
+      horoscopeData: person.horoscopeData,
+    );
+  }
+
+  SavedPartnerPerson _toSavedPartnerPerson(CouplePerson person) {
+    return SavedPartnerPerson(
+      name: person.name,
+      destiny: person.destiny,
+      cungThan: person.cungThan,
+      birthDate: _parseDate(person.birthDate),
+      isLunar: person.calendarType == 'AL',
+      birthHour: person.timeRange,
+      gender: person.gender == CoupleGender.female ? 'Nữ' : 'Nam',
+      imageUrl: person.imageUrl,
+      horoscopeData: person.horoscopeData,
     );
   }
 
@@ -164,7 +270,7 @@ class CompatibilityCoupleController extends GetxController {
   Future<void> removeCoupleAt(int index) async {
     if (index >= 0 && index < couplesList.length) {
       couplesList.removeAt(index);
-      await _saveCouplesListToStorage();
+      await _saveListToStorage();
     }
   }
 
@@ -193,6 +299,42 @@ class CompatibilityCoupleController extends GetxController {
       calendarType: data.isLunar ? 'AL' : 'DL',
       timeRange: timeRange,
       gender: data.gender == 'Nữ' ? CoupleGender.female : CoupleGender.male,
+      imageUrl: data.imageUrl,
+      horoscopeData: data.horoscopeData,
+    );
+  }
+
+  CouplePerson _toCouplePersonFromPartner(SavedPartnerPerson data) {
+    final hour = BirthHour.findByName(data.birthHour);
+    final timeRange = hour != null ? hour.name : data.birthHour;
+
+    final destinyInfo = _extractDestinyInfo(data.horoscopeData);
+    final extractedDestiny = destinyInfo['destiny'];
+    final extractedCungThan = destinyInfo['cungThan'];
+
+    String finalDestiny = extractedDestiny ??
+        (data.destiny.isNotEmpty && data.destiny != 'Chưa xác định'
+            ? data.destiny
+            : 'Chưa xác định');
+    String finalCungThan = extractedCungThan ??
+        (data.cungThan.isNotEmpty && data.cungThan != 'Chưa xác định'
+            ? data.cungThan
+            : 'Chưa xác định');
+
+    print(
+      '🔮 [PARTNER] ${data.name}: Extracted destiny=$extractedDestiny, cungThan=$extractedCungThan',
+    );
+
+    return CouplePerson(
+      name: data.name,
+      destiny: finalDestiny,
+      cungThan: finalCungThan,
+      birthDate: _formatDate(data.birthDate),
+      calendarType: data.isLunar ? 'AL' : 'DL',
+      timeRange: timeRange,
+      gender: data.gender == 'Nữ' ? CoupleGender.female : CoupleGender.male,
+      imageUrl: data.imageUrl,
+      horoscopeData: data.horoscopeData,
     );
   }
 
@@ -224,6 +366,31 @@ class CompatibilityCoupleController extends GetxController {
   String getGenderLabel(CoupleGender gender) {
     return gender == CoupleGender.female ? 'Nữ' : 'Nam';
   }
+
+  String get headerTitle =>
+      relation.value == CompatibilityRelation.partner
+          ? 'Tương hợp đối tác'
+          : 'Tương hợp cặp đôi';
+
+  String get listTitle =>
+      relation.value == CompatibilityRelation.partner
+          ? 'Lá số đối tác'
+          : 'Lá số cặp đôi';
+
+  String get emptyTitle =>
+      relation.value == CompatibilityRelation.partner
+          ? 'Chưa có lá số đối tác nào'
+          : 'Chưa có lá số cặp đôi nào';
+
+  String get emptySubtitle =>
+      relation.value == CompatibilityRelation.partner
+          ? 'Nhấn "Thêm" để tạo lá số đối tác đầu tiên'
+          : 'Nhấn "Thêm" để tạo lá số cặp đôi đầu tiên';
+
+  String get counterpartLabel =>
+      relation.value == CompatibilityRelation.partner
+          ? 'Lá số đối tác'
+          : 'Lá số đối phương';
 
   /// Extract destiny and cung thân information from horoscope data
   Map<String, String?> _extractDestinyInfo(HoroscopeData? horoscopeData) {

@@ -6,7 +6,6 @@ class CompatibilityResultBinding extends Bindings {
   void dependencies() {
     Get.lazyPut<CompatibilityResultController>(
       () => CompatibilityResultController(),
-      fenix: true,
     );
   }
 }

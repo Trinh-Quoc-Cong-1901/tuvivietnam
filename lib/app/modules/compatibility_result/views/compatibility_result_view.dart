@@ -93,6 +93,10 @@ class CompatibilityResultView extends GetView<CompatibilityResultController> {
           ),
 
           Obx(() => HoroscopeShareButton(
+            imageUrl: controller.currentTabImageUrl,
+            secondaryImageUrl: controller.selectedTab.value == 0
+                ? controller.person2ImageUrl
+                : controller.person1ImageUrl,
             title: controller.compatibilityType.value == 'couple'
                 ? 'Lá số tương hợp cặp đôi'
                 : 'Lá số tương hợp đối tác',
@@ -162,7 +166,7 @@ class CompatibilityResultView extends GetView<CompatibilityResultController> {
           flex: 56,
           child: GenericActionButton.interpretation(
             text: "Xem tương hợp",
-            icon: Icons.favorite,
+            iconAsset: 'assets/icons/matxem.png',
             onTap: controller.overviewCompatibility,
           ),
         ),

@@ -9,6 +9,7 @@ import '../controllers/compatibility_overview_controllers.dart';
 import '../../horoscope_interpretation/models/palace_info.dart';
 import '../../horoscope_interpretation/widgets/palace_card.dart';
 import '../../horoscope_interpretation/widgets/advice_card.dart';
+import '../../compatibility_card/views/compatibility_card_view.dart';
 
 class CompatibilityOverviewView
     extends GetView<CompatibilityOverviewController> {
@@ -75,10 +76,27 @@ class CompatibilityOverviewView
               fontWeight: FontWeight.bold,
             ),
           ),
-          Image.asset(
-            'assets/icons/luangiailaso.png',
-            width: 40.w,
-            height: 40.h,
+          GestureDetector(
+            onTap: () {
+              Get.dialog(
+                CompatibilityCardView(
+                  primaryImageUrl: controller.person1ImageUrl.value.isNotEmpty
+                      ? controller.person1ImageUrl.value
+                      : null,
+                  secondaryImageUrl: controller.person2ImageUrl.value.isNotEmpty
+                      ? controller.person2ImageUrl.value
+                      : null,
+                  isPartner: controller.compatibilityType.value == 'partner',
+                ),
+                barrierColor: Colors.black.withOpacity(0.92),
+                barrierDismissible: true,
+              );
+            },
+            child: Image.asset(
+              'assets/icons/luangiailaso.png',
+              width: 40.w,
+              height: 40.h,
+            ),
           ),
         ],
       ),
@@ -86,69 +104,33 @@ class CompatibilityOverviewView
   }
 
   Widget _buildCategoryGrid() {
-    final categories = [
-      {
-        'image': 'assets/images/tinhcam.png',
-        'title': 'Tình cảm & duyên phận',
-        'subtitle': 'Đánh giá cảm xúc, mức độ gắn kết',
-        'index': 1,
-      },
-      {
-        'image': 'assets/images/lamviec.png',
-        'title': 'Phong cách làm việc',
-        'subtitle': 'Cách hai bạn tác động lên cuộc sống của nhau',
-        'index': 2,
-      },
-      {
-        'image': 'assets/images/taichinh.png',
-        'title': 'Sự nghiệp & tài chính',
-        'subtitle': 'Xem sự hỗ trợ, bổ sung và ảnh hưởng của mỗi người',
-        'index': 3,
-      },
-      {
-        'image': 'assets/images/giadinh.png',
-        'title': 'Gia đạo & đời sống chung',
-        'subtitle': 'Phân tích sự ổn định, cách xây dựng tổ ấm',
-        'index': 4,
-      },
-      {
-        'image': 'assets/images/concai.png',
-        'title': 'Duyên con cái',
-        'subtitle': 'Đường con cái, sự phù hợp trong việc nuôi dạy',
-        'index': 5,
-      },
-      {
-        'image': 'assets/images/nghiepduyen.png',
-        'title': 'Nghiệp duyên & hậu vận',
-        'subtitle': 'Xem mối quan hệ là phúc hay nghiệp',
-        'index': 6,
-      },
-    ];
-
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 16.w,
-        mainAxisSpacing: 16.h,
-        childAspectRatio: 0.79,
+    return Obx(
+      () => GridView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          crossAxisSpacing: 16.w,
+          mainAxisSpacing: 16.h,
+          childAspectRatio: 0.79,
+        ),
+        itemCount: controller.categories.length,
+        itemBuilder: (context, index) {
+          final category = controller.categories[index];
+          final palace = PalaceInfo(
+            name: category['title'] as String,
+            description: category['subtitle'] as String,
+            imagePath: category['image'] as String,
+            backgroundColor: AppColors.primary,
+          );
+          return PalaceCard(
+            palace: palace,
+            onTap: () =>
+                controller.navigateToDetail(category['index'] as int),
+            showFullText: true,
+          );
+        },
       ),
-      itemCount: categories.length,
-      itemBuilder: (context, index) {
-        final palace = PalaceInfo(
-          name: categories[index]['title'] as String,
-          description: categories[index]['subtitle'] as String,
-          imagePath: categories[index]['image'] as String,
-          backgroundColor: AppColors.primary,
-        );
-        return PalaceCard(
-          palace: palace,
-          onTap: () =>
-              controller.navigateToDetail(categories[index]['index'] as int),
-          showFullText: true,
-        );
-      },
     );
   }
 

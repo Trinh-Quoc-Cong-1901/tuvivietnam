@@ -25,6 +25,7 @@ abstract class Routes {
   static const COMPATIBILITY_OVERVIEW = _Paths.COMPATIBILITY_OVERVIEW;
   static const COMPATIBILITY_DETAIL = _Paths.COMPATIBILITY_DETAIL;
   static const COMPATIBILITY_CARD = _Paths.COMPATIBILITY_CARD;
+  static const GOOD_DAYS_DETAIL = _Paths.GOOD_DAYS_DETAIL;
 }
 
 abstract class _Paths {
@@ -50,4 +51,5 @@ abstract class _Paths {
   static const COMPATIBILITY_OVERVIEW = '/compatibility-overview';
   static const COMPATIBILITY_DETAIL = '/compatibility-detail';
   static const COMPATIBILITY_CARD = '/compatibility-card';
+  static const GOOD_DAYS_DETAIL = '/good-days-detail';
 }

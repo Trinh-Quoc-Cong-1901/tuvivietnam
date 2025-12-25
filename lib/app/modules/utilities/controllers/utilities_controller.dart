@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../data/services/event_api_service.dart';
 import '../../../data/models/event_model.dart' as models;
+import '../../../core/services/storage_service.dart';
 import '../widgets/congratulations_dialog.dart';
 import '../../events_list/controllers/events_list_controller.dart';
 
@@ -100,6 +101,9 @@ class UtilitiesController extends GetxController {
   final tetCountdownMinutes = 0.obs;
   final tetCountdownSeconds = 0.obs;
 
+  // Good days pinned ids
+  final pinnedGoodDaysIds = <String>[].obs;
+
   // Timer for countdown
   Timer? _countdownTimer;
 
@@ -116,6 +120,7 @@ class UtilitiesController extends GetxController {
     // Initialize lightweight data first (non-blocking)
     updateAttendanceProgress();
     startTetCountdown();
+    refreshPinnedGoodDays();
 
     // Delay heavy operations to not block navigation
     Future.delayed(const Duration(milliseconds: 500), () {
@@ -124,6 +129,10 @@ class UtilitiesController extends GetxController {
     });
 
     print('✅ UtilitiesController onInit completed (lightweight)');
+  }
+
+  void refreshPinnedGoodDays() {
+    pinnedGoodDaysIds.assignAll(StorageService.goodDaysPinnedIds);
   }
 
   /// Initialize heavy data operations that shouldn't block navigation

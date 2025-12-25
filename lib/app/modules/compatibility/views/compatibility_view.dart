@@ -5,6 +5,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/widgets/pattern_background.dart';
 import '../../../core/widgets/premium_card_widget.dart';
+import '../../../core/services/compatibility_couple_storage_service.dart';
+import '../../../core/services/compatibility_partner_storage_service.dart';
 
 class CompatibilityView extends StatelessWidget {
   const CompatibilityView({super.key});
@@ -92,7 +94,7 @@ class CompatibilityView extends StatelessWidget {
         title: 'Cặp đôi',
         description: 'Xét độ hòa hợp vợ chồng, người yêu theo\ncung - mệnh',
         tags: ['Tỉ lệ hòa hợp', 'Cải thiện', 'Năng lượng'],
-        onTap: _navigateToCompatibilityDetail,
+        onTap: () async => _navigateToCompatibilityDetail(),
       ),
     );
   }
@@ -104,7 +106,7 @@ class CompatibilityView extends StatelessWidget {
         title: 'Đối tác',
         description: 'Đánh giá mức độ hợp tác trong làm ăn,\nkinh doanh.',
         tags: ['Độ tin cậy', 'Phối hợp'],
-        onTap: _navigateToPartnershipDetail,
+        onTap: () async => _navigateToPartnershipDetail(),
       ),
     );
   }
@@ -241,22 +243,47 @@ class CompatibilityView extends StatelessWidget {
     return PremiumCardWidget();
   }
 
-  void _navigateToCompatibilityDetail() {
-    Get.toNamed('/compatibility-couple'); // Chuyển sang màn hình lá số cặp đôi
+  Future<void> _navigateToCompatibilityDetail() async {
+    try {
+      final storage = CompatibilityCoupleStorageService.instance;
+      final couples = await storage.loadCouplesList();
+      SavedCoupleData? singleCouple;
+
+      if (couples.isEmpty) {
+        singleCouple = await storage.loadCoupleData();
+      }
+
+      final hasCouple = couples.isNotEmpty || singleCouple != null;
+      if (hasCouple) {
+        Get.toNamed('/compatibility-couple', arguments: {'type': 'couple'});
+      } else {
+        Get.toNamed('/compatibility-create', arguments: {'type': 'couple'});
+      }
+    } catch (e) {
+      print('❌ Compatibility navigation failed: $e');
+      Get.toNamed('/compatibility-create');
+    }
   }
 
-  void _navigateToPartnershipDetail() {
+  Future<void> _navigateToPartnershipDetail() async {
     try {
-      // Navigate to partnership compatibility detail
-      Get.snackbar(
-        'Thông báo',
-        'Tính năng Đối tác đang phát triển',
-        snackPosition: SnackPosition.TOP,
-        backgroundColor: AppColors.primary,
-        colorText: Colors.white,
-      );
+      final storage = CompatibilityPartnerStorageService.instance;
+      final partners = await storage.loadPartnersList();
+      SavedPartnerData? singlePartner;
+
+      if (partners.isEmpty) {
+        singlePartner = await storage.loadPartnerData();
+      }
+
+      final hasPartner = partners.isNotEmpty || singlePartner != null;
+      if (hasPartner) {
+        Get.toNamed('/compatibility-couple', arguments: {'type': 'partner'});
+      } else {
+        Get.toNamed('/compatibility-create', arguments: {'type': 'partner'});
+      }
     } catch (e) {
       print('❌ Navigation to partnership detail failed: $e');
+      Get.toNamed('/compatibility-create', arguments: {'type': 'partner'});
     }
   }
 }
