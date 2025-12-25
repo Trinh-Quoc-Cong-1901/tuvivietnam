@@ -252,8 +252,8 @@ class GoodDaysWidget extends StatelessWidget {
         Get.toNamed(Routes.GOOD_DAYS_DETAIL);
         break;
       case 'general':
-        // TODO: Navigate to general good days screen
-        _showComingSoonDialog('Xem ngày tốt tổng quát');
+        // Navigate to xem ngay tot xau screen
+        Get.toNamed(Routes.XEM_NGAY_TOT_XAU);
         break;
       case 'wedding':
         // TODO: Navigate to wedding good days screen

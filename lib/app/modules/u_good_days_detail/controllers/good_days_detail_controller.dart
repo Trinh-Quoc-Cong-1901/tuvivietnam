@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../core/services/storage_service.dart';
+import '../../../routes/app_pages.dart';
 import '../../utilities/controllers/utilities_controller.dart';
 
 /// Model cho mỗi item ngày tốt
@@ -227,12 +228,20 @@ class GoodDaysDetailController extends GetxController {
 
   /// Handle khi tap vào một item
   void onItemTap(GoodDayItem item) {
-    // TODO: Navigate to specific good day screen based on item.id
-    Get.snackbar(
-      'Thông báo',
-      'Đang phát triển: ${item.title.replaceAll('\n', ' ')}',
-      snackPosition: SnackPosition.TOP,
-    );
+    switch (item.id) {
+      case 'tot':
+        // Navigate to xem ngay tot xau screen
+        Get.toNamed(Routes.XEM_NGAY_TOT_XAU);
+        break;
+      default:
+        // For other items, show coming soon message
+        Get.snackbar(
+          'Thông báo',
+          'Đang phát triển: ${item.title.replaceAll('\n', ' ')}',
+          snackPosition: SnackPosition.TOP,
+        );
+        break;
+    }
   }
 
   /// Handle edit pinned list

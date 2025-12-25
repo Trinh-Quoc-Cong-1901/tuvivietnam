@@ -26,6 +26,8 @@ abstract class Routes {
   static const COMPATIBILITY_DETAIL = _Paths.COMPATIBILITY_DETAIL;
   static const COMPATIBILITY_CARD = _Paths.COMPATIBILITY_CARD;
   static const GOOD_DAYS_DETAIL = _Paths.GOOD_DAYS_DETAIL;
+  static const XEM_NGAY_TOT_XAU = _Paths.xemNgayTotXau;
+  static const XEM_NGAY_TOT_XAU_RESULT = _Paths.xemNgayTotXauResult;
 }
 
 abstract class _Paths {
@@ -52,4 +54,6 @@ abstract class _Paths {
   static const COMPATIBILITY_DETAIL = '/compatibility-detail';
   static const COMPATIBILITY_CARD = '/compatibility-card';
   static const GOOD_DAYS_DETAIL = '/good-days-detail';
+  static const xemNgayTotXau = '/xem-ngay-tot-xau';
+  static const xemNgayTotXauResult = '/xem-ngay-tot-xau-result';
 }

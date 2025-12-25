@@ -75,6 +75,41 @@ class LunarService {
     // Most lunar months have 29 or 30 days
     return (month % 2 == 0) ? 29 : 30;
   }
+
+  /// Get Can Chi year string
+  /// Lấy chuỗi Can Chi của năm
+  static String getCanChiYear(DateTime date) {
+    // Can (Thiên can) - 10 elements cycle
+    const can = ['Canh', 'Tân', 'Nhâm', 'Quý', 'Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ'];
+    // Chi (Địa chi) - 12 elements cycle
+    const chi = ['Thân', 'Dậu', 'Tuất', 'Hợi', 'Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi'];
+
+    // Calculate based on year
+    // This is a simplified calculation - real calculation needs lunar calendar conversion
+    int year = date.year;
+    int canIndex = (year % 10);
+    int chiIndex = (year % 12);
+
+    return '${can[canIndex]} ${chi[chiIndex]}';
+  }
+
+  /// Get Nap Am (Five Elements) only
+  /// Lấy Nạp Âm (Ngũ hành)
+  static String getNapAmOnly(DateTime date, {required bool isDay}) {
+    // Simplified Five Elements calculation
+    // Real implementation would be much more complex
+    const napAm = ['Kim', 'Mộc', 'Thủy', 'Hỏa', 'Thổ'];
+
+    if (isDay) {
+      // For day calculation
+      int dayIndex = date.day % 5;
+      return napAm[dayIndex];
+    } else {
+      // For year calculation
+      int yearIndex = date.year % 5;
+      return napAm[yearIndex];
+    }
+  }
 }
 
 /// Lunar date time model

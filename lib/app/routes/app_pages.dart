@@ -42,6 +42,8 @@ import '../modules/premium_upgrade/bindings/premium_upgrade_binding.dart';
 import '../modules/premium_upgrade/views/premium_upgrade_view.dart';
 import '../modules/u_good_days_detail/bindings/good_days_detail_binding.dart';
 import '../modules/u_good_days_detail/views/good_days_detail_view.dart';
+import '../modules/xem_ngay_tot_xau/bindings/xem_ngay_tot_xau_binding.dart';
+import '../modules/xem_ngay_tot_xau/views/xem_ngay_tot_xau_view.dart';
 
 part 'app_routes.dart';
 
@@ -159,6 +161,11 @@ class AppPages {
       name: _Paths.GOOD_DAYS_DETAIL,
       page: () => const GoodDaysDetailView(),
       binding: GoodDaysDetailBinding(),
+    ),
+    GetPage(
+      name: _Paths.xemNgayTotXau,
+      page: () => const XemNgayTotXauView(),
+      binding: XemNgayTotXauBinding(),
     ),
   ];
 }
