@@ -17,6 +17,7 @@ class HoroscopePalaceDetailController extends GetxController {
   final RxString birthPlace = ''.obs;
   final RxString viewYear = ''.obs;
   final RxString source = ''.obs;
+  final RxBool isPremiumAccess = false.obs;
 
   // Horoscope image data
   final RxString imageUrl = ''.obs;
@@ -60,6 +61,7 @@ class HoroscopePalaceDetailController extends GetxController {
       birthPlace.value = arguments['birthPlace'] as String? ?? '';
       viewYear.value = arguments['viewYear'] as String? ?? '';
       source.value = arguments['source'] as String? ?? '';
+      isPremiumAccess.value = arguments['isPremiumAccess'] as bool? ?? false;
 
       // Initialize image data
       imageUrl.value = arguments['imageUrl'] as String? ?? '';

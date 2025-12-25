@@ -29,13 +29,21 @@ class HoroscopePalaceDetailView extends GetView<HoroscopePalaceDetailController>
   /// Check if user has premium access (now reactive)
   bool get _hasPremiumAccess {
     try {
-      // Use reactive controller for real-time premium status
-      final controller = _premiumController;
-      return controller.hasPremiumLifetime || controller.horoscopeSheetsCount > 0;
+      // First check if isPremiumAccess is explicitly set from arguments
+      // This handles the case where user has used premium specifically for this sheet
+      if (controller.isPremiumAccess.value == true) {
+        return true;
+      }
+
+      // If not explicitly set, check general premium status
+      final premiumController = _premiumController;
+      return premiumController.hasPremiumLifetime || premiumController.horoscopeSheetsCount > 0;
     } catch (e) {
       debugPrint('❌ Error accessing premium controller, falling back to storage service: $e');
       // Fallback to storage service if reactive controller fails
-      return StorageService.hasPremiumLifetime || StorageService.horoscopeSheetsCount > 0;
+      return controller.isPremiumAccess.value ||
+             StorageService.hasPremiumLifetime ||
+             StorageService.horoscopeSheetsCount > 0;
     }
   }
 

@@ -72,6 +72,21 @@ class PremiumController extends GetxController {
     _horoscopeSheetsCount.value = count;
     print('✅ Horoscope sheets count set: $count');
   }
+
+  /// Use one horoscope sheet (giảm 1 lá số premium)
+  Future<bool> useHoroscopeSheet() async {
+    if (_horoscopeSheetsCount.value <= 0) {
+      print('❌ No horoscope sheets available to use');
+      return false;
+    }
+
+    final newCount = _horoscopeSheetsCount.value - 1;
+    await StorageService.setHoroscopeSheetsCount(newCount);
+    _horoscopeSheetsCount.value = newCount;
+
+    print('✅ Used 1 horoscope sheet, remaining: $newCount');
+    return true;
+  }
 }
 
 /// Premium status enum

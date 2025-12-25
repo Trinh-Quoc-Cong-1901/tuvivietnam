@@ -10,6 +10,9 @@ import '../../../core/widgets/active_sheet_card.dart';
 import '../../../core/widgets/premium_card_widget.dart';
 import '../../../core/services/horoscope_storage_service.dart';
 import '../widgets/saved_sheets_list.dart';
+import '../../../core/widgets/premium_usage_dialog.dart';
+import '../../../core/controllers/premium_controller.dart';
+import '../../../core/services/horoscope_premium_service.dart';
 
 class HoroscopeView extends GetView<HoroscopeController> {
   const HoroscopeView({super.key});
@@ -132,7 +135,7 @@ class HoroscopeView extends GetView<HoroscopeController> {
         borderRadius: BorderRadius.circular(16.r),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
+            color: Colors.black.withValues(alpha: 0.04),
             blurRadius: 12.r,
             offset: Offset(0, 6.h),
           ),
@@ -208,6 +211,66 @@ class HoroscopeView extends GetView<HoroscopeController> {
   /// Navigate to horoscope detail view with horoscope data
   void _navigateToDetail(HoroscopeSheet sheet) async {
     try {
+      // Kiểm tra xem lá số này đã được unlock premium chưa
+      final premiumService = HoroscopePremiumService.instance;
+      final isPremiumUnlocked = premiumService.isSheetPremiumUnlocked(sheet.name);
+
+      // Nếu lá số đã được unlock premium, navigate trực tiếp với premium access
+      if (isPremiumUnlocked) {
+        await _navigateToDetailWithPremium(sheet);
+        return;
+      }
+
+      // Nếu lá số chưa được unlock, kiểm tra trạng thái premium của user
+      final premiumController = PremiumController.instance;
+      final premiumStatus = premiumController.premiumStatus;
+
+      switch (premiumStatus) {
+        case PremiumStatus.unlimited:
+          // User có premium vô hạn -> navigate với premium access
+          await _navigateToDetailWithPremium(sheet);
+          break;
+
+        case PremiumStatus.limited:
+          // User có premium hữu hạn -> hiển thị dialog xác nhận
+          final remainingSheets = premiumController.horoscopeSheetsCount;
+
+          await PremiumUsageDialog.show(
+            sheetName: sheet.name,
+            remainingSheets: remainingSheets,
+            onConfirm: () async {
+              // Người dùng đồng ý sử dụng premium
+              final success = await premiumController.useHoroscopeSheet();
+              if (success) {
+                // Đánh dấu lá số này là đã unlock premium
+                await premiumService.markSheetAsPremium(sheet.name);
+                // Navigate đến chi tiết với premium access
+                await _navigateToDetailWithPremium(sheet);
+              } else {
+                print('❌ Failed to use premium sheet');
+              }
+            },
+            onCancel: () {
+              // Người dùng không đồng ý, navigate với content free
+              _navigateToDetailWithoutPremium(sheet);
+            },
+          );
+          break;
+
+        case PremiumStatus.free:
+          // User free -> navigate với free access
+          _navigateToDetailWithoutPremium(sheet);
+          break;
+      }
+
+    } catch (e) {
+      print('❌ Navigation to detail failed: $e');
+    }
+  }
+
+  /// Navigate to detail với premium access (full content)
+  Future<void> _navigateToDetailWithPremium(HoroscopeSheet sheet) async {
+    try {
       // Load all horoscope items and find the one with matching name
       final storageService = HoroscopeStorageService.instance;
       final horoscopeList = await storageService.loadHoroscopeList();
@@ -216,7 +279,7 @@ class HoroscopeView extends GetView<HoroscopeController> {
         orElse: () => throw Exception('Horoscope not found'),
       );
 
-      // Convert HoroscopeSheet data to detail arguments
+      // Convert HoroscopeSheet data to detail arguments with premium access
       final arguments = <String, dynamic>{
         'name': sheet.name,
         'gender': controller.genderLabel(sheet.gender),
@@ -228,6 +291,7 @@ class HoroscopeView extends GetView<HoroscopeController> {
         'viewYear': savedItem.viewYear,
         'imageUrl': savedItem.imageUrl,
         'localImagePath': savedItem.localImagePath,
+        'isPremiumAccess': true, // Đánh dấu có premium access
         'horoscopeData': savedItem.horoscopeData ?? {
           'name': sheet.name,
           'gender': controller.genderLabel(sheet.gender),
@@ -240,9 +304,51 @@ class HoroscopeView extends GetView<HoroscopeController> {
 
       // Navigate to detail view
       Get.toNamed('/horoscope-detail', arguments: arguments);
-      print('✅ Navigated to detail for: ${sheet.name}');
+      print('✅ Navigated to premium detail for: ${sheet.name}');
     } catch (e) {
-      print('❌ Navigation to detail failed: $e');
+      print('❌ Navigation to premium detail failed: $e');
+    }
+  }
+
+  /// Navigate to detail với free access (limited content)
+  void _navigateToDetailWithoutPremium(HoroscopeSheet sheet) async {
+    try {
+      // Load all horoscope items and find the one with matching name
+      final storageService = HoroscopeStorageService.instance;
+      final horoscopeList = await storageService.loadHoroscopeList();
+      final savedItem = horoscopeList.firstWhere(
+        (item) => item.name == sheet.name,
+        orElse: () => throw Exception('Horoscope not found'),
+      );
+
+      // Convert HoroscopeSheet data to detail arguments with free access
+      final arguments = <String, dynamic>{
+        'name': sheet.name,
+        'gender': controller.genderLabel(sheet.gender),
+        'birthPlace': savedItem.birthPlace,
+        'cungMenh': sheet.destiny,
+        'cungThan': sheet.body,
+        'birthDate': _parseBirthDate(sheet.birthDate),
+        'birthHour': sheet.timeRange,
+        'viewYear': savedItem.viewYear,
+        'imageUrl': savedItem.imageUrl,
+        'localImagePath': savedItem.localImagePath,
+        'isPremiumAccess': false, // Đánh dấu không có premium access
+        'horoscopeData': savedItem.horoscopeData ?? {
+          'name': sheet.name,
+          'gender': controller.genderLabel(sheet.gender),
+          'birthDate': sheet.birthDate,
+          'birthHour': sheet.timeRange,
+          'cungMenh': sheet.destiny,
+          'cungThan': sheet.body,
+        },
+      };
+
+      // Navigate to detail view
+      Get.toNamed('/horoscope-detail', arguments: arguments);
+      print('✅ Navigated to free detail for: ${sheet.name}');
+    } catch (e) {
+      print('❌ Navigation to free detail failed: $e');
     }
   }
 
@@ -274,7 +380,7 @@ class HoroscopeView extends GetView<HoroscopeController> {
           borderRadius: BorderRadius.circular(16.r),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.04),
+              color: Colors.black.withValues(alpha: 0.04),
               blurRadius: 10.r,
               offset: Offset(0, 4.h),
             ),
