@@ -4,6 +4,8 @@ import 'package:tu_vi_dau_so/app/modules/compatibility_overview/views/compatibil
 import 'package:tu_vi_dau_so/app/modules/compatibility_result/views/compatibility_result_view.dart';
 import 'package:tu_vi_dau_so/app/modules/compatibility_detail/views/compatibility_detail_view.dart.dart';
 
+import '../modules/compatibility/bindings/compatibility_binding.dart';
+import '../modules/compatibility/views/compatibility_view.dart';
 import '../modules/compatibility_card/bindings/compatibility_card_binding.dart';
 import '../modules/compatibility_card/views/compatibility_card_view.dart';
 import '../modules/compatibility_couple/bindings/compatibility_couple_binding.dart';
@@ -122,6 +124,11 @@ class AppPages {
       name: _Paths.PREMIUM_UPGRADE,
       page: () => const PremiumUpgradeView(),
       binding: PremiumUpgradeBinding(),
+    ),
+    GetPage(
+      name: _Paths.COMPATIBILITY,
+      page: () => const CompatibilityView(),
+      binding: CompatibilityBinding(),
     ),
     GetPage(
       name: _Paths.COMPATIBILITY_COUPLE,

@@ -6,12 +6,33 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/widgets/custom_back_button.dart';
 import '../../../core/widgets/pattern_background.dart';
 import '../../../core/widgets/premium_locked_content.dart';
+import '../../../core/widgets/premium_usage_locked_content.dart';
+import '../../../core/controllers/premium_controller.dart';
 import '../../../routes/app_pages.dart';
 import '../../compatibility_card/views/compatibility_card_view.dart';
 import '../controllers/compatibility_detail_controller.dart';
 
 class CompatibilityDetailView extends GetView<CompatibilityDetailController> {
   const CompatibilityDetailView({super.key});
+
+  PremiumController get _premiumController {
+    try {
+      return PremiumController.instance;
+    } catch (e) {
+      return Get.find<PremiumController>();
+    }
+  }
+
+  bool get _hasPremiumAccess {
+    try {
+      if (_premiumController.hasPremiumLifetime) {
+        return true;
+      }
+      return controller.isPremiumAccess.value;
+    } catch (e) {
+      return controller.isPremiumAccess.value;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -195,21 +216,51 @@ class CompatibilityDetailView extends GetView<CompatibilityDetailController> {
           ),
         ),
         SizedBox(height: 16.h),
-        PremiumLockedContent(
-          previewText: _getPreviewText(),
-          onUpgradeTap: _onUpgradeTap,
-          description: 'Nâng cấp Premium để luận giải nghiệp duyên cặp đôi: xác định là phúc duyên hay nghiệp nợ, mức độ gắn bó qua đại vận, xu hướng đồng hành hay phân ly về hậu vận, cùng chìa khóa hóa giải để bền lâu.',
-          iconAsset: 'assets/icons/premium.png',
-        ),
+        if (_hasPremiumAccess)
+          Text(
+            _getPreviewText(),
+            style: TextStyle(
+              fontSize: 18.sp,
+              color: const Color(0xFF2E2E2E),
+              height: 1.6,
+              fontFamily: 'SVN-Gilroy',
+            ),
+          )
+        else
+          _buildLockedContent(),
       ],
     );
   }
 
-  void _onUpgradeTap() {
+  Widget _buildLockedContent() {
+    final remainingSheets = _premiumController.horoscopeSheetsCount;
+    if (remainingSheets > 0) {
+      return PremiumUsageLockedContent(
+        previewText: _getPreviewText(),
+        remainingSheets: remainingSheets,
+        isLoading: controller.isUnlockingPremium.value,
+        onUseTap: controller.unlockPremiumForCompatibility,
+        onUpgradeTap: _onUpgradeTap,
+        description: 'Nâng cấp Premium để luận giải nghiệp duyên cặp đôi: xác định là phúc duyên hay nghiệp nợ, mức độ gắn bó qua đại vận, xu hướng đồng hành hay phân ly về hậu vận, cùng chìa khóa hóa giải để bền lâu.',
+        iconAsset: 'assets/icons/premium.png',
+      );
+    }
+    return PremiumLockedContent(
+      previewText: _getPreviewText(),
+      onUpgradeTap: _onUpgradeTap,
+      description: 'Nâng cấp Premium để luận giải nghiệp duyên cặp đôi: xác định là phúc duyên hay nghiệp nợ, mức độ gắn bó qua đại vận, xu hướng đồng hành hay phân ly về hậu vận, cùng chìa khóa hóa giải để bền lâu.',
+      iconAsset: 'assets/icons/premium.png',
+    );
+  }
+
+  Future<void> _onUpgradeTap() async {
     try {
-      Get.toNamed(Routes.PREMIUM_UPGRADE, arguments: {
+      final result = await Get.toNamed(Routes.PREMIUM_UPGRADE, arguments: {
         'source': 'compatibility_detail'
       });
+      if (result == true) {
+        await controller.unlockPremiumForCompatibility();
+      }
     } catch (e) {
       debugPrint('❌ Navigation to premium upgrade failed: $e');
       Get.snackbar('Lỗi', 'Không thể mở màn hình nâng cấp Premium');

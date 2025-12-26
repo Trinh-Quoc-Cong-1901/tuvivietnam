@@ -92,7 +92,7 @@ class ZoomableHoroscopeDialog extends StatelessWidget {
 
           // Instructions text
           Positioned(
-            bottom: 80.h,
+            bottom: 40.h,
             left: 0,
             right: 0,
             child: Container(

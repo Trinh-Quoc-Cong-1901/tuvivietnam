@@ -10,7 +10,6 @@ import '../../../core/widgets/active_sheet_card.dart';
 import '../../../core/widgets/premium_card_widget.dart';
 import '../../../core/services/horoscope_storage_service.dart';
 import '../widgets/saved_sheets_list.dart';
-import '../../../core/widgets/premium_usage_dialog.dart';
 import '../../../core/controllers/premium_controller.dart';
 import '../../../core/services/horoscope_premium_service.dart';
 
@@ -232,29 +231,8 @@ class HoroscopeView extends GetView<HoroscopeController> {
           break;
 
         case PremiumStatus.limited:
-          // User có premium hữu hạn -> hiển thị dialog xác nhận
-          final remainingSheets = premiumController.horoscopeSheetsCount;
-
-          await PremiumUsageDialog.show(
-            sheetName: sheet.name,
-            remainingSheets: remainingSheets,
-            onConfirm: () async {
-              // Người dùng đồng ý sử dụng premium
-              final success = await premiumController.useHoroscopeSheet();
-              if (success) {
-                // Đánh dấu lá số này là đã unlock premium
-                await premiumService.markSheetAsPremium(sheet.name);
-                // Navigate đến chi tiết với premium access
-                await _navigateToDetailWithPremium(sheet);
-              } else {
-                print('❌ Failed to use premium sheet');
-              }
-            },
-            onCancel: () {
-              // Người dùng không đồng ý, navigate với content free
-              _navigateToDetailWithoutPremium(sheet);
-            },
-          );
+          // User có premium hữu hạn -> chỉ navigate, xác nhận sẽ nằm ở màn luận giải
+          _navigateToDetailWithoutPremium(sheet);
           break;
 
         case PremiumStatus.free:

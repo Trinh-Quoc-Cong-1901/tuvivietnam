@@ -43,7 +43,7 @@ class CompatibilityCoupleResultView extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SizedBox(height: 16.h),
-                      _buildHeader(controller),
+                      _buildHeader(context, controller),
                       SizedBox(height: 20.h),
                       _buildCoupleProfileCard(controller),
                       SizedBox(height: 80.h),
@@ -58,12 +58,17 @@ class CompatibilityCoupleResultView extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader(CompatibilityCoupleController controller) {
+  Widget _buildHeader(
+    BuildContext context,
+    CompatibilityCoupleController controller,
+  ) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w),
       child: Row(
         children: [
-          TransparentBackButton(onTap: Get.back),
+          TransparentBackButton(
+            onTap: () => controller.smartBackNavigation(context),
+          ),
           SizedBox(width: 12.w),
           Obx(
             () => Text(

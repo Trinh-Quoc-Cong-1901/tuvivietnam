@@ -190,7 +190,7 @@ class PurchaseSuccessDialog extends StatelessWidget {
                       child: TextButton(
                         onPressed: () {
                           Get.back(); // Close dialog
-                          Get.back(); // Go back to previous screen
+                          Get.back(result: true); // Go back to previous screen with success
                         },
                         style: TextButton.styleFrom(
                           backgroundColor: Colors.transparent,

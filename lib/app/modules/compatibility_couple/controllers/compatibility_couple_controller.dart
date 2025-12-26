@@ -6,6 +6,7 @@ import '../../../core/models/birth_hour.dart';
 import '../../../core/services/compatibility_couple_storage_service.dart';
 import '../../../core/services/compatibility_partner_storage_service.dart';
 import '../../../core/models/horoscope_api_models.dart';
+import '../../main/controllers/main_controller.dart';
 
 enum CoupleGender { male, female }
 enum CompatibilityRelation { couple, partner }
@@ -105,17 +106,66 @@ class CompatibilityCoupleController extends GetxController {
     }
   }
 
-  void smartBackNavigation() {
-    var foundTarget = false;
-    Get.until((route) {
-      if (route.settings.name == '/compatibility') {
-        foundTarget = true;
-        return true;
+  void smartBackNavigation(BuildContext context) {
+    final navigator = Navigator.maybeOf(context);
+    if (navigator != null) {
+      try {
+        var foundTarget = false;
+        navigator.popUntil((route) {
+          if (route.settings.name == '/main') {
+            foundTarget = true;
+            return true;
+          }
+          return false;
+        });
+        if (foundTarget) {
+          // Set tab to compatibility (index 1)
+          _setCompatibilityTab();
+          return;
+        }
+      } catch (e) {
+        print('❌ Navigator error: $e');
       }
-      return false;
-    });
-    if (!foundTarget) {
-      Get.offAllNamed('/compatibility');
+    }
+
+    // Fallback navigation using Get
+    try {
+      final rootNavigator = Get.key.currentState;
+      if (rootNavigator != null) {
+        var foundTarget = false;
+        rootNavigator.popUntil((route) {
+          if (route.settings.name == '/main') {
+            foundTarget = true;
+            return true;
+          }
+          return false;
+        });
+        if (foundTarget) {
+          // Set tab to compatibility (index 1)
+          _setCompatibilityTab();
+          return;
+        }
+      }
+    } catch (e) {
+      print('❌ Root navigator error: $e');
+    }
+
+    // Final fallback - navigate to main with compatibility tab
+    Get.offAllNamed('/main', arguments: {'initialTab': 1});
+  }
+
+  void _setCompatibilityTab() {
+    try {
+      // Try to get MainController and set tab to compatibility (index 1)
+      if (Get.isRegistered<MainController>()) {
+        final mainController = Get.find<MainController>();
+        mainController.changeTabIndex(1);
+        print('✅ Set tab to compatibility (index 1)');
+      } else {
+        print('⚠️ MainController not registered');
+      }
+    } catch (e) {
+      print('⚠️ Error setting compatibility tab: $e');
     }
   }
 

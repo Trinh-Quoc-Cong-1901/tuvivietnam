@@ -11,6 +11,7 @@ class HoroscopeInterpretationController extends GetxController {
   final RxString birthPlace = ''.obs;
   final RxString viewYear = ''.obs;
   final RxString source = ''.obs; // Track navigation source
+  final RxBool isPremiumAccess = false.obs;
 
   // Horoscope image data
   final RxString imageUrl = ''.obs;
@@ -33,6 +34,7 @@ class HoroscopeInterpretationController extends GetxController {
       gender.value = arguments['gender'] as String? ?? '';
       birthPlace.value = arguments['birthPlace'] as String? ?? '';
       viewYear.value = arguments['viewYear'] as String? ?? '';
+      isPremiumAccess.value = arguments['isPremiumAccess'] as bool? ?? false;
 
       // Initialize image data
       imageUrl.value = arguments['imageUrl'] as String? ?? '';
@@ -66,6 +68,7 @@ class HoroscopeInterpretationController extends GetxController {
       'viewYear': viewYear.value,
       'imageUrl': imageUrl.value,
       'localImagePath': localImagePath.value,
+      'isPremiumAccess': isPremiumAccess.value,
     });
   }
 

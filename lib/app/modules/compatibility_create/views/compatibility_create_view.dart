@@ -177,11 +177,14 @@ class CompatibilityCreateView extends GetView<CompatibilityCreateController> {
                               ),
                             ),
                             SizedBox(width: 8.w),
-                            Text(
-                              'Đang tạo lá số...',
-                              style: TextStyle(
-                                fontSize: 16.sp,
-                                fontWeight: FontWeight.w600,
+                            Flexible(
+                              child: Text(
+                                'Đang tạo lá số...',
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 16.sp,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
                           ],

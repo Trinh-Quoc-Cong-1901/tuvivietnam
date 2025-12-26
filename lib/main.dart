@@ -6,6 +6,7 @@ import 'app/routes/app_pages.dart';
 import 'app/core/constants/app_theme.dart';
 import 'app/core/services/storage_service.dart';
 import 'app/core/services/horoscope_premium_service.dart';
+import 'app/core/services/compatibility_premium_service.dart';
 import 'app/core/controllers/premium_controller.dart';
 import 'app/core/utils/horoscope_image_path_resolver.dart';
 
@@ -31,6 +32,10 @@ void main() async {
   // Initialize and register horoscope premium service globally
   Get.put(HoroscopePremiumService(), permanent: true);
   debugPrint('✅ HoroscopePremiumService initialized and registered globally');
+
+  // Initialize and register compatibility premium service globally
+  Get.put(CompatibilityPremiumService(), permanent: true);
+  debugPrint('✅ CompatibilityPremiumService initialized and registered globally');
 
   runApp(const MainApp());
 }

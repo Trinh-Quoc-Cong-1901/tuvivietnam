@@ -18,6 +18,7 @@ abstract class Routes {
   static const EVENTS_LIST = _Paths.EVENTS_LIST;
   static const EVENT_COUNTDOWN = _Paths.EVENT_COUNTDOWN;
   static const PROFILE_DETAILS = _Paths.PROFILE_DETAILS;
+  static const COMPATIBILITY = _Paths.COMPATIBILITY;
   static const COMPATIBILITY_CREATE = _Paths.COMPATIBILITY_CREATE;
   static const COMPATIBILITY_COUPLE = _Paths.COMPATIBILITY_COUPLE;
   static const COMPATIBILITY_PARTNER = _Paths.COMPATIBILITY_PARTNER;
@@ -46,6 +47,7 @@ abstract class _Paths {
   static const EVENTS_LIST = '/events-list';
   static const EVENT_COUNTDOWN = '/event-countdown';
   static const PROFILE_DETAILS = '/profile-details';
+  static const COMPATIBILITY = '/compatibility';
   static const COMPATIBILITY_CREATE = '/compatibility-create';
   static const COMPATIBILITY_COUPLE = '/compatibility-couple';
   static const COMPATIBILITY_PARTNER = '/compatibility-partner';

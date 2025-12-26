@@ -4,6 +4,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../horoscope/controllers/horoscope_controller.dart';
 import '../../../core/widgets/custom_dropdown_dialog.dart';
+import '../../../core/controllers/premium_controller.dart';
+import '../../../core/services/horoscope_premium_service.dart';
 
 
 class HoroscopePalaceDetailController extends GetxController {
@@ -18,6 +20,8 @@ class HoroscopePalaceDetailController extends GetxController {
   final RxString viewYear = ''.obs;
   final RxString source = ''.obs;
   final RxBool isPremiumAccess = false.obs;
+  final RxBool isPremiumAccessSet = false.obs;
+  final RxBool isUnlockingPremium = false.obs;
 
   // Horoscope image data
   final RxString imageUrl = ''.obs;
@@ -61,7 +65,10 @@ class HoroscopePalaceDetailController extends GetxController {
       birthPlace.value = arguments['birthPlace'] as String? ?? '';
       viewYear.value = arguments['viewYear'] as String? ?? '';
       source.value = arguments['source'] as String? ?? '';
-      isPremiumAccess.value = arguments['isPremiumAccess'] as bool? ?? false;
+      if (arguments.containsKey('isPremiumAccess')) {
+        isPremiumAccessSet.value = true;
+        isPremiumAccess.value = arguments['isPremiumAccess'] as bool? ?? false;
+      }
 
       // Initialize image data
       imageUrl.value = arguments['imageUrl'] as String? ?? '';
@@ -235,6 +242,7 @@ Dựa trên phân tích của cung này, chúng tôi có một số lời khuyê
         'viewYear': viewYear.value,
         'imageUrl': imageUrl.value,
         'localImagePath': localImagePath.value,
+        'isPremiumAccess': isPremiumAccess.value,
       });
     } else if (source.value == 'interpretation') {
       // From horoscope_interpretation -> use Get.back()
@@ -243,6 +251,48 @@ Dựa trên phân tích của cung này, chúng tôi có một số lời khuyê
       // Default back navigation
       Get.back();
     }
+  }
+
+  Future<void> unlockPremiumForSheet() async {
+    if (isPremiumAccess.value || isUnlockingPremium.value) {
+      return;
+    }
+
+    isUnlockingPremium.value = true;
+    try {
+      final premiumController = PremiumController.instance;
+      if (premiumController.hasPremiumLifetime) {
+        isPremiumAccessSet.value = true;
+        isPremiumAccess.value = true;
+        return;
+      }
+
+      if (premiumController.horoscopeSheetsCount <= 0) {
+        return;
+      }
+
+      final apiSuccess = await _mockUsePremiumApi();
+      if (!apiSuccess) {
+        return;
+      }
+
+      final used = await premiumController.useHoroscopeSheet();
+      if (!used) {
+        return;
+      }
+
+      await HoroscopePremiumService.instance.markSheetAsPremium(name.value);
+      isPremiumAccessSet.value = true;
+      isPremiumAccess.value = true;
+      _loadContent();
+    } finally {
+      isUnlockingPremium.value = false;
+    }
+  }
+
+  Future<bool> _mockUsePremiumApi() async {
+    await Future.delayed(const Duration(milliseconds: 600));
+    return true;
   }
 
   // Pagination methods

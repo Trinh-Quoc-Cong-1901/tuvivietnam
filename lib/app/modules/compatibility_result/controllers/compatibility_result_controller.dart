@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../core/models/horoscope_api_models.dart';
+import '../../../core/services/image_download_service.dart';
 import '../../../core/services/compatibility_couple_storage_service.dart';
 import '../../../core/services/compatibility_partner_storage_service.dart';
+import '../../../core/controllers/premium_controller.dart';
+import '../../../core/services/compatibility_premium_service.dart';
+import '../../../core/widgets/premium_usage_dialog.dart';
 
 class CompatibilityResultController extends GetxController {
   RxInt selectedTab = 0.obs;
@@ -10,6 +15,9 @@ class CompatibilityResultController extends GetxController {
   int? _selectedIndex;
   String? _lastArgsType;
   int? get selectedIndex => _selectedIndex;
+  final RxBool isDownloading = false.obs;
+  final RxInt cooldownSeconds = 0.obs;
+  DateTime? _lastDownloadTime;
 
   // Couple data
   final Rx<SavedCoupleData?> coupleData = Rx<SavedCoupleData?>(null);
@@ -57,6 +65,161 @@ class CompatibilityResultController extends GetxController {
     }
   }
 
+  HoroscopeItem? buildHoroscopeItemForTab(int tabIndex) {
+    if (compatibilityType.value == 'couple') {
+      final person = tabIndex == 0
+          ? coupleData.value?.personOne
+          : coupleData.value?.personTwo;
+      if (person == null) return null;
+      return HoroscopeItem(
+        hoTen: person.name,
+        gioiTinh: person.gender,
+        ngaySinh: person.birthDate,
+        gioSinh: person.birthHour,
+        namXem: DateTime.now().year,
+        data: person.horoscopeData?.horoscopeDetails,
+        createdAt: DateTime.now().toIso8601String(),
+        cachedImageUrl: person.imageUrl ?? person.horoscopeData?.imageUrl,
+        isLunar: person.isLunar,
+      );
+    }
+
+    final person = tabIndex == 0
+        ? partnerData.value?.personOne
+        : partnerData.value?.personTwo;
+    if (person == null) return null;
+    return HoroscopeItem(
+      hoTen: person.name,
+      gioiTinh: person.gender,
+      ngaySinh: person.birthDate,
+      gioSinh: person.birthHour,
+      namXem: DateTime.now().year,
+      data: person.horoscopeData?.horoscopeDetails,
+      createdAt: DateTime.now().toIso8601String(),
+      cachedImageUrl: person.imageUrl ?? person.horoscopeData?.imageUrl,
+      isLunar: person.isLunar,
+    );
+  }
+
+  Future<void> handleDownloadCurrentTab() async {
+    try {
+      await _safeHandleDownloadCurrentTab();
+    } catch (e) {
+      debugPrint('❌ [DOWNLOAD SAFE] Critical download error: $e');
+      _handleDownloadFailure(e);
+    }
+  }
+
+  Future<void> _safeHandleDownloadCurrentTab() async {
+    final now = DateTime.now();
+    if (isDownloading.value ||
+        (_lastDownloadTime != null &&
+            now.difference(_lastDownloadTime!).inSeconds < 3)) {
+      debugPrint('Download already in progress or too soon after last download, ignoring tap');
+      return;
+    }
+
+    final person = _getPersonForTab(selectedTab.value);
+    final imageUrl = currentTabImageUrl;
+    if (person == null || imageUrl == null || imageUrl.isEmpty) {
+      Get.snackbar(
+        'Thông báo',
+        'Chưa có lá số để tải xuống. Vui lòng đợi lá số được tạo xong.',
+        backgroundColor: Colors.orange,
+        colorText: Colors.white,
+        snackPosition: SnackPosition.TOP,
+        duration: const Duration(seconds: 3),
+      );
+      return;
+    }
+
+    isDownloading.value = true;
+
+    try {
+      debugPrint('🚀 Starting download process...');
+      await Future.delayed(const Duration(milliseconds: 100));
+
+      final result = await ImageDownloadService.downloadHoroscopeImage(
+        imageUrl: imageUrl,
+        name: person.name,
+        birthDate: person.birthDate,
+        birthHour: person.birthHour,
+      );
+
+      if (result['success'] == true) {
+        _lastDownloadTime = DateTime.now();
+        _startCooldownTimer();
+
+        ImageDownloadService.showSuccessDialog(
+          title: 'Thành công!',
+          message: result['message'] ?? 'Lá số đã được lưu thành công!',
+          detailMessage: result['detailMessage'],
+        );
+
+        debugPrint('✅ Download completed successfully: ${result['savedPath']}');
+      } else {
+        throw Exception(result['message'] ?? 'Download failed');
+      }
+    } catch (e) {
+      rethrow;
+    } finally {
+      isDownloading.value = false;
+    }
+  }
+
+  void _handleDownloadFailure(dynamic error) {
+    final errorMessage = _getDownloadErrorMessage(error);
+
+    debugPrint('❌ [DOWNLOAD FAIL] $errorMessage');
+
+    ImageDownloadService.showErrorDialog(
+      title: 'Lỗi tải xuống',
+      message: errorMessage,
+    );
+
+    isDownloading.value = false;
+  }
+
+  String _getDownloadErrorMessage(dynamic error) {
+    final errorString = error.toString().toLowerCase();
+
+    if (errorString.contains('permission') || errorString.contains('access')) {
+      return 'Không có quyền truy cập bộ nhớ. Vui lòng cấp quyền trong Cài đặt.';
+    } else if (errorString.contains('space') || errorString.contains('storage')) {
+      return 'Không đủ dung lượng để lưu file. Vui lòng giải phóng bộ nhớ.';
+    } else if (errorString.contains('network') || errorString.contains('connection')) {
+      return 'Lỗi kết nối mạng. Vui lòng kiểm tra internet và thử lại.';
+    } else if (errorString.contains('timeout')) {
+      return 'Hết thời gian chờ tải xuống. Vui lòng thử lại.';
+    } else if (errorString.contains('thư mục tải xuống')) {
+      return 'Không thể truy cập thư mục Downloads. Vui lòng thử lại.';
+    } else {
+      return 'Không thể tải lá số về máy. Vui lòng thử lại sau.';
+    }
+  }
+
+  void _startCooldownTimer() {
+    const cooldownDuration = 3;
+    cooldownSeconds.value = cooldownDuration;
+
+    Future.doWhile(() async {
+      await Future.delayed(const Duration(seconds: 1));
+      cooldownSeconds.value--;
+      return cooldownSeconds.value > 0;
+    });
+  }
+
+  dynamic _getPersonForTab(int tabIndex) {
+    if (compatibilityType.value == 'couple') {
+      return tabIndex == 0
+          ? coupleData.value?.personOne
+          : coupleData.value?.personTwo;
+    }
+    return tabIndex == 0
+        ? partnerData.value?.personOne
+        : partnerData.value?.personTwo;
+  }
+
   void _onScroll() {
     if (scrollController.hasClients) {
       showScrollToTop.value = scrollController.offset > 200;
@@ -68,6 +231,79 @@ class CompatibilityResultController extends GetxController {
   }
 
   void overviewCompatibility() {
+    _handlePremiumAndNavigate();
+  }
+
+  String _getPremiumKey() {
+    final keyIndex = selectedIndex?.toString() ?? 'latest';
+    return '${compatibilityType.value}_$keyIndex';
+  }
+
+  String _getSheetDisplayName() {
+    final person1Name = compatibilityType.value == 'couple'
+        ? coupleData.value?.personOne.name
+        : partnerData.value?.personOne.name;
+    final person2Name = compatibilityType.value == 'couple'
+        ? coupleData.value?.personTwo.name
+        : partnerData.value?.personTwo.name;
+
+    if (person1Name != null && person1Name.isNotEmpty &&
+        person2Name != null && person2Name.isNotEmpty) {
+      return '$person1Name - $person2Name';
+    }
+    if (person1Name != null && person1Name.isNotEmpty) {
+      return person1Name;
+    }
+    if (person2Name != null && person2Name.isNotEmpty) {
+      return person2Name;
+    }
+    return 'Tương hợp';
+  }
+
+  Future<void> _handlePremiumAndNavigate() async {
+    final premiumKey = _getPremiumKey();
+    final premiumService = CompatibilityPremiumService.instance;
+    final isUnlocked =
+        premiumService.isCompatibilityPremiumUnlocked(premiumKey);
+
+    if (isUnlocked) {
+      _navigateToOverview();
+      return;
+    }
+
+    final premiumController = PremiumController.instance;
+    switch (premiumController.premiumStatus) {
+      case PremiumStatus.unlimited:
+        await premiumService.markCompatibilityAsPremium(premiumKey);
+        _navigateToOverview();
+        break;
+      case PremiumStatus.limited:
+        final remainingSheets = premiumController.horoscopeSheetsCount;
+        final confirmed = await PremiumUsageDialog.show(
+          sheetName: _getSheetDisplayName(),
+          remainingSheets: remainingSheets,
+          onConfirm: () {},
+          onCancel: () {},
+        );
+        if (confirmed != true) {
+          _navigateToOverview();
+          return;
+        }
+        final success = await premiumController.useHoroscopeSheet();
+        if (success) {
+          await premiumService.markCompatibilityAsPremium(premiumKey);
+          _navigateToOverview();
+        } else {
+          debugPrint('❌ Failed to use premium sheet for compatibility');
+        }
+        break;
+      case PremiumStatus.free:
+        _navigateToOverview();
+        break;
+    }
+  }
+
+  void _navigateToOverview() {
     Get.toNamed(
       '/compatibility-overview',
       arguments: {

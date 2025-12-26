@@ -11,6 +11,7 @@ import '../controllers/compatibility_result_controller.dart';
 import '../../../core/widgets/scroll_to_top_button.dart';
 import '../../../core/widgets/generic_horoscope_chart.dart';
 import '../../../core/widgets/generic_action_button.dart';
+import '../../../core/widgets/zoomable_horoscope_dialog.dart';
 
 class CompatibilityResultView extends GetView<CompatibilityResultController> {
   const CompatibilityResultView({super.key});
@@ -112,10 +113,7 @@ class CompatibilityResultView extends GetView<CompatibilityResultController> {
 
   Widget _buildHoroscopeCard() {
     return Obx(() => GenericHoroscopeChart(
-      onTap: () => Get.snackbar(
-        "Thông báo",
-        "Chức năng zoom lá số đang phát triển",
-      ),
+      onTap: () => _showZoomDialog(Get.context),
       aspectRatio: 0.7,
       imageUrl: controller.currentTabImageUrl,
       placeholder: Container(
@@ -149,17 +147,72 @@ class CompatibilityResultView extends GetView<CompatibilityResultController> {
     ));
   }
 
+  void _showZoomDialog(BuildContext? context) {
+    if (context == null) {
+      return;
+    }
+    final horoscopeItem = controller.buildHoroscopeItemForTab(
+      controller.selectedTab.value,
+    );
+    final imageUrl = controller.currentTabImageUrl;
+    if (horoscopeItem == null || imageUrl == null || imageUrl.isEmpty) {
+      Get.snackbar(
+        "Thông báo",
+        "Chưa có ảnh lá số để phóng to",
+      );
+      return;
+    }
+
+    ZoomableHoroscopeDialog.show(
+      context: context,
+      cachedImageUrl: imageUrl,
+      horoscopeItem: horoscopeItem,
+      errorWidget: (context) => Container(
+        color: Colors.black26,
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.error_outline,
+                color: Colors.white,
+                size: 48.sp,
+              ),
+              SizedBox(height: 16.h),
+              Text(
+                'Không thể hiển thị ảnh',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 16.sp,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildActionButtons() {
     return Row(
       children: [
         Expanded(
           flex: 44,
-          child: GenericActionButton.download(
-            onTap: () => Get.snackbar(
-              "Thông báo",
-              "Chức năng tải lá số đang phát triển",
-            ),
-          ),
+          child: Obx(() {
+            final isLoading = controller.isDownloading.value;
+            final cooldownSeconds = controller.cooldownSeconds.value;
+            final isDisabled = isLoading || cooldownSeconds > 0;
+            final buttonText = cooldownSeconds > 0
+                ? 'Đợi ${cooldownSeconds}s...'
+                : 'Tải lá số';
+            return GenericActionButton.download(
+              onTap: controller.handleDownloadCurrentTab,
+              isLoading: isLoading,
+              isDisabled: isDisabled,
+              text: buttonText,
+            );
+          }),
         ),
         SizedBox(width: 10.w),
         Expanded(

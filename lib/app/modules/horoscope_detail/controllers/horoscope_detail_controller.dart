@@ -8,6 +8,10 @@ import '../../../core/services/horoscope_api_service.dart';
 import '../../../core/models/horoscope_api_models.dart';
 import '../../../core/utils/horoscope_image_path_resolver.dart';
 import '../../../core/services/horoscope_storage_service.dart';
+import '../../../core/controllers/premium_controller.dart';
+import '../../../core/services/horoscope_premium_service.dart';
+import '../../../core/services/image_download_service.dart';
+import '../../../core/widgets/premium_usage_dialog.dart';
 import '../../horoscope/controllers/horoscope_controller.dart';
 import 'dart:async';
 
@@ -106,6 +110,11 @@ class HoroscopeDetailController extends GetxController {
       _parseBirthDate(args['birthDate']);
       birthHour.value = args['birthHour']?.toString() ?? '';
       _parseViewYear(args['viewYear']);
+
+      // Update hasImage state if we have any image source
+      if (imageUrl.value.isNotEmpty || localImagePath.value.isNotEmpty) {
+        hasImage.value = true;
+      }
 
     } catch (e) {
       debugPrint('⚠️ [PARSE ARGS] Error parsing arguments: $e');
@@ -531,13 +540,15 @@ class HoroscopeDetailController extends GetxController {
       return;
     }
 
-    if (!hasImage.value) {
+    // Check if we have any image source available (URL or local path)
+    if (!hasImage.value && imageUrl.value.isEmpty && localImagePath.value.isEmpty) {
       Get.snackbar(
         'Thông báo',
-        'Chưa có ảnh lá số để tải',
+        'Chưa có lá số để tải xuống. Vui lòng đợi lá số được tạo xong.',
         backgroundColor: Colors.orange,
         colorText: Colors.white,
         snackPosition: SnackPosition.TOP,
+        duration: const Duration(seconds: 3),
       );
       return;
     }
@@ -550,19 +561,30 @@ class HoroscopeDetailController extends GetxController {
       // Give UI time to show "Đang tải..." state
       await Future.delayed(const Duration(milliseconds: 100));
 
-      final imageBytes = await _getImageBytesForDownload();
+      // Use the new ImageDownloadService
+      final result = await ImageDownloadService.downloadHoroscopeImage(
+        imageUrl: imageUrl.value,
+        localImagePath: localImagePath.value.isNotEmpty ? localImagePath.value : null,
+        name: name.value,
+        birthDate: birthDate.value,
+        birthHour: birthHour.value,
+      );
 
-      if (imageBytes != null && imageBytes.isNotEmpty) {
-        await _saveImageToGallery(imageBytes);
-
+      if (result['success'] == true) {
         // Record download time and start cooldown
         _lastDownloadTime = DateTime.now();
         _startCooldownTimer();
 
-        // Show success message
-        _showDownloadSuccessMessage();
+        // Show success dialog using service
+        ImageDownloadService.showSuccessDialog(
+          title: 'Thành công!',
+          message: result['message'] ?? 'Lá số đã được lưu thành công!',
+          detailMessage: result['detailMessage'],
+        );
+
+        debugPrint('✅ Download completed successfully: ${result['savedPath']}');
       } else {
-        throw Exception('Không có dữ liệu ảnh');
+        throw Exception(result['message'] ?? 'Download failed');
       }
     } catch (e) {
       rethrow; // Re-throw for safe handler
@@ -571,38 +593,6 @@ class HoroscopeDetailController extends GetxController {
     }
   }
 
-  /// Get image bytes for download with fallback mechanisms
-  Future<Uint8List?> _getImageBytesForDownload() async {
-    Uint8List? imageBytes;
-
-    // Strategy 1: Try local cache first (if cache is available)
-    if (cacheAvailable.value && localImagePath.value.isNotEmpty) {
-      imageBytes = await _getImageFromLocalCache();
-    }
-
-    // Strategy 2: Download from URL if no local cache
-    if (imageBytes == null && imageUrl.value.isNotEmpty) {
-      imageBytes = await _downloadImageFromUrl(imageUrl.value);
-    }
-
-    return imageBytes;
-  }
-
-  /// Get image from local cache with error handling
-  Future<Uint8List?> _getImageFromLocalCache() async {
-    try {
-      final localFile = _safeResolveToFile(localImagePath.value);
-      if (localFile != null && await localFile.exists()) {
-        final bytes = await localFile.readAsBytes();
-        debugPrint('✅ [DOWNLOAD] Loaded ${(bytes.length / 1024).toStringAsFixed(2)} KB from cache');
-        return bytes;
-      }
-    } catch (e) {
-      debugPrint('⚠️ [DOWNLOAD] Could not access local cache: $e');
-      // Continue with network download
-    }
-    return null;
-  }
 
   /// Safe wrapper for HoroscopeImagePathResolver.resolveToFile
   File? _safeResolveToFile(String path) {
@@ -614,66 +604,6 @@ class HoroscopeDetailController extends GetxController {
     }
   }
 
-  /// Download image from URL for download action
-  Future<Uint8List?> _downloadImageFromUrl(String url) async {
-    debugPrint('📥 [DOWNLOAD] Downloading from network: $url');
-
-    final dio = Dio();
-    try {
-      final response = await dio.get(
-        url,
-        options: Options(
-          responseType: ResponseType.bytes,
-          sendTimeout: const Duration(seconds: 20),
-          receiveTimeout: const Duration(seconds: 20),
-        ),
-      ).timeout(const Duration(seconds: 30));
-
-      if (response.statusCode == 200 && response.data != null) {
-        final bytes = Uint8List.fromList(response.data as List<int>);
-        if (bytes.isNotEmpty) {
-          debugPrint('🔽 [DOWNLOAD] Downloaded ${(bytes.length / 1024).toStringAsFixed(2)} KB');
-          return bytes;
-        }
-      }
-
-      throw Exception('Invalid response: ${response.statusCode}');
-    } on DioException catch (e) {
-      throw Exception('Network error: ${e.message}');
-    } on TimeoutException catch (e) {
-      throw Exception('Download timeout: ${e.message}');
-    } finally {
-      dio.close(force: true);
-    }
-  }
-
-  /// Save image to gallery (placeholder for now)
-  Future<void> _saveImageToGallery(Uint8List imageBytes) async {
-    // Generate filename
-    final cleanName = name.value.replaceAll(RegExp(r'[^\w\s-]'), '').replaceAll(RegExp(r'\s+'), '_');
-    final fileName = 'horoscope_${cleanName}_${DateTime.now().millisecondsSinceEpoch}.png';
-
-    debugPrint('💾 [GALLERY] Would save to gallery: $fileName (${(imageBytes.length / 1024).toStringAsFixed(2)} KB)');
-
-    // TODO: Implement actual gallery save when packages are available
-    // await Gal.putImageBytes(imageBytes, album: 'TuViVietNam', name: fileName);
-
-    // For now, simulate save delay
-    await Future.delayed(const Duration(milliseconds: 500));
-  }
-
-  /// Show download success message
-  void _showDownloadSuccessMessage() {
-    Get.snackbar(
-      'Thành công',
-      'Đã tải lá số thành công',
-      backgroundColor: Colors.green,
-      colorText: Colors.white,
-      icon: const Icon(Icons.check_circle, color: Colors.white),
-      snackPosition: SnackPosition.TOP,
-      duration: const Duration(seconds: 2),
-    );
-  }
 
   /// Handle download failure gracefully
   void _handleDownloadFailure(dynamic error) {
@@ -681,13 +611,10 @@ class HoroscopeDetailController extends GetxController {
 
     debugPrint('❌ [DOWNLOAD FAIL] $errorMessage');
 
-    Get.snackbar(
-      'Lỗi tải xuống',
-      errorMessage,
-      backgroundColor: Colors.red,
-      colorText: Colors.white,
-      snackPosition: SnackPosition.TOP,
-      duration: const Duration(seconds: 3),
+    // Use service error dialog for consistency
+    ImageDownloadService.showErrorDialog(
+      title: 'Lỗi tải xuống',
+      message: errorMessage,
     );
 
     // Reset download state
@@ -699,15 +626,17 @@ class HoroscopeDetailController extends GetxController {
     final errorString = error.toString().toLowerCase();
 
     if (errorString.contains('permission') || errorString.contains('access')) {
-      return 'Không có quyền truy cập thư viện ảnh. Vui lòng cấp quyền trong Cài đặt.';
+      return 'Không có quyền truy cập bộ nhớ. Vui lòng cấp quyền trong Cài đặt.';
     } else if (errorString.contains('space') || errorString.contains('storage')) {
-      return 'Không đủ dung lượng để lưu ảnh. Vui lòng giải phóng bộ nhớ.';
+      return 'Không đủ dung lượng để lưu file. Vui lòng giải phóng bộ nhớ.';
     } else if (errorString.contains('network') || errorString.contains('connection')) {
       return 'Lỗi kết nối mạng. Vui lòng kiểm tra internet và thử lại.';
     } else if (errorString.contains('timeout')) {
       return 'Hết thời gian chờ tải xuống. Vui lòng thử lại.';
+    } else if (errorString.contains('thư mục tải xuống')) {
+      return 'Không thể truy cập thư mục Downloads. Vui lòng thử lại.';
     } else {
-      return 'Không thể tải lá số. Vui lòng thử lại sau.';
+      return 'Không thể tải lá số về máy. Vui lòng thử lại sau.';
     }
   }
 
@@ -751,12 +680,60 @@ class HoroscopeDetailController extends GetxController {
   }
 
   /// Navigate to interpretation view
-  void navigateToInterpretation() {
+  void navigateToInterpretation() async {
     final args = Get.arguments;
 
     // Pass the original source if coming from horoscope_create, otherwise use horoscope_detail
-    final navigationSource = source.value == 'horoscope_create' ? 'horoscope_create' : 'horoscope_detail';
+    final navigationSource =
+        source.value == 'horoscope_create' ? 'horoscope_create' : 'horoscope_detail';
 
+    final sheetName = args?['name'] ?? name.value;
+    final premiumService = HoroscopePremiumService.instance;
+    final isPremiumUnlocked = premiumService.isSheetPremiumUnlocked(sheetName);
+
+    if (isPremiumUnlocked) {
+      _goToInterpretation(navigationSource, args, isPremiumAccess: true);
+      return;
+    }
+
+    final premiumController = PremiumController.instance;
+    final premiumStatus = premiumController.premiumStatus;
+
+    switch (premiumStatus) {
+      case PremiumStatus.unlimited:
+        _goToInterpretation(navigationSource, args, isPremiumAccess: true);
+        break;
+      case PremiumStatus.limited:
+        final remainingSheets = premiumController.horoscopeSheetsCount;
+        final confirmed = await PremiumUsageDialog.show(
+          sheetName: sheetName,
+          remainingSheets: remainingSheets,
+          onConfirm: () {},
+          onCancel: () {},
+        );
+        if (confirmed != true) {
+          _goToInterpretation(navigationSource, args, isPremiumAccess: false);
+          return;
+        }
+        final success = await premiumController.useHoroscopeSheet();
+        if (success) {
+          await premiumService.markSheetAsPremium(sheetName);
+          _goToInterpretation(navigationSource, args, isPremiumAccess: true);
+        } else {
+          debugPrint('❌ Failed to use premium sheet');
+        }
+        break;
+      case PremiumStatus.free:
+        _goToInterpretation(navigationSource, args, isPremiumAccess: false);
+        break;
+    }
+  }
+
+  void _goToInterpretation(
+    String navigationSource,
+    dynamic args, {
+    required bool isPremiumAccess,
+  }) {
     Get.toNamed('/horoscope-interpretation', arguments: {
       'source': navigationSource,
       'name': args?['name'] ?? name.value,
@@ -768,6 +745,7 @@ class HoroscopeDetailController extends GetxController {
       'horoscopeData': horoscopeData.value,
       'imageUrl': imageUrl.value,
       'localImagePath': localImagePath.value,
+      'isPremiumAccess': isPremiumAccess,
     });
   }
 

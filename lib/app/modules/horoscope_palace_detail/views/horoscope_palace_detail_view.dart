@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:tu_vi_dau_so/app/core/widgets/premium_locked_content.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/services/storage_service.dart';
 import '../../../core/controllers/premium_controller.dart';
 import '../../../core/widgets/custom_back_button.dart';
-import '../../../core/widgets/premium_locked_content.dart';
+import '../../../core/widgets/premium_usage_locked_content.dart';
 import '../../../routes/app_pages.dart';
 import '../controllers/horoscope_palace_detail_controller.dart';
 import '../widgets/palace_card.dart';
@@ -31,8 +32,8 @@ class HoroscopePalaceDetailView extends GetView<HoroscopePalaceDetailController>
     try {
       // First check if isPremiumAccess is explicitly set from arguments
       // This handles the case where user has used premium specifically for this sheet
-      if (controller.isPremiumAccess.value == true) {
-        return true;
+      if (controller.isPremiumAccessSet.value) {
+        return controller.isPremiumAccess.value;
       }
 
       // If not explicitly set, check general premium status
@@ -41,9 +42,10 @@ class HoroscopePalaceDetailView extends GetView<HoroscopePalaceDetailController>
     } catch (e) {
       debugPrint('❌ Error accessing premium controller, falling back to storage service: $e');
       // Fallback to storage service if reactive controller fails
-      return controller.isPremiumAccess.value ||
-             StorageService.hasPremiumLifetime ||
-             StorageService.horoscopeSheetsCount > 0;
+      if (controller.isPremiumAccessSet.value) {
+        return controller.isPremiumAccess.value;
+      }
+      return StorageService.hasPremiumLifetime || StorageService.horoscopeSheetsCount > 0;
     }
   }
 
@@ -309,6 +311,16 @@ class HoroscopePalaceDetailView extends GetView<HoroscopePalaceDetailController>
   Widget _buildSuccessContent() {
     // Check if content should be locked for free users
     if (_shouldShowLockedContent) {
+      final remainingSheets = _premiumController.horoscopeSheetsCount;
+      if (remainingSheets > 0) {
+        return PremiumUsageLockedContent(
+          previewText: _getPreviewText(),
+          remainingSheets: remainingSheets,
+          isLoading: controller.isUnlockingPremium.value,
+          onUseTap: controller.unlockPremiumForSheet,
+          onUpgradeTap: _navigateToPremium,
+        );
+      }
       return PremiumLockedContent(
         previewText: _getPreviewText(),
         onUpgradeTap: _navigateToPremium,
@@ -368,11 +380,14 @@ class HoroscopePalaceDetailView extends GetView<HoroscopePalaceDetailController>
   }
 
   /// Navigate to premium upgrade page
-  void _navigateToPremium() {
+  Future<void> _navigateToPremium() async {
     try {
-      Get.toNamed(Routes.PREMIUM_UPGRADE, arguments: {
+      final result = await Get.toNamed(Routes.PREMIUM_UPGRADE, arguments: {
         'source': 'palace_detail_lock'
       });
+      if (result == true) {
+        await controller.unlockPremiumForSheet();
+      }
     } catch (e) {
       debugPrint('❌ Navigation to premium failed: $e');
     }
