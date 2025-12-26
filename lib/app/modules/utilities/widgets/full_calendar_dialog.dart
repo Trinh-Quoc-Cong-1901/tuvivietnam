@@ -132,7 +132,7 @@ class FullCalendarDialog extends StatelessWidget {
       children: [
         Obx(
           () => Text(
-            controller.formattedMonthYear,
+            controller.formattedMonthYearFull,
             style: TextStyle(
               fontSize: 18.sp,
               fontWeight: FontWeight.w600,
@@ -144,7 +144,7 @@ class FullCalendarDialog extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             IconButton(
-              onPressed: controller.previousMonth,
+              onPressed: controller.previousMonthFull,
               icon: Icon(
                 Icons.chevron_left,
                 color: AppColors.textPrimary,
@@ -152,7 +152,7 @@ class FullCalendarDialog extends StatelessWidget {
               ),
             ),
             IconButton(
-              onPressed: controller.nextMonth,
+              onPressed: controller.nextMonthFull,
               icon: Icon(
                 Icons.chevron_right,
                 color: AppColors.textPrimary,

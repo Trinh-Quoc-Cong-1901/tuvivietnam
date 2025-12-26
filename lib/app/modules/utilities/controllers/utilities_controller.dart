@@ -78,6 +78,7 @@ class UtilitiesController extends GetxController {
   // Calendar data
   final selectedDate = DateTime.now().obs;
   final currentMonth = DateTime.now().obs;
+  final currentWeekStart = DateTime.now().obs; // Ngày đầu tuần hiện tại
   final attendedDates = <DateTime>[].obs; // Danh sách ngày đã điểm danh
 
   // Upcoming events
@@ -118,6 +119,7 @@ class UtilitiesController extends GetxController {
     _eventApiService = EventApiService();
 
     // Initialize lightweight data first (non-blocking)
+    _initializeCurrentWeek();
     updateAttendanceProgress();
     startTetCountdown();
     refreshPinnedGoodDays();
@@ -133,6 +135,22 @@ class UtilitiesController extends GetxController {
 
   void refreshPinnedGoodDays() {
     pinnedGoodDaysIds.assignAll(StorageService.goodDaysPinnedIds);
+  }
+
+  /// Initialize current week start to Monday of current week
+  /// Khởi tạo đầu tuần hiện tại là thứ 2 của tuần này
+  void _initializeCurrentWeek() {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    // Tìm ngày đầu tuần (Thứ 2)
+    final mondayOffset = today.weekday - 1; // Monday = 1, so offset 0 for Monday
+    final startOfWeek = today.subtract(Duration(days: mondayOffset));
+
+    currentWeekStart.value = startOfWeek;
+
+    // Cập nhật currentMonth để đồng bộ với tuần hiện tại
+    currentMonth.value = DateTime(startOfWeek.year, startOfWeek.month);
   }
 
   /// Initialize heavy data operations that shouldn't block navigation
@@ -374,18 +392,36 @@ class UtilitiesController extends GetxController {
     selectedDate.value = date;
   }
 
-  /// Navigate to previous month
-  /// Chuyển sang tháng trước
+  /// Navigate to previous week
+  /// Chuyển sang tuần trước
   void previousMonth() {
+    currentWeekStart.value = currentWeekStart.value.subtract(Duration(days: 7));
+
+    // Cập nhật currentMonth để đồng bộ với tuần mới
+    currentMonth.value = DateTime(currentWeekStart.value.year, currentWeekStart.value.month);
+  }
+
+  /// Navigate to next week
+  /// Chuyển sang tuần sau
+  void nextMonth() {
+    currentWeekStart.value = currentWeekStart.value.add(Duration(days: 7));
+
+    // Cập nhật currentMonth để đồng bộ với tuần mới
+    currentMonth.value = DateTime(currentWeekStart.value.year, currentWeekStart.value.month);
+  }
+
+  /// Navigate to previous month (for full calendar)
+  /// Chuyển sang tháng trước (cho full calendar)
+  void previousMonthFull() {
     currentMonth.value = DateTime(
       currentMonth.value.year,
       currentMonth.value.month - 1,
     );
   }
 
-  /// Navigate to next month
-  /// Chuyển sang tháng sau
-  void nextMonth() {
+  /// Navigate to next month (for full calendar)
+  /// Chuyển sang tháng sau (cho full calendar)
+  void nextMonthFull() {
     currentMonth.value = DateTime(
       currentMonth.value.year,
       currentMonth.value.month + 1,
@@ -513,25 +549,37 @@ class UtilitiesController extends GetxController {
     ]);
   }
 
-  /// Get formatted month year string
-  /// Lấy chuỗi tháng năm đã format
+  /// Get formatted month year string for week display
+  /// Lấy chuỗi tháng năm đã format cho hiển thị tuần (chỉ hiển thị tháng của T2)
   String get formattedMonthYear {
+    final startOfWeek = currentWeekStart.value; // T2 - ngày đầu tuần
+
     final months = [
       'Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6',
       'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'
     ];
+
+    // Chỉ hiển thị tháng năm của ngày T2
+    return '${months[startOfWeek.month - 1]} ${startOfWeek.year}';
+  }
+
+  /// Get formatted month year string for full calendar display
+  /// Lấy chuỗi tháng năm đã format cho hiển thị full calendar
+  String get formattedMonthYearFull {
+    final months = [
+      'Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6',
+      'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'
+    ];
+
+    // Hiển thị tháng năm được chọn trong currentMonth
     return '${months[currentMonth.value.month - 1]} ${currentMonth.value.year}';
   }
 
   /// Get days in current week
   /// Lấy các ngày trong tuần hiện tại
   List<DateTime> get daysInCurrentWeek {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-
-    // Tìm ngày đầu tuần (Thứ 2)
-    final mondayOffset = today.weekday - 1; // Monday = 1, so offset 0 for Monday
-    final startOfWeek = today.subtract(Duration(days: mondayOffset));
+    // Sử dụng currentWeekStart thay vì tính từ hôm nay
+    final startOfWeek = currentWeekStart.value;
 
     // Tạo list 7 ngày trong tuần
     final days = <DateTime>[];

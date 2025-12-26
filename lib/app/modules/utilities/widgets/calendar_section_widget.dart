@@ -237,8 +237,8 @@ class CalendarSectionWidget extends StatelessWidget {
             child: GestureDetector(
               onTap: () => controller.markAttendanceForDate(date),
               child: Container(
-                margin: EdgeInsets.symmetric(horizontal: 6.w),
-                padding: EdgeInsets.symmetric(vertical: 4.h),
+                margin: EdgeInsets.symmetric(horizontal: 2.w),
+                padding: EdgeInsets.symmetric(vertical: 2.h),
                 decoration: BoxDecoration(
                   color: hasState
                       ? _getDateBackgroundColor(isToday, isAttended, isSelected, true)
@@ -270,7 +270,7 @@ class CalendarSectionWidget extends StatelessWidget {
                       height: 25.h,
                       alignment: Alignment.center,
                       child: Text(
-                        '${date.day}',
+                        _formatDateDisplay(date),
                         style: TextStyle(
                           fontSize: 17.sp,
                           fontWeight: hasState ? FontWeight.bold : FontWeight.w500,
@@ -288,6 +288,18 @@ class CalendarSectionWidget extends StatelessWidget {
         }),
       );
     });
+  }
+
+  /// Format date display - show month for first day of month
+  /// Format hiển thị ngày - hiển thị tháng cho ngày đầu tháng
+  String _formatDateDisplay(DateTime date) {
+    if (date.day == 1) {
+      // Ngày đầu tháng, hiển thị kèm tháng: "1/11"
+      return '${date.day}/${date.month}';
+    } else {
+      // Ngày khác, chỉ hiển thị ngày: "27"
+      return '${date.day}';
+    }
   }
 
   /// Get background color for calendar date
