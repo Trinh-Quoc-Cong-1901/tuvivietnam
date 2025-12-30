@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../core/models/premium_models.dart';
-import '../../../core/services/storage_service.dart';
-import '../../../core/controllers/premium_controller.dart';
+import '../../../core/services/premium_service.dart';
 import '../widgets/purchase_success_dialog.dart';
 
 class PremiumUpgradeController extends GetxController {
+  // Services
+  late final PremiumService _premiumService;
+
   // Observable variables
   final RxBool isLoading = false.obs;
   final Rx<PremiumPlanType?> selectedPlanType = Rx<PremiumPlanType?>(null);
@@ -22,6 +24,10 @@ class PremiumUpgradeController extends GetxController {
     print('🚀 PremiumUpgradeController: Initializing...');
 
     try {
+      // Initialize PremiumService
+      _premiumService = Get.find<PremiumService>();
+      print('✅ PremiumService initialized successfully');
+
       // Get source from arguments
       final args = Get.arguments as Map<String, dynamic>?;
       source.value = args?['source'] as String? ?? '';
@@ -116,56 +122,48 @@ class PremiumUpgradeController extends GetxController {
   }
 
   void handleUpgrade() async {
-    isLoading.value = true;
+    final selectedPlan = currentSelectedPlan;
+    if (selectedPlan == null) {
+      print('❌ No plan selected');
+      return;
+    }
 
-    // Simulate purchase process
-    await Future.delayed(const Duration(seconds: 2));
+    isLoading.value = true;
+    print('🛒 Starting purchase for: ${selectedPlan.title}');
 
     try {
-      // Process purchase and save data
-      await _processPurchase();
-      isLoading.value = false;
+      // Use real IAP purchase
+      final success = await _premiumService.purchase(selectedPlan);
 
-      // Show success popup
-      _showPurchaseSuccessDialog();
+      if (success) {
+        print('✅ Purchase successful');
+        isLoading.value = false;
+        _showPurchaseSuccessDialog();
+      } else {
+        print('❌ Purchase failed');
+        isLoading.value = false;
+        _showErrorDialog('Mua hàng thất bại');
+      }
     } catch (e) {
       isLoading.value = false;
-      print('❌ Purchase failed: $e');
-      // Show error dialog if needed
+      print('❌ Purchase error: $e');
+      _showErrorDialog('Có lỗi xảy ra khi mua hàng. Vui lòng thử lại.');
     }
   }
 
-  Future<void> _processPurchase() async {
-    final selectedPlan = currentSelectedPlan;
-    if (selectedPlan == null) return;
-
-    try {
-      // Get reactive premium controller
-      final premiumController = PremiumController.instance;
-
-      // Check if it's lifetime plan
-      if (selectedPlan.slotCount == -1) {
-        // Lifetime plan - set premium lifetime status
-        await premiumController.setPremiumLifetime(true);
-        print('✅ Lifetime premium activated');
-      } else {
-        // Regular plan - add horoscope sheets
-        await premiumController.addHoroscopeSheets(selectedPlan.slotCount);
-        print('✅ Added ${selectedPlan.slotCount} horoscope sheets');
-      }
-
-      print('✅ Purchase processed: ${selectedPlan.title}');
-      print('✅ Premium status will update immediately across all screens');
-    } catch (e) {
-      print('❌ Error processing purchase: $e');
-      // Fallback to direct storage service if reactive controller fails
-      if (selectedPlan.slotCount == -1) {
-        await StorageService.setPremiumLifetime(true);
-      } else {
-        await StorageService.addHoroscopeSheets(selectedPlan.slotCount);
-      }
-      print('⚠️ Used fallback storage service');
-    }
+  void _showErrorDialog(String message) {
+    Get.dialog(
+      AlertDialog(
+        title: const Text('Lỗi'),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
   }
 
   void _showPurchaseSuccessDialog() {
@@ -175,28 +173,15 @@ class PremiumUpgradeController extends GetxController {
     // Get slot count for selected plan
     final slotsAdded = selectedPlan.slotCount == -1 ? 0 : selectedPlan.slotCount;
 
-    // Calculate actual total based on reactive controller data
+    // Calculate actual total based on premium service data
     String totalSlots;
-    try {
-      // Get reactive premium controller
-      final premiumController = PremiumController.instance;
+    final premiumStatus = _premiumService.premiumStatus;
 
-      if (premiumController.hasPremiumLifetime) {
-        totalSlots = "Không giới hạn";
-      } else {
-        final currentTotal = premiumController.horoscopeSheetsCount;
-        totalSlots = "$currentTotal lá số";
-      }
-      print('✅ Using reactive controller for dialog data');
-    } catch (e) {
-      print('❌ Error accessing reactive controller in dialog, using storage service fallback');
-      // Fallback to storage service
-      if (StorageService.hasPremiumLifetime) {
-        totalSlots = "Không giới hạn";
-      } else {
-        final currentTotal = StorageService.horoscopeSheetsCount;
-        totalSlots = "$currentTotal lá số";
-      }
+    if (premiumStatus.isLifetime) {
+      totalSlots = "Không giới hạn";
+    } else {
+      final currentTotal = premiumStatus.totalSlots;
+      totalSlots = "$currentTotal lá số";
     }
 
     Get.dialog(

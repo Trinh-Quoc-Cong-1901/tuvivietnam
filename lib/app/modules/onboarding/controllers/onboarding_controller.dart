@@ -50,12 +50,9 @@ class OnboardingController extends GetxController {
     await StorageService.markOnboardingCompleted();
     await StorageService.markAppOpened();
 
-    // Use StorageService logic to determine next route
-    String nextRoute = StorageService.getNextRoute();
-    print('🎯 Onboarding completed, navigating to: $nextRoute');
-
-    // Navigate based on user state (should be /login since user hasn't logged in yet)
-    Get.offAllNamed(nextRoute);
+    // Navigate directly to horoscope create (skip login screen)
+    print('🎯 Onboarding completed, navigating directly to horoscope create (skipping login)');
+    Get.offAllNamed('/horoscope-create');
   }
 
   void onNextPressed() {

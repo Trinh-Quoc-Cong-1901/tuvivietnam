@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "523899391654",
+    "project_id": "tu-vi-dai-cat-8ed24",
+    "storage_bucket": "tu-vi-dai-cat-8ed24.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:523899391654:android:e0957855c93b107db3ee67",
+        "android_client_info": {
+          "package_name": "com.rvn.tuvidauso"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "523899391654-iu1p0fpppa7icp8vj3ioflnqn9m2c4d9.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.rvn.tuvidauso",
+            "certificate_hash": "d548555a92b43364e938b58ca2177917158aafbd"
+          }
+        },
+        {
+          "client_id": "523899391654-efa1th7pr9lo5efbvlb5pb1uopo9h5lq.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDYjhh1L3sOVpPeINJnui_zXoU57b5R-jk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "523899391654-efa1th7pr9lo5efbvlb5pb1uopo9h5lq.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "523899391654-v9kjudjr8l3ct2341erv54m8m187fth3.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.rvn.tuvidauso"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

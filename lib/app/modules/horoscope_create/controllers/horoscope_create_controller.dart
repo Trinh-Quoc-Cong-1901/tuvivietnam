@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../horoscope/controllers/horoscope_controller.dart';
+import '../../../core/services/device_registration_service.dart';
 import '../../../core/interfaces/form_controller_interface.dart';
 import '../../../core/models/birth_hour.dart';
 import '../../../core/widgets/date_picker/custom_date_picker_dialog.dart';
@@ -84,6 +85,29 @@ class HoroscopeCreateController extends GetxController implements FormController
     birthPlaceController.addListener(() {
       update();
     });
+
+    // Register device with backend (first time only)
+    _registerDeviceIfNeeded();
+  }
+
+  /// Register device với backend nếu chưa đăng ký
+  Future<void> _registerDeviceIfNeeded() async {
+    try {
+      if (!DeviceRegistrationService.isDeviceRegistered) {
+        debugPrint('🎯 First time in horoscope_create, registering device...');
+
+        final success = await DeviceRegistrationService.registerDeviceAnonymous();
+        if (success) {
+          debugPrint('✅ Device registration successful from horoscope_create');
+        } else {
+          debugPrint('⚠️ Device registration failed from horoscope_create');
+        }
+      } else {
+        debugPrint('ℹ️ Device already registered, skipping registration in horoscope_create');
+      }
+    } catch (e) {
+      debugPrint('❌ Error during device registration in horoscope_create: $e');
+    }
   }
 
   void toggleGender(HoroscopeGender value) {

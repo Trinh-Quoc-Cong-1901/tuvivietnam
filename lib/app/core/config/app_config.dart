@@ -2,10 +2,10 @@ class AppConfig {
   // API Configuration
   static const String baseApiUrl = 'https://cloudrun-v2.xemlicham.com';
   static const int apiTimeout = 30000;
+  static const String authBaseUrl = 'http://192.168.1.19:8000';
 
-  // Horoscope API Configuration (Legacy)
-  static const String horoscopeImageApiUrl = 'https://api32.xemlicham.com/laso_v2';
-  static const String horoscopeImageApiToken = 'Bearer 1|E6Un4E6lwhJYGESEZUuGQphdxOxC1rWzAJUbrY7uf5f3c673';
+  // Horoscope API Configuration (New)
+  static const String horoscopeImageApiUrl = 'http://192.168.1.19:8000';
 
 
   // Horoscope Interpretation API Configuration

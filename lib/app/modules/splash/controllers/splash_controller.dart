@@ -79,15 +79,8 @@ class SplashController extends GetxController {
         return;
       }
 
-      // If onboarding completed but not logged in -> go to login
-      if (!isLoggedIn) {
-        print('🔐 User needs to login, navigating to login...');
-        Get.offNamed('/login');
-        return;
-      }
-
-      // If logged in -> check horoscope data for returning users
-      print('🔍 Logged in user detected, checking horoscope data...');
+      // After onboarding completed -> check horoscope data (skip login)
+      print('🔍 Onboarding completed, checking horoscope data (skipping login)...');
 
       final horoscopeService = HoroscopeStorageService.instance;
       final horoscopeList = await horoscopeService.loadHoroscopeList();
@@ -105,11 +98,10 @@ class SplashController extends GetxController {
       print('✅ Navigation command executed successfully');
     } catch (e) {
       print('❌ Error in navigation logic: $e');
-      print('🔄 Falling back to basic StorageService navigation...');
+      print('🔄 Falling back to horoscope create (skip login)...');
 
-      // Fallback to basic navigation
-      String nextRoute = StorageService.getNextRoute();
-      Get.offNamed(nextRoute.isEmpty ? '/main' : nextRoute);
+      // Fallback: skip login and go to horoscope create
+      Get.offNamed('/horoscope-create');
     }
   }
 }

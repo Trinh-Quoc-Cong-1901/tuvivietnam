@@ -404,10 +404,8 @@ class CompatibilityCreateController extends GetxController
     final hour = HoroscopeApiService.getHourFromString(birthHour);
     final minute = HoroscopeApiService.getMinuteFromString(birthHour);
 
-    // Get location based on birth year
-    final location = HoroscopeApiService.getLocation(birthDate.year);
-
     return HoroscopeInput(
+      deviceId: HoroscopeApiService.generateDeviceId(),
       hoTen: name,
       gioiTinh: genderString,
       namXem: viewYear,
@@ -416,7 +414,6 @@ class CompatibilityCreateController extends GetxController
       dlNam: birthDate.year,
       dlGio: hour,
       dlPhut: minute,
-      location: location,
     );
   }
 

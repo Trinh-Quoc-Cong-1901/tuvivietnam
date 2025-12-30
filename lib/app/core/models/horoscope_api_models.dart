@@ -1,5 +1,6 @@
 /// Model for horoscope API input data
 class HoroscopeInput {
+  final String deviceId;
   final String hoTen;
   final String gioiTinh;
   final int namXem;
@@ -11,6 +12,7 @@ class HoroscopeInput {
   final String? location;
 
   HoroscopeInput({
+    required this.deviceId,
     required this.hoTen,
     required this.gioiTinh,
     required this.namXem,
@@ -24,7 +26,7 @@ class HoroscopeInput {
 
   Map<String, dynamic> toJson() {
     return {
-      'app_name': "app",
+      'device_id': deviceId,
       'ho_ten': hoTen,
       'gioi_tinh': gioiTinh,
       'nam_xem': namXem,
@@ -33,7 +35,6 @@ class HoroscopeInput {
       'dl_nam': dlNam,
       'dl_gio': dlGio,
       'dl_phut': dlPhut,
-      if (location != null) 'location': location,
     };
   }
 }
@@ -43,11 +44,13 @@ class HoroscopeResponse {
   final bool success;
   final HoroscopeData? data;
   final String? message;
+  final int? lasoId;
 
   HoroscopeResponse({
     required this.success,
     this.data,
     this.message,
+    this.lasoId,
   });
 
   factory HoroscopeResponse.fromJson(Map<String, dynamic> json) {
@@ -55,6 +58,7 @@ class HoroscopeResponse {
       success: json['success'] ?? false,
       data: json['data'] != null ? HoroscopeData.fromJson(json['data']) : null,
       message: json['message'],
+      lasoId: json['laso_id'] is int ? json['laso_id'] : int.tryParse(json['laso_id']?.toString() ?? ''),
     );
   }
 
@@ -63,6 +67,7 @@ class HoroscopeResponse {
       'success': success,
       if (data != null) 'data': data!.toJson(),
       if (message != null) 'message': message,
+      if (lasoId != null) 'laso_id': lasoId,
     };
   }
 }
@@ -80,10 +85,23 @@ class HoroscopeData {
   });
 
   factory HoroscopeData.fromJson(Map<String, dynamic> json) {
+    // Handle new API response structure
+    Map<String, dynamic>? apiResponseData;
+
+    // Check if we have the nested structure: data.laso.api_response.data
+    if (json['laso'] != null &&
+        json['laso']['api_response'] != null &&
+        json['laso']['api_response']['data'] != null) {
+      apiResponseData = json['laso']['api_response']['data'];
+    } else {
+      // Fallback to direct structure
+      apiResponseData = json;
+    }
+
     return HoroscopeData(
-      imageUrl: json['image_url'],
-      inputSummary: json['input_summary'],
-      horoscopeDetails: json['laso_details'] ?? json['horoscope_details'],
+      imageUrl: apiResponseData?['image_url'],
+      inputSummary: apiResponseData?['input_summary'],
+      horoscopeDetails: apiResponseData?['laso_details'] ?? apiResponseData?['horoscope_details'],
     );
   }
 
@@ -92,6 +110,39 @@ class HoroscopeData {
       if (imageUrl != null) 'image_url': imageUrl,
       if (inputSummary != null) 'input_summary': inputSummary,
       if (horoscopeDetails != null) 'horoscope_details': horoscopeDetails,
+    };
+  }
+}
+
+/// Model for tổng quan API response
+class TongQuanResponse {
+  final bool success;
+  final String? content;
+  final String? message;
+  final Map<String, dynamic>? data;
+
+  TongQuanResponse({
+    required this.success,
+    this.content,
+    this.message,
+    this.data,
+  });
+
+  factory TongQuanResponse.fromJson(Map<String, dynamic> json) {
+    return TongQuanResponse(
+      success: json['success'] ?? false,
+      content: json['content'] ?? json['data']?['content'],
+      message: json['message'],
+      data: json['data'],
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'success': success,
+      if (content != null) 'content': content,
+      if (message != null) 'message': message,
+      if (data != null) 'data': data,
     };
   }
 }

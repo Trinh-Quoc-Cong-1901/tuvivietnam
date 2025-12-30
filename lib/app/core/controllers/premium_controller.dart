@@ -1,11 +1,20 @@
+import 'dart:async';
 import 'package:get/get.dart';
 import '../services/storage_service.dart';
+import '../services/premium_service.dart';
 
 /// Global controller to manage premium status reactively
+/// Now syncs with PremiumService as single source of truth
 class PremiumController extends GetxController {
   static PremiumController get instance => Get.find<PremiumController>();
 
-  // Reactive variables
+  // PremiumService instance
+  PremiumService get _premiumService => PremiumService.instance;
+
+  // Stream subscription for listening to PremiumService changes
+  StreamSubscription? _premiumStatusSubscription;
+
+  // Reactive variables - synced from PremiumService
   final RxBool _hasPremiumLifetime = false.obs;
   final RxInt _horoscopeSheetsCount = 0.obs;
 
@@ -34,58 +43,101 @@ class PremiumController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    // Load initial data
-    _loadPremiumData();
+    // Sync with PremiumService initially
+    _syncWithPremiumService();
+
+    // Setup listener for PremiumService changes
+    _setupPremiumServiceListener();
   }
 
-  /// Load premium data from storage
-  void _loadPremiumData() {
-    _hasPremiumLifetime.value = StorageService.hasPremiumLifetime;
-    _horoscopeSheetsCount.value = StorageService.horoscopeSheetsCount;
-
-    print('🔄 Premium data loaded: lifetime=${_hasPremiumLifetime.value}, sheets=${_horoscopeSheetsCount.value}');
+  @override
+  void onClose() {
+    _premiumStatusSubscription?.cancel();
+    super.onClose();
   }
 
-  /// Refresh premium data from storage
-  void refreshPremiumData() {
-    _loadPremiumData();
-    print('✅ Premium data refreshed');
+  /// Setup listener for PremiumService changes
+  void _setupPremiumServiceListener() {
+    // Listen to PremiumService status changes
+    _premiumStatusSubscription = _premiumService.premiumStatusRx.listen((premiumStatus) {
+      _syncWithPremiumService();
+      print('🔄 PremiumController auto-updated from PremiumService change');
+    });
   }
 
-  /// Set premium lifetime status
-  Future<void> setPremiumLifetime(bool hasLifetime) async {
-    await StorageService.setPremiumLifetime(hasLifetime);
-    _hasPremiumLifetime.value = hasLifetime;
-    print('✅ Premium lifetime updated: $hasLifetime');
-  }
+  /// Sync data with PremiumService (single source of truth)
+  void _syncWithPremiumService() {
+    final premiumStatus = _premiumService.premiumStatus;
 
-  /// Add horoscope sheets
-  Future<void> addHoroscopeSheets(int count) async {
-    await StorageService.addHoroscopeSheets(count);
-    _horoscopeSheetsCount.value = StorageService.horoscopeSheetsCount;
-    print('✅ Horoscope sheets added: $count, total: ${_horoscopeSheetsCount.value}');
-  }
+    // Update lifetime status
+    _hasPremiumLifetime.value = premiumStatus.isLifetime;
 
-  /// Set horoscope sheets count
-  Future<void> setHoroscopeSheetsCount(int count) async {
-    await StorageService.setHoroscopeSheetsCount(count);
-    _horoscopeSheetsCount.value = count;
-    print('✅ Horoscope sheets count set: $count');
-  }
-
-  /// Use one horoscope sheet (giảm 1 lá số premium)
-  Future<bool> useHoroscopeSheet() async {
-    if (_horoscopeSheetsCount.value <= 0) {
-      print('❌ No horoscope sheets available to use');
-      return false;
+    // Update sheet count - use totalSlots from PremiumService
+    if (premiumStatus.totalSlots == -1) {
+      // Lifetime = unlimited
+      _horoscopeSheetsCount.value = 999;
+    } else {
+      _horoscopeSheetsCount.value = premiumStatus.totalSlots;
     }
 
-    final newCount = _horoscopeSheetsCount.value - 1;
-    await StorageService.setHoroscopeSheetsCount(newCount);
-    _horoscopeSheetsCount.value = newCount;
+    print('🔄 PremiumController synced with PremiumService:');
+    print('   - Lifetime: ${_hasPremiumLifetime.value}');
+    print('   - Sheets: ${_horoscopeSheetsCount.value}');
+    print('   - Status: ${this.premiumStatus}');
+  }
 
-    print('✅ Used 1 horoscope sheet, remaining: $newCount');
-    return true;
+  /// Refresh premium data from PremiumService
+  void refreshPremiumData() {
+    _syncWithPremiumService();
+    print('✅ Premium data refreshed from PremiumService');
+  }
+
+  /// Reset premium status to default (for testing)
+  Future<void> resetPremiumStatusForTesting() async {
+    await _premiumService.resetPremiumStatusForTesting();
+    _syncWithPremiumService();
+    print('🔄 Premium status reset via controller');
+  }
+
+  /// Set premium lifetime status (delegates to PremiumService)
+  Future<void> setPremiumLifetime(bool hasLifetime) async {
+    // Note: This should be handled by PremiumService purchase flow
+    // For now, update storage but main logic should be in PremiumService
+    await StorageService.setPremiumLifetime(hasLifetime);
+    _syncWithPremiumService();
+    print('✅ Premium lifetime updated via controller: $hasLifetime');
+  }
+
+  /// Add horoscope sheets (delegates to PremiumService)
+  Future<void> addHoroscopeSheets(int count) async {
+    // Note: This should be handled by PremiumService purchase flow
+    await StorageService.addHoroscopeSheets(count);
+    _syncWithPremiumService();
+    print('✅ Horoscope sheets added via controller: $count');
+  }
+
+  /// Set horoscope sheets count (delegates to PremiumService)
+  Future<void> setHoroscopeSheetsCount(int count) async {
+    // Note: This should be handled by PremiumService purchase flow
+    await StorageService.setHoroscopeSheetsCount(count);
+    _syncWithPremiumService();
+    print('✅ Horoscope sheets count set via controller: $count');
+  }
+
+  /// Use one horoscope sheet (delegates to PremiumService)
+  Future<bool> useHoroscopeSheet() async {
+    // Use PremiumService consumeSlot method instead
+    final success = await _premiumService.consumeSlot();
+
+    if (success) {
+      // Sync after successful consumption
+      _syncWithPremiumService();
+      print('✅ Used 1 horoscope sheet via PremiumService');
+    } else {
+      print('❌ Failed to use horoscope sheet via PremiumService');
+    }
+
+    return success;
   }
 }
 

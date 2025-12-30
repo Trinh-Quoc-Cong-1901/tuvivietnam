@@ -1,27 +1,35 @@
 import 'dart:convert';
+import 'dart:math';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import '../models/horoscope_api_models.dart';
 import '../config/app_config.dart';
+import 'storage_service.dart';
 
 /// Service for handling horoscope API calls
 class HoroscopeApiService {
   static String get _baseUrl => AppConfig.horoscopeImageApiUrl;
-  static String get _authToken => AppConfig.horoscopeImageApiToken;
+
+  /// Get auth token from storage
+  static String _getAuthToken() {
+    final token = StorageService.userToken;
+    return token != null ? 'Bearer $token' : '';
+  }
 
   /// Generate horoscope chart image
   Future<HoroscopeResponse> createHoroscope(HoroscopeInput input) async {
     try {
-      debugPrint('🚀 Sending horoscope request: ${json.encode(input.toJson())}');
+      debugPrint('🚀 Sending horoscope request to new API: ${json.encode(input.toJson())}');
 
       final dio = Dio();
       final response = await dio.post(
-        '$_baseUrl/store_laso.php',
+        '$_baseUrl/api/laso/create',
         data: input.toJson(),
         options: Options(
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': _authToken,
+            'Accept': '*/*',
+            'Authorization': _getAuthToken(),
           },
           sendTimeout: Duration(milliseconds: AppConfig.apiTimeout),
           receiveTimeout: Duration(milliseconds: AppConfig.apiTimeout),
@@ -31,26 +39,54 @@ class HoroscopeApiService {
       debugPrint('📡 Response status: ${response.statusCode}');
       debugPrint('📡 Response body: ${response.data}');
 
-      if (response.statusCode == 200) {
+      if (response.statusCode == 200 || response.statusCode == 201) {
         final responseData = response.data as Map<String, dynamic>;
         debugPrint('🟢 API SUCCESS - Response data: ${json.encode(responseData)}');
 
         if (responseData['data'] != null) {
           debugPrint('🔍 DEBUG - Inner data keys: ${responseData['data'].keys}');
-          final imageUrl = responseData['data']['image_url'];
-          debugPrint('🔍 DEBUG - Image URL in response: $imageUrl');
 
-          // Validate if the provided image URL looks valid
-          if (imageUrl != null && imageUrl is String) {
-            if (imageUrl.isEmpty) {
-              debugPrint('⚠️ WARNING - Image URL is empty');
-            } else if (!imageUrl.startsWith('http')) {
-              debugPrint('⚠️ WARNING - Image URL does not start with http: $imageUrl');
-            } else {
-              debugPrint('✅ Image URL looks valid: $imageUrl');
+          // Look for laso.api_response.data structure
+          if (responseData['data']['laso'] != null) {
+            debugPrint('🔍 DEBUG - Found laso data');
+            final lasoData = responseData['data']['laso'];
+            if (lasoData['api_response'] != null) {
+              debugPrint('🔍 DEBUG - Found api_response data');
+              final apiResponse = lasoData['api_response'];
+              if (apiResponse['data'] != null) {
+                debugPrint('🔍 DEBUG - api_response.data keys: ${apiResponse['data'].keys}');
+              }
             }
+          }
+
+          // Try to find image URL in different possible locations
+          String? imageUrl;
+
+          // Method 1: Direct in data
+          imageUrl = responseData['data']['image_url'] as String?;
+
+          // Method 2: In laso.api_response.data if direct not found
+          if (imageUrl == null && responseData['data']['laso'] != null) {
+            final lasoData = responseData['data']['laso'];
+            if (lasoData['api_response'] != null) {
+              final apiResponse = lasoData['api_response'];
+              if (apiResponse['data'] != null) {
+                imageUrl = apiResponse['data']['image_url'] as String?;
+              }
+            }
+          }
+
+          debugPrint('🔍 DEBUG - Image URL found: $imageUrl');
+
+          // Check if we need to construct image URL from other data
+          if (imageUrl == null) {
+            debugPrint('⚠️ No image_url found in response - new API might not provide direct image URLs');
+            // For now, we'll continue with the response parsing even without image URL
+            // This allows the horoscope data to be processed correctly
+          } else if (imageUrl.isNotEmpty && imageUrl.startsWith('http')) {
+            debugPrint('✅ Image URL looks valid: $imageUrl');
           } else {
-            debugPrint('❌ WARNING - Image URL is null or not a string: $imageUrl');
+            debugPrint('⚠️ WARNING - Image URL present but invalid format: $imageUrl');
           }
         }
 
@@ -126,5 +162,100 @@ class HoroscopeApiService {
       return "north"; // Default to north for required years
     }
     return null;
+  }
+
+  /// Generate device ID for API request
+  static String generateDeviceId() {
+    final random = Random();
+    final randomNumber = random.nextInt(999999) + 100000; // 6 digit number
+    return 'device_$randomNumber';
+  }
+
+  /// Generate horoscope overview (Tổng quan) content
+  Future<TongQuanResponse> generateTongQuan(int lasoId, Map<String, dynamic> apiData) async {
+    try {
+      debugPrint('🚀 Sending tổng quan request - laso_id: $lasoId, api_data: ${json.encode(apiData)}');
+
+      final dio = Dio();
+      final requestData = {
+        'laso_id': lasoId,
+        'api_data': apiData,
+      };
+
+      final response = await dio.post(
+        '$_baseUrl/api/laso/generate-tongquan',
+        data: requestData,
+        options: Options(
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': '*/*',
+            'Authorization': _getAuthToken(),
+          },
+          sendTimeout: Duration(milliseconds: AppConfig.apiTimeout),
+          receiveTimeout: Duration(milliseconds: AppConfig.apiTimeout),
+        ),
+      );
+
+      debugPrint('📡 Tổng quan response status: ${response.statusCode}');
+      debugPrint('📡 Tổng quan response body: ${response.data}');
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final responseData = response.data as Map<String, dynamic>;
+        debugPrint('🟢 Tổng quan API SUCCESS - Response data: ${json.encode(responseData)}');
+        return TongQuanResponse.fromJson(responseData);
+      } else {
+        debugPrint('❌ Tổng quan API Error: ${response.statusCode} - ${response.data}');
+        return TongQuanResponse(
+          success: false,
+          message: 'API Error: ${response.statusCode}',
+        );
+      }
+    } catch (e) {
+      debugPrint('❌ Error generating tổng quan: $e');
+      return TongQuanResponse(
+        success: false,
+        message: 'Error: $e',
+      );
+    }
+  }
+
+  /// Test horoscope API with sample data
+  static Future<HoroscopeResponse> testHoroscopeAPI() async {
+    debugPrint('🧪 Testing new Horoscope API...');
+
+    final service = HoroscopeApiService();
+    final input = HoroscopeInput(
+      deviceId: generateDeviceId(),
+      hoTen: 'Nguyen Van A',
+      gioiTinh: 'Nam',
+      namXem: 2024,
+      dlNgay: 15,
+      dlThang: 6,
+      dlNam: 1990,
+      dlGio: 10,
+      dlPhut: 30,
+    );
+
+    debugPrint('📋 Test input data: ${json.encode(input.toJson())}');
+    debugPrint('🌐 API URL: ${AppConfig.horoscopeImageApiUrl}/api/laso/create');
+
+    try {
+      final response = await service.createHoroscope(input);
+
+      if (response.success) {
+        debugPrint('✅ API test successful!');
+        debugPrint('📊 Response data: ${json.encode(response.toJson())}');
+      } else {
+        debugPrint('❌ API test failed: ${response.message}');
+      }
+
+      return response;
+    } catch (e) {
+      debugPrint('💥 API test error: $e');
+      return HoroscopeResponse(
+        success: false,
+        message: 'Test error: $e',
+      );
+    }
   }
 }

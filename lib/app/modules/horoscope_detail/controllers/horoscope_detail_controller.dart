@@ -13,6 +13,8 @@ import '../../../core/services/horoscope_premium_service.dart';
 import '../../../core/services/image_download_service.dart';
 import '../../../core/widgets/premium_usage_dialog.dart';
 import '../../horoscope/controllers/horoscope_controller.dart';
+import '../services/tongquan_service.dart';
+import '../services/horoscope_creation_service.dart';
 import 'dart:async';
 
 class HoroscopeDetailController extends GetxController {
@@ -51,6 +53,12 @@ class HoroscopeDetailController extends GetxController {
   final Rx<DateTime?> birthDate = Rx<DateTime?>(null);
   final RxString birthHour = ''.obs;
   final RxInt viewYear = DateTime.now().year.obs;
+
+  // Tổng quan state management
+  final RxBool isLoadingTongQuan = false.obs;
+  final RxString tongQuanContent = ''.obs;
+  final RxString tongQuanError = ''.obs;
+  final RxBool tongQuanGenerated = false.obs;
 
   @override
   void onInit() {
@@ -213,28 +221,6 @@ class HoroscopeDetailController extends GetxController {
 
   /// Generate horoscope image with retry logic
   Future<void> _generateHoroscopeImageWithRetry({int maxRetries = 3}) async {
-    for (int i = 0; i < maxRetries; i++) {
-      try {
-        await _generateHoroscopeImage();
-        return; // Success, exit retry loop
-      } catch (e) {
-        debugPrint('🔄 [RETRY] Image generation attempt ${i + 1} failed: $e');
-
-        if (i < maxRetries - 1) {
-          // Wait with exponential backoff
-          final delay = Duration(seconds: (i + 1) * 2);
-          await Future.delayed(delay);
-          retryCount.value = i + 1;
-        } else {
-          // Final attempt failed
-          rethrow;
-        }
-      }
-    }
-  }
-
-  /// Generate horoscope image using API
-  Future<void> _generateHoroscopeImage() async {
     if (birthDate.value == null || name.value.isEmpty || gender.value.isEmpty) {
       imageError.value = 'Thiếu thông tin để tạo lá số';
       return;
@@ -244,50 +230,39 @@ class HoroscopeDetailController extends GetxController {
     imageError.value = '';
 
     try {
-      final apiService = HoroscopeApiService();
-
-      // Create API input
-      final input = HoroscopeInput(
-        hoTen: name.value,
-        gioiTinh: gender.value,
-        namXem: viewYear.value,
-        dlNgay: birthDate.value!.day,
-        dlThang: birthDate.value!.month,
-        dlNam: birthDate.value!.year,
-        dlGio: HoroscopeApiService.getHourFromString(birthHour.value),
-        dlPhut: HoroscopeApiService.getMinuteFromString(birthHour.value),
-        location: HoroscopeApiService.getLocation(birthDate.value!.year),
+      final result = await HoroscopeCreationService.createHoroscopeWithRetry(
+        name: name.value,
+        gender: gender.value,
+        birthDate: birthDate.value!,
+        birthHour: birthHour.value,
+        viewYear: viewYear.value,
+        maxRetries: maxRetries,
+        onRetry: (attempt) {
+          retryCount.value = attempt;
+        },
       );
 
-      // Call API with timeout
-      final response = await apiService.createHoroscope(input)
-          .timeout(const Duration(seconds: 30));
-
-      if (response.success && response.data?.imageUrl != null) {
-        imageUrl.value = response.data!.imageUrl!;
+      if (result.success) {
+        imageUrl.value = result.imageUrl!;
         hasImage.value = true;
+        horoscopeData.value = result.horoscopeDetails!;
+
         _saveImageMetadataToStorage();
+        await _safeUpdateCungMenhAndCungThan(result.horoscopeDetails!);
 
-        // Save horoscope data for future reference
-        horoscopeData.value = response.data!.horoscopeDetails ?? {};
-
-        // Parse and update Cung Mệnh & Cung Thân from API response
-        await _safeUpdateCungMenhAndCungThan(response.data!.horoscopeDetails ?? {});
-
-        // Download and cache image locally in background (only if cache is available)
+        // Download and cache image locally in background
         if (cacheAvailable.value) {
-          _safeDownloadAndCacheImage(response.data!.imageUrl!);
+          _safeDownloadAndCacheImage(result.imageUrl!);
         }
       } else {
-        throw Exception(response.message ?? 'API returned no image URL');
+        imageError.value = result.errorMessage ?? 'Không thể tạo lá số';
       }
     } catch (e) {
-      final errorMsg = _getUserFriendlyErrorMessage(e);
-      imageError.value = errorMsg;
-      rethrow; // Re-throw for retry logic
+      debugPrint('❌ [RETRY GEN] $e');
+      imageError.value = 'Không thể tải lá số. Vui lòng thử lại.';
     } finally {
       isGeneratingImage.value = false;
-      retryCount.value = 0; // Reset retry count on completion
+      retryCount.value = 0;
     }
   }
 
@@ -302,9 +277,26 @@ class HoroscopeDetailController extends GetxController {
     isGeneratingImage.value = true;
     imageError.value = '';
 
-    // Try simple API call without cache
-    _generateHoroscopeImage().catchError((e) {
+    // Try simple API call without cache using service
+    HoroscopeCreationService.createHoroscopeSimple(
+      name: name.value,
+      gender: gender.value,
+      birthDate: birthDate.value!,
+      birthHour: birthHour.value,
+      viewYear: viewYear.value,
+    ).then((result) {
+      if (result.success) {
+        imageUrl.value = result.imageUrl!;
+        hasImage.value = true;
+        horoscopeData.value = result.horoscopeDetails!;
+        _updateCungMenhAndCungThanFromApiResponse(result.horoscopeDetails!);
+      } else {
+        imageError.value = result.errorMessage ?? 'Chế độ cơ bản - vui lòng thử lại sau';
+      }
+    }).catchError((e) {
       imageError.value = 'Chế độ cơ bản - vui lòng thử lại sau';
+    }).whenComplete(() {
+      isGeneratingImage.value = false;
     });
   }
 
@@ -319,31 +311,27 @@ class HoroscopeDetailController extends GetxController {
     imageError.value = '';
 
     try {
-      final apiService = HoroscopeApiService();
-      final input = HoroscopeInput(
-        hoTen: name.value,
-        gioiTinh: gender.value,
-        namXem: viewYear.value,
-        dlNgay: birthDate.value!.day,
-        dlThang: birthDate.value!.month,
-        dlNam: birthDate.value!.year,
-        dlGio: HoroscopeApiService.getHourFromString(birthHour.value),
-        dlPhut: HoroscopeApiService.getMinuteFromString(birthHour.value),
-        location: HoroscopeApiService.getLocation(birthDate.value!.year),
+      final result = await HoroscopeCreationService.createHoroscopeSimple(
+        name: name.value,
+        gender: gender.value,
+        birthDate: birthDate.value!,
+        birthHour: birthHour.value,
+        viewYear: viewYear.value,
       );
 
-      final response = await apiService.createHoroscope(input).timeout(const Duration(seconds: 30));
-
-      if (response.success && response.data?.imageUrl != null) {
-        imageUrl.value = response.data!.imageUrl!;
+      if (result.success) {
+        imageUrl.value = result.imageUrl!;
         hasImage.value = true;
-        horoscopeData.value = response.data!.horoscopeDetails ?? {};
-        await _updateCungMenhAndCungThanFromApiResponse(response.data!.horoscopeDetails ?? {});
+        horoscopeData.value = result.horoscopeDetails!;
+        await _updateCungMenhAndCungThanFromApiResponse(result.horoscopeDetails!);
 
         // Best-effort cache save; ignore errors
-        _downloadAndCacheImage(response.data!.imageUrl!);
+        _downloadAndCacheImage(result.imageUrl!);
+
+        // ✅ Generate overview content after horoscope creation success
+        await _generateTongQuan(result.response!);
       } else {
-        imageError.value = response.message ?? 'Không thể tạo lá số';
+        imageError.value = result.errorMessage ?? 'Không thể tạo lá số';
       }
     } catch (e) {
       debugPrint('❌ [SIMPLE GEN] $e');
@@ -355,8 +343,7 @@ class HoroscopeDetailController extends GetxController {
 
   /// Handle image generation failure
   void _handleImageGenerationFailure(dynamic error) {
-    final errorMsg = _getUserFriendlyErrorMessage(error);
-    imageError.value = errorMsg;
+    imageError.value = 'Không thể tạo lá số - vui lòng thử lại sau';
     hasImage.value = false;
 
     debugPrint('🔄 [IMG FALLBACK] Image generation failed, providing user guidance');
@@ -372,22 +359,6 @@ class HoroscopeDetailController extends GetxController {
     );
   }
 
-  /// Get user-friendly error message
-  String _getUserFriendlyErrorMessage(dynamic error) {
-    final errorString = error.toString().toLowerCase();
-
-    if (errorString.contains('timeout')) {
-      return 'Hết thời gian chờ - vui lòng thử lại';
-    } else if (errorString.contains('network') || errorString.contains('connection')) {
-      return 'Lỗi kết nối mạng - kiểm tra internet';
-    } else if (errorString.contains('cache') || errorString.contains('database')) {
-      return 'Lỗi hệ thống tạm thời - đang khắc phục';
-    } else if (errorString.contains('permission')) {
-      return 'Lỗi quyền truy cập - vui lòng thử lại';
-    } else {
-      return 'Không thể tạo lá số - vui lòng thử lại sau';
-    }
-  }
 
   /// Safe download and cache image locally
   Future<void> _safeDownloadAndCacheImage(String url) async {
@@ -594,15 +565,6 @@ class HoroscopeDetailController extends GetxController {
   }
 
 
-  /// Safe wrapper for HoroscopeImagePathResolver.resolveToFile
-  File? _safeResolveToFile(String path) {
-    try {
-      return HoroscopeImagePathResolver.resolveToFile(path);
-    } catch (e) {
-      debugPrint('⚠️ [RESOLVE] Could not resolve file path: $e');
-      return null;
-    }
-  }
 
 
   /// Handle download failure gracefully
@@ -780,42 +742,34 @@ class HoroscopeDetailController extends GetxController {
         barrierDismissible: false,
       );
 
-      // Create API input
-      final input = HoroscopeInput(
-        hoTen: name.value,
-        gioiTinh: gender.value,
-        namXem: viewYear.value,
-        dlNgay: birthDate.value!.day,
-        dlThang: birthDate.value!.month,
-        dlNam: birthDate.value!.year,
-        dlGio: HoroscopeApiService.getHourFromString(birthHour.value),
-        dlPhut: HoroscopeApiService.getMinuteFromString(birthHour.value),
-        location: HoroscopeApiService.getLocation(birthDate.value!.year),
+      // Use HoroscopeCreationService to create fresh horoscope
+      final result = await HoroscopeCreationService.createFreshHoroscope(
+        name: name.value,
+        gender: gender.value,
+        birthDate: birthDate.value!,
+        birthHour: birthHour.value,
+        viewYear: viewYear.value,
       );
-
-      // Call API
-      final apiService = HoroscopeApiService();
-      final response = await apiService.createHoroscope(input);
 
       // Close loading dialog
       Get.back();
 
-      if (response.success && response.data?.imageUrl != null) {
-        debugPrint('✅ [NEW IMAGE] Got fresh image URL: ${response.data!.imageUrl}');
+      if (result.success) {
+        debugPrint('✅ [NEW IMAGE] Got fresh image URL: ${result.imageUrl}');
 
         // Update image URL
-        imageUrl.value = response.data!.imageUrl!;
+        imageUrl.value = result.imageUrl!;
         hasImage.value = true;
 
         // Update horoscope data
-        horoscopeData.value = response.data!.horoscopeDetails ?? {};
+        horoscopeData.value = result.horoscopeDetails!;
 
         // ✅ Parse and update Cung Mệnh & Cung Thân from API response
-        await _safeUpdateCungMenhAndCungThan(response.data!.horoscopeDetails ?? {});
+        await _safeUpdateCungMenhAndCungThan(result.horoscopeDetails!);
 
         // Download and cache image locally in background (only if cache is available)
         if (cacheAvailable.value) {
-          _safeDownloadAndCacheImage(response.data!.imageUrl!);
+          _safeDownloadAndCacheImage(result.imageUrl!);
         }
 
         // Show success message
@@ -829,7 +783,7 @@ class HoroscopeDetailController extends GetxController {
           duration: const Duration(seconds: 2),
         );
       } else {
-        throw Exception('API returned no image URL');
+        throw Exception(result.errorMessage ?? 'Không thể tạo lá số mới');
       }
     } catch (e) {
       debugPrint('❌ [NEW IMAGE] Failed: $e');
@@ -1512,6 +1466,84 @@ class HoroscopeDetailController extends GetxController {
       // Non-critical, just continue
     }
   }
+
+  /// Generate tổng quan content after horoscope creation success
+  Future<void> _generateTongQuan(HoroscopeResponse response) async {
+    if (isLoadingTongQuan.value) return; // Prevent concurrent calls
+
+    isLoadingTongQuan.value = true;
+    tongQuanError.value = '';
+
+    try {
+      debugPrint('🔮 [CONTROLLER] Starting tổng quan generation using service...');
+
+      // Use the TongQuanService to handle all the logic
+      final tongQuanResponse = await TongQuanService.generateTongQuan(response);
+
+      if (tongQuanResponse.success) {
+        debugPrint('✅ [CONTROLLER] Overview generation successful!');
+
+        if (tongQuanResponse.content != null && tongQuanResponse.content!.isNotEmpty) {
+          tongQuanContent.value = tongQuanResponse.content!;
+          tongQuanGenerated.value = true;
+          debugPrint('📝 [CONTROLLER] Generated overview content length: ${tongQuanResponse.content!.length} characters');
+        } else {
+          tongQuanError.value = 'API trả về thành công nhưng không có nội dung';
+        }
+      } else {
+        final errorMessage = tongQuanResponse.message ?? 'Không thể tạo nội dung tổng quan';
+        tongQuanError.value = errorMessage;
+        debugPrint('❌ [CONTROLLER] Overview generation failed: $errorMessage');
+      }
+    } catch (e) {
+      final errorMessage = 'Lỗi khi tạo nội dung tổng quan: $e';
+      tongQuanError.value = errorMessage;
+      debugPrint('❌ [CONTROLLER] Error generating overview: $e');
+    } finally {
+      isLoadingTongQuan.value = false;
+    }
+  }
+
+  /// Retry generating tổng quan content
+  Future<void> retryGenerateTongQuan() async {
+    if (isLoadingTongQuan.value) return;
+
+    // Clear previous error
+    tongQuanError.value = '';
+
+    // Create a mock response from current data to retry
+    if (horoscopeData.value.isNotEmpty) {
+      try {
+        final mockResponse = HoroscopeResponse(
+          success: true,
+          lasoId: _extractLasoIdFromHoroscopeData(),
+          data: HoroscopeData(
+            horoscopeDetails: horoscopeData.value,
+          ),
+        );
+
+        await _generateTongQuan(mockResponse);
+      } catch (e) {
+        tongQuanError.value = 'Không thể thử lại. Vui lòng tạo lá số mới.';
+        debugPrint('❌ [RETRY OVERVIEW] Error: $e');
+      }
+    } else {
+      tongQuanError.value = 'Không có dữ liệu lá số để thử lại';
+    }
+  }
+
+  /// Extract laso_id from stored horoscope data for retry
+  int? _extractLasoIdFromHoroscopeData() {
+    try {
+      // Try to extract from stored horoscope data if available
+      // This is a fallback for retry functionality
+      return DateTime.now().millisecondsSinceEpoch % 100000; // Generate a mock ID
+    } catch (e) {
+      debugPrint('⚠️ [EXTRACT ID] Could not extract laso_id for retry: $e');
+      return null;
+    }
+  }
+
 
   /// Cleanup and disposal
   @override

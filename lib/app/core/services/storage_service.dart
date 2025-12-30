@@ -8,6 +8,7 @@ class StorageService {
   static const String _keyOnboardingCompleted = 'onboarding_completed';
   static const String _keyIsLoggedIn = 'is_logged_in';
   static const String _keyUserToken = 'user_token';
+  static const String _keyRefreshToken = 'refresh_token';
   static const String _keyFirstTimeLogin = 'first_time_login';
   static const String _keyHoroscopeSheetsCount = 'horoscope_sheets_count';
   static const String _keyPremiumLifetime = 'premium_lifetime';
@@ -48,6 +49,16 @@ class StorageService {
     return _preferences.getString(_keyUserToken);
   }
 
+  /// Get stored refresh token
+  static String? get refreshToken {
+    return _preferences.getString(_keyRefreshToken);
+  }
+
+  /// Get refresh token (async method for compatibility)
+  static Future<String?> getRefreshToken() async {
+    return _preferences.getString(_keyRefreshToken);
+  }
+
   /// Check if this is the first time user logs in after onboarding
   static bool get isFirstTimeLogin {
     return _preferences.getBool(_keyFirstTimeLogin) ?? true;
@@ -64,10 +75,16 @@ class StorageService {
     await _preferences.setString(_keyUserToken, token);
   }
 
+  /// Save refresh token
+  static Future<void> saveRefreshToken(String refreshToken) async {
+    await _preferences.setString(_keyRefreshToken, refreshToken);
+  }
+
   /// Logout user
   static Future<void> logout() async {
     await _preferences.setBool(_keyIsLoggedIn, false);
     await _preferences.remove(_keyUserToken);
+    await _preferences.remove(_keyRefreshToken);
   }
 
   /// Reset all onboarding related flags (for testing)

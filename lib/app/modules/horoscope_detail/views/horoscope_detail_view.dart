@@ -223,8 +223,8 @@ class HoroscopeDetailView extends GetView<HoroscopeDetailController> {
   }
 }
 
-/// Separate StatefulWidget for Overview content to prevent entire body rebuild
-class _OverviewContentWidget extends StatefulWidget {
+/// Separate Widget for Overview content using controller's reactive variables
+class _OverviewContentWidget extends StatelessWidget {
   final HoroscopeDetailController controller;
 
   const _OverviewContentWidget({
@@ -232,57 +232,8 @@ class _OverviewContentWidget extends StatefulWidget {
   });
 
   @override
-  State<_OverviewContentWidget> createState() => _OverviewContentWidgetState();
-}
-
-class _OverviewContentWidgetState extends State<_OverviewContentWidget> {
-  bool _isLoadingOverview = true;
-  String? _overviewContent;
-  String? _overviewError;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadOverviewContent();
-  }
-
-  /// Load Tổng quan content (simulated for now)
-  Future<void> _loadOverviewContent({bool forceRefresh = false}) async {
-    await Future.delayed(const Duration(seconds: 1)); // Simulate loading
-
-    if (mounted) {
-      setState(() {
-        _isLoadingOverview = false;
-        _overviewContent = '''
-**Thông tin cơ bản:**
-- Họ tên: ${widget.controller.name.value}
-- Giới tính: ${widget.controller.gender.value}
-- Năm xem: ${widget.controller.viewYear.value}
-
-**Tử vi tổng quan:**
-
-Dựa trên thông tin sinh của bạn, lá số tử vi cho thấy những đặc điểm chính sau:
-
-**Cung Mệnh:** Thể hiện tính cách, khí chất bẩm sinh và vận mệnh tổng quát trong đời.
-
-**Cung Thân:** Phản ánh sức khỏe, thể trạng và những yếu tố ảnh hưởng đến cơ thể.
-
-**Phân tích chi tiết:**
-
-Người sinh vào ${widget.controller.birthHour.value} thường có những đặc điểm riêng biệt về tính cách và vận mệnh. Năm ${widget.controller.viewYear.value} sẽ mang lại những cơ hội và thách thức mới trong cuộc sống.
-
-**Lời khuyên:**
-- Nên tận dụng những cơ hội tốt trong năm
-- Chú ý chăm sóc sức khỏe
-- Duy trì mối quan hệ tốt với người xung quanh
-        ''';
-      });
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return Column(
+    return Obx(() => Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         // Title - centered
@@ -298,38 +249,76 @@ Người sinh vào ${widget.controller.birthHour.value} thường có những đ
 
         SizedBox(height: 16.h),
 
-        // Content
+        // Content - using controller's reactive variables
         _buildOverviewContent(),
 
         SizedBox(height: 32.h),
       ],
-    );
+    ));
   }
 
-  /// Build overview content based on loading state
+  /// Build overview content based on controller's reactive state
   Widget _buildOverviewContent() {
-    if (_isLoadingOverview) {
-      // Loading state with simple animation
+    if (controller.isLoadingTongQuan.value) {
+      // Loading state with AI-style animation
       return Container(
         padding: EdgeInsets.all(20.w),
         child: Column(
           children: [
-            CircularProgressIndicator(
-              valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
+            // Animated gradient circle with loading indicator
+            Container(
+              width: 64.w,
+              height: 64.w,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    AppColors.primary,
+                    AppColors.primary.withValues(alpha: 0.7),
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.primary.withValues(alpha: 0.3),
+                    blurRadius: 20,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: Padding(
+                padding: EdgeInsets.all(16.w),
+                child: CircularProgressIndicator(
+                  strokeWidth: 3,
+                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                ),
+              ),
             ),
-            SizedBox(height: 16.h),
+            SizedBox(height: 20.h),
             Text(
-              'Đang phân tích lá số...',
+              'Đang phân tích lá số tử vi...',
               style: TextStyle(
-                fontSize: 16.sp,
+                fontSize: 18.sp,
+                fontWeight: FontWeight.w600,
+                color: const Color(0xFF1A1A1A),
+              ),
+            ),
+            SizedBox(height: 8.h),
+            Text(
+              'Hệ thống đang tạo nội dung tổng quan cho bạn',
+              style: TextStyle(
+                fontSize: 14.sp,
+                fontWeight: FontWeight.w400,
                 color: AppColors.textSecondary,
               ),
+              textAlign: TextAlign.center,
             ),
           ],
         ),
       );
-    } else if (_overviewError != null) {
-      // Error state
+    } else if (controller.tongQuanError.value.isNotEmpty) {
+      // Error state with retry functionality
       return Container(
         padding: EdgeInsets.all(20.w),
         decoration: BoxDecoration(
@@ -342,33 +331,48 @@ Người sinh vào ${widget.controller.birthHour.value} thường có những đ
             Icon(
               Icons.error_outline,
               color: Colors.red[600],
-              size: 32.sp,
+              size: 40.sp,
             ),
-            SizedBox(height: 8.h),
+            SizedBox(height: 12.h),
             Text(
-              _overviewError!,
+              'Không thể tạo nội dung tổng quan',
               style: TextStyle(
                 fontSize: 16.sp,
+                fontWeight: FontWeight.w600,
                 color: Colors.red[700],
               ),
               textAlign: TextAlign.center,
             ),
-            SizedBox(height: 12.h),
-            ElevatedButton(
-              onPressed: () {
-                setState(() {
-                  _isLoadingOverview = true;
-                  _overviewError = null;
-                });
-                _loadOverviewContent(forceRefresh: true);
-              },
-              child: Text('Thử lại'),
+            SizedBox(height: 8.h),
+            Text(
+              controller.tongQuanError.value,
+              style: TextStyle(
+                fontSize: 14.sp,
+                color: Colors.red[600],
+              ),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: 16.h),
+            ElevatedButton.icon(
+              onPressed: controller.isLoadingTongQuan.value
+                  ? null
+                  : controller.retryGenerateTongQuan,
+              icon: Icon(Icons.refresh, size: 18.sp),
+              label: Text('Thử lại'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8.r),
+                ),
+              ),
             ),
           ],
         ),
       );
-    } else if (_overviewContent != null) {
-      // Success state - show markdown content
+    } else if (controller.tongQuanGenerated.value && controller.tongQuanContent.value.isNotEmpty) {
+      // Success state - show real API content
       return Container(
         padding: EdgeInsets.all(16.w),
         decoration: BoxDecoration(
@@ -376,23 +380,44 @@ Người sinh vào ${widget.controller.birthHour.value} thường có những đ
           borderRadius: BorderRadius.circular(12.r),
           border: Border.all(color: Colors.grey[200]!),
         ),
-        child: _buildMarkdownContent(_overviewContent!),
+        child: _buildMarkdownContent(controller.tongQuanContent.value),
       );
     } else {
-      // Empty state
+      // Initial state - no content generated yet
       return Container(
-        padding: EdgeInsets.all(16.w),
+        padding: EdgeInsets.all(20.w),
         decoration: BoxDecoration(
           color: Colors.grey.shade50,
           borderRadius: BorderRadius.circular(12.r),
+          border: Border.all(color: Colors.grey[300]!),
         ),
-        child: Text(
-          'Không có nội dung tổng quan',
-          style: TextStyle(
-            fontSize: 16.sp,
-            color: Colors.grey.shade600,
-          ),
-          textAlign: TextAlign.center,
+        child: Column(
+          children: [
+            Icon(
+              Icons.psychology_outlined,
+              color: AppColors.textSecondary,
+              size: 32.sp,
+            ),
+            SizedBox(height: 12.h),
+            Text(
+              'Chưa có nội dung tổng quan',
+              style: TextStyle(
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w600,
+                color: Colors.grey.shade700,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: 8.h),
+            Text(
+              'Nội dung sẽ được tạo tự động sau khi hoàn tất lá số',
+              style: TextStyle(
+                fontSize: 14.sp,
+                color: Colors.grey.shade600,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
         ),
       );
     }

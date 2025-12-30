@@ -25,6 +25,20 @@ extension PremiumPlanTypeExtension on PremiumPlanType {
     }
   }
 
+  /// Get tên gói premium
+  String get name {
+    switch (this) {
+      case PremiumPlanType.individual:
+        return 'Gói Cá Nhân';
+      case PremiumPlanType.family:
+        return 'Gói Gia Đình';
+      case PremiumPlanType.extended:
+        return 'Gói Mở Rộng';
+      case PremiumPlanType.lifetime:
+        return 'Gói Trọn Đời';
+    }
+  }
+
   /// Get số lượng slot lá số từ plan type
   int get slotCount {
     switch (this) {
@@ -338,7 +352,7 @@ class PremiumStatus {
   PremiumStatus({
     this.isPremium = false,
     this.currentPlan,
-    this.totalSlots = 1, // Free user có 1 slot
+    this.totalSlots = 0, // Free user có 0 slot - phải mua để có slot
   });
 
   /// Kiểm tra có phải tài khoản premium không
@@ -378,7 +392,7 @@ class PremiumStatus {
     return PremiumStatus(
       isPremium: json['isPremium'] ?? false,
       currentPlan: currentPlan,
-      totalSlots: json['totalSlots'] ?? 1,
+      totalSlots: json['totalSlots'] ?? 0, // Free user có 0 slot - consistent với constructor
     );
   }
 
