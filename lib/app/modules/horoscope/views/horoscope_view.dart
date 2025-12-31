@@ -270,6 +270,7 @@ class HoroscopeView extends GetView<HoroscopeController> {
         'imageUrl': savedItem.imageUrl,
         'localImagePath': savedItem.localImagePath,
         'isPremiumAccess': true, // Đánh dấu có premium access
+        'lasoId': savedItem.lasoId, // Pass laso_id for API calls
         'horoscopeData': savedItem.horoscopeData ?? {
           'name': sheet.name,
           'gender': controller.genderLabel(sheet.gender),
@@ -282,7 +283,7 @@ class HoroscopeView extends GetView<HoroscopeController> {
 
       // Navigate to detail view
       Get.toNamed('/horoscope-detail', arguments: arguments);
-      print('✅ Navigated to premium detail for: ${sheet.name}');
+      print('✅ Navigated to premium detail for: ${sheet.name} with laso_id: ${savedItem.lasoId}');
     } catch (e) {
       print('❌ Navigation to premium detail failed: $e');
     }
@@ -312,6 +313,7 @@ class HoroscopeView extends GetView<HoroscopeController> {
         'imageUrl': savedItem.imageUrl,
         'localImagePath': savedItem.localImagePath,
         'isPremiumAccess': false, // Đánh dấu không có premium access
+        'lasoId': savedItem.lasoId, // Pass laso_id for API calls
         'horoscopeData': savedItem.horoscopeData ?? {
           'name': sheet.name,
           'gender': controller.genderLabel(sheet.gender),
@@ -324,7 +326,7 @@ class HoroscopeView extends GetView<HoroscopeController> {
 
       // Navigate to detail view
       Get.toNamed('/horoscope-detail', arguments: arguments);
-      print('✅ Navigated to free detail for: ${sheet.name}');
+      print('✅ Navigated to free detail for: ${sheet.name} with laso_id: ${savedItem.lasoId}');
     } catch (e) {
       print('❌ Navigation to free detail failed: $e');
     }

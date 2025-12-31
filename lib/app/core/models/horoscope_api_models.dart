@@ -129,9 +129,15 @@ class TongQuanResponse {
   });
 
   factory TongQuanResponse.fromJson(Map<String, dynamic> json) {
+    // Try multiple possible content field names from different API versions
+    String? content = json['content'] ??
+                     json['generated_content'] ??
+                     json['data']?['content'] ??
+                     json['data']?['generated_content'];
+
     return TongQuanResponse(
       success: json['success'] ?? false,
-      content: json['content'] ?? json['data']?['content'],
+      content: content,
       message: json['message'],
       data: json['data'],
     );
@@ -161,6 +167,7 @@ class HoroscopeItem {
   final String? cachedImageUrl;
   final bool isPaid;
   final bool? isLunar;
+  final int? lasoId; // ← Add laso_id field
 
   HoroscopeItem({
     required this.hoTen,
@@ -175,6 +182,7 @@ class HoroscopeItem {
     this.cachedImageUrl,
     this.isPaid = false,
     this.isLunar,
+    this.lasoId,
   });
 
   factory HoroscopeItem.fromJson(Map<String, dynamic> json) {
@@ -199,6 +207,7 @@ class HoroscopeItem {
       cachedImageUrl: json['cached_image_url'],
       isPaid: json['is_paid'] ?? false,
       isLunar: json['is_lunar'],
+      lasoId: json['laso_id'] is int ? json['laso_id'] : int.tryParse(json['laso_id']?.toString() ?? ''),
     );
   }
 
@@ -216,6 +225,7 @@ class HoroscopeItem {
       if (cachedImageUrl != null) 'cached_image_url': cachedImageUrl,
       'is_paid': isPaid,
       if (isLunar != null) 'is_lunar': isLunar,
+      if (lasoId != null) 'laso_id': lasoId,
     };
   }
 
@@ -232,6 +242,7 @@ class HoroscopeItem {
     String? cachedImageUrl,
     bool? isPaid,
     bool? isLunar,
+    int? lasoId,
   }) {
     return HoroscopeItem(
       hoTen: hoTen ?? this.hoTen,
@@ -246,6 +257,7 @@ class HoroscopeItem {
       cachedImageUrl: cachedImageUrl ?? this.cachedImageUrl,
       isPaid: isPaid ?? this.isPaid,
       isLunar: isLunar ?? this.isLunar,
+      lasoId: lasoId ?? this.lasoId,
     );
   }
 }

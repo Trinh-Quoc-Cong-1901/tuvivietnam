@@ -26,7 +26,7 @@ class HoroscopeCreateView extends GetView<HoroscopeCreateController> {
               SafeArea(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [_buildHeader(), _buildFormCard()],
+                  children: [_buildHeader(context), _buildFormCard()],
                 ),
               ),
               // Positioned avatar
@@ -43,7 +43,7 @@ class HoroscopeCreateView extends GetView<HoroscopeCreateController> {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(BuildContext context) {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(18.w, 12.h, 12.w, 28.h),
@@ -51,7 +51,9 @@ class HoroscopeCreateView extends GetView<HoroscopeCreateController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          TransparentBackButton(onTap: Get.back),
+          // Only show back button if there's a screen to go back to
+          if (Navigator.canPop(context))
+            TransparentBackButton(onTap: Get.back),
           SizedBox(height: 6.h),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 0.w),

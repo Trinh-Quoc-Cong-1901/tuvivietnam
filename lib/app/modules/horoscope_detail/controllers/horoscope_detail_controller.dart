@@ -15,6 +15,7 @@ import '../../../core/widgets/premium_usage_dialog.dart';
 import '../../horoscope/controllers/horoscope_controller.dart';
 import '../services/tongquan_service.dart';
 import '../services/horoscope_creation_service.dart';
+import '../services/horoscope_detail_service.dart';
 import 'dart:async';
 
 class HoroscopeDetailController extends GetxController {
@@ -60,6 +61,9 @@ class HoroscopeDetailController extends GetxController {
   final RxString tongQuanError = ''.obs;
   final RxBool tongQuanGenerated = false.obs;
 
+  // Existing horoscope tracking
+  final RxnInt lasoId = RxnInt(); // For existing horoscope detail API
+
   @override
   void onInit() {
     super.onInit();
@@ -75,7 +79,11 @@ class HoroscopeDetailController extends GetxController {
       if (args != null && args is Map<String, dynamic>) {
         _parseArguments(args);
       }
-      if (imageUrl.value.isEmpty && localImagePath.value.isEmpty) {
+      if (lasoId.value != null) {
+        // Existing horoscope - fetch details from API
+        await _fetchExistingHoroscopeDetail();
+      } else if (imageUrl.value.isEmpty && localImagePath.value.isEmpty) {
+        // New horoscope - generate from scratch
         await _generateSimpleHoroscopeImage();
       }
     } catch (e) {
@@ -119,6 +127,9 @@ class HoroscopeDetailController extends GetxController {
       birthHour.value = args['birthHour']?.toString() ?? '';
       _parseViewYear(args['viewYear']);
 
+      // Extract laso_id for existing horoscope
+      _parseLasoId(args['lasoId']);
+
       // Update hasImage state if we have any image source
       if (imageUrl.value.isNotEmpty || localImagePath.value.isNotEmpty) {
         hasImage.value = true;
@@ -160,6 +171,23 @@ class HoroscopeDetailController extends GetxController {
     } catch (e) {
       debugPrint('Warning: Could not parse viewYear: $viewYearArg, error: $e');
       viewYear.value = DateTime.now().year;
+    }
+  }
+
+  /// Parse laso_id for existing horoscope
+  void _parseLasoId(dynamic lasoIdArg) {
+    try {
+      if (lasoIdArg is int) {
+        lasoId.value = lasoIdArg;
+      } else if (lasoIdArg is String && lasoIdArg.isNotEmpty) {
+        lasoId.value = int.tryParse(lasoIdArg);
+      } else {
+        lasoId.value = null;
+      }
+      debugPrint('🔍 [PARSE LASO ID] Extracted laso_id: ${lasoId.value}');
+    } catch (e) {
+      debugPrint('Warning: Could not parse lasoId: $lasoIdArg, error: $e');
+      lasoId.value = null;
     }
   }
 
@@ -247,6 +275,12 @@ class HoroscopeDetailController extends GetxController {
         hasImage.value = true;
         horoscopeData.value = result.horoscopeDetails!;
 
+        // ✅ Extract and save laso_id from successful creation
+        if (result.response?.lasoId != null) {
+          lasoId.value = result.response!.lasoId;
+          debugPrint('🔗 [RETRY GEN] Extracted laso_id: ${lasoId.value}');
+        }
+
         _saveImageMetadataToStorage();
         await _safeUpdateCungMenhAndCungThan(result.horoscopeDetails!);
 
@@ -323,6 +357,13 @@ class HoroscopeDetailController extends GetxController {
         imageUrl.value = result.imageUrl!;
         hasImage.value = true;
         horoscopeData.value = result.horoscopeDetails!;
+
+        // ✅ Extract and save laso_id from successful creation
+        if (result.response?.lasoId != null) {
+          lasoId.value = result.response!.lasoId;
+          debugPrint('🔗 [SIMPLE GEN] Extracted laso_id: ${lasoId.value}');
+        }
+
         await _updateCungMenhAndCungThanFromApiResponse(result.horoscopeDetails!);
 
         // Best-effort cache save; ignore errors
@@ -764,6 +805,12 @@ class HoroscopeDetailController extends GetxController {
         // Update horoscope data
         horoscopeData.value = result.horoscopeDetails!;
 
+        // ✅ Extract and save laso_id from successful refresh
+        if (result.response?.lasoId != null) {
+          lasoId.value = result.response!.lasoId;
+          debugPrint('🔗 [NEW IMAGE] Extracted laso_id: ${lasoId.value}');
+        }
+
         // ✅ Parse and update Cung Mệnh & Cung Thân from API response
         await _safeUpdateCungMenhAndCungThan(result.horoscopeDetails!);
 
@@ -771,6 +818,9 @@ class HoroscopeDetailController extends GetxController {
         if (cacheAvailable.value) {
           _safeDownloadAndCacheImage(result.imageUrl!);
         }
+
+        // ✅ Generate fresh tổng quan content after refresh
+        await _generateTongQuan(result.response!);
 
         // Show success message
         Get.snackbar(
@@ -1420,6 +1470,7 @@ class HoroscopeDetailController extends GetxController {
         horoscopeData: horoscopeData.value.isNotEmpty ? horoscopeData.value : null,
         imageUrl: imageUrl.value.isNotEmpty ? imageUrl.value : null,
         localImagePath: localImagePath.value.isNotEmpty ? localImagePath.value : null,
+        lasoId: lasoId.value, // ← Include laso_id in updates
       );
 
       await storageService.updateHoroscopeItem(targetItem.id, updatedItem)
@@ -1469,16 +1520,25 @@ class HoroscopeDetailController extends GetxController {
 
   /// Generate tổng quan content after horoscope creation success
   Future<void> _generateTongQuan(HoroscopeResponse response) async {
-    if (isLoadingTongQuan.value) return; // Prevent concurrent calls
+    if (isLoadingTongQuan.value) {
+      debugPrint('⚠️ [CONTROLLER] Tổng quan generation already in progress, skipping...');
+      return; // Prevent concurrent calls
+    }
 
+    debugPrint('🚀 [CONTROLLER] Setting loading state and starting tổng quan generation...');
     isLoadingTongQuan.value = true;
     tongQuanError.value = '';
+    tongQuanGenerated.value = false;
 
     try {
       debugPrint('🔮 [CONTROLLER] Starting tổng quan generation using service...');
+      debugPrint('📊 [CONTROLLER] Response data: ${response.toJson()}');
 
-      // Use the TongQuanService to handle all the logic
-      final tongQuanResponse = await TongQuanService.generateTongQuan(response);
+      // Add timeout to prevent infinite loading
+      final tongQuanResponse = await TongQuanService.generateTongQuan(response)
+          .timeout(const Duration(seconds: 60)); // 1 minute timeout
+
+      debugPrint('📡 [CONTROLLER] Service returned: success=${tongQuanResponse.success}');
 
       if (tongQuanResponse.success) {
         debugPrint('✅ [CONTROLLER] Overview generation successful!');
@@ -1487,8 +1547,11 @@ class HoroscopeDetailController extends GetxController {
           tongQuanContent.value = tongQuanResponse.content!;
           tongQuanGenerated.value = true;
           debugPrint('📝 [CONTROLLER] Generated overview content length: ${tongQuanResponse.content!.length} characters');
+          debugPrint('📄 [CONTROLLER] Content preview: ${tongQuanResponse.content!.substring(0, tongQuanResponse.content!.length > 100 ? 100 : tongQuanResponse.content!.length)}...');
         } else {
-          tongQuanError.value = 'API trả về thành công nhưng không có nội dung';
+          final errorMsg = 'API trả về thành công nhưng không có nội dung';
+          tongQuanError.value = errorMsg;
+          debugPrint('❌ [CONTROLLER] $errorMsg');
         }
       } else {
         final errorMessage = tongQuanResponse.message ?? 'Không thể tạo nội dung tổng quan';
@@ -1499,8 +1562,21 @@ class HoroscopeDetailController extends GetxController {
       final errorMessage = 'Lỗi khi tạo nội dung tổng quan: $e';
       tongQuanError.value = errorMessage;
       debugPrint('❌ [CONTROLLER] Error generating overview: $e');
+      debugPrint('❌ [CONTROLLER] Stack trace: ${StackTrace.current}');
     } finally {
+      debugPrint('🔚 [CONTROLLER] Resetting loading state...');
       isLoadingTongQuan.value = false;
+
+      // Failsafe: If still loading after 65 seconds, force reset
+      Future.delayed(const Duration(seconds: 65), () {
+        if (isLoadingTongQuan.value) {
+          debugPrint('⚠️ [CONTROLLER FAILSAFE] Forcing loading state reset after timeout');
+          isLoadingTongQuan.value = false;
+          if (tongQuanError.value.isEmpty && tongQuanContent.value.isEmpty) {
+            tongQuanError.value = 'Quá thời gian chờ - vui lòng thử lại';
+          }
+        }
+      });
     }
   }
 
@@ -1544,6 +1620,70 @@ class HoroscopeDetailController extends GetxController {
     }
   }
 
+  /// Fetch existing horoscope detail from API
+  Future<void> _fetchExistingHoroscopeDetail() async {
+    final currentLasoId = lasoId.value;
+    if (currentLasoId == null) {
+      imageError.value = 'Không có laso_id để tải thông tin';
+      return;
+    }
+
+    debugPrint('🔍 [FETCH DETAIL] Fetching existing horoscope detail for laso_id: $currentLasoId');
+
+    isLoadingTongQuan.value = true;
+    imageError.value = '';
+    tongQuanError.value = '';
+
+    try {
+      final result = await HoroscopeDetailService.fetchHoroscopeDetail(currentLasoId);
+
+      if (result.success && result.data != null) {
+        final data = result.data!;
+        debugPrint('✅ [FETCH DETAIL] Successfully fetched horoscope detail');
+
+        // Update image URL if available
+        if (data.imageUrl != null && data.imageUrl!.isNotEmpty) {
+          imageUrl.value = data.imageUrl!;
+          hasImage.value = true;
+          debugPrint('📷 [FETCH DETAIL] Updated image URL: ${data.imageUrl}');
+        }
+
+        // Update horoscope data if available
+        if (data.horoscopeDetails != null) {
+          horoscopeData.value = data.horoscopeDetails!;
+          await _safeUpdateCungMenhAndCungThan(data.horoscopeDetails!);
+          debugPrint('🔮 [FETCH DETAIL] Updated horoscope data');
+        }
+
+        // Update tổng quan content if available
+        if (data.tongQuanContent != null && data.tongQuanContent!.isNotEmpty) {
+          tongQuanContent.value = data.tongQuanContent!;
+          tongQuanGenerated.value = true;
+          debugPrint('📝 [FETCH DETAIL] Updated tổng quan content: ${data.tongQuanContent!.length} characters');
+        } else {
+          tongQuanError.value = 'Chưa có nội dung tổng quan';
+          debugPrint('⚠️ [FETCH DETAIL] No tổng quan content available');
+        }
+
+        // Download and cache image locally in background if URL is available
+        if (data.imageUrl != null && data.imageUrl!.isNotEmpty && cacheAvailable.value) {
+          _safeDownloadAndCacheImage(data.imageUrl!);
+        }
+      } else {
+        final errorMessage = result.message ?? 'Không thể tải thông tin lá số';
+        imageError.value = errorMessage;
+        tongQuanError.value = errorMessage;
+        debugPrint('❌ [FETCH DETAIL] Failed to fetch detail: $errorMessage');
+      }
+    } catch (e) {
+      final errorMessage = 'Lỗi khi tải thông tin lá số: $e';
+      imageError.value = errorMessage;
+      tongQuanError.value = errorMessage;
+      debugPrint('❌ [FETCH DETAIL] Exception: $e');
+    } finally {
+      isLoadingTongQuan.value = false;
+    }
+  }
 
   /// Cleanup and disposal
   @override

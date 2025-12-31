@@ -13,6 +13,7 @@ import '../controllers/horoscope_detail_controller.dart';
 import '../widgets/horoscope_chart_widget.dart';
 import '../widgets/download_horoscope_button.dart';
 import '../widgets/interpretation_button.dart';
+import '../widgets/ai_loading_widget.dart';
 
 class HoroscopeDetailView extends GetView<HoroscopeDetailController> {
   const HoroscopeDetailView({super.key});
@@ -260,63 +261,8 @@ class _OverviewContentWidget extends StatelessWidget {
   /// Build overview content based on controller's reactive state
   Widget _buildOverviewContent() {
     if (controller.isLoadingTongQuan.value) {
-      // Loading state with AI-style animation
-      return Container(
-        padding: EdgeInsets.all(20.w),
-        child: Column(
-          children: [
-            // Animated gradient circle with loading indicator
-            Container(
-              width: 64.w,
-              height: 64.w,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    AppColors.primary,
-                    AppColors.primary.withValues(alpha: 0.7),
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.3),
-                    blurRadius: 20,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
-              ),
-              child: Padding(
-                padding: EdgeInsets.all(16.w),
-                child: CircularProgressIndicator(
-                  strokeWidth: 3,
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                ),
-              ),
-            ),
-            SizedBox(height: 20.h),
-            Text(
-              'Đang phân tích lá số tử vi...',
-              style: TextStyle(
-                fontSize: 18.sp,
-                fontWeight: FontWeight.w600,
-                color: const Color(0xFF1A1A1A),
-              ),
-            ),
-            SizedBox(height: 8.h),
-            Text(
-              'Hệ thống đang tạo nội dung tổng quan cho bạn',
-              style: TextStyle(
-                fontSize: 14.sp,
-                fontWeight: FontWeight.w400,
-                color: AppColors.textSecondary,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      );
+      // Loading state with lich-am style AI animation
+      return const AiLoadingWidget();
     } else if (controller.tongQuanError.value.isNotEmpty) {
       // Error state with retry functionality
       return Container(
@@ -372,25 +318,15 @@ class _OverviewContentWidget extends StatelessWidget {
         ),
       );
     } else if (controller.tongQuanGenerated.value && controller.tongQuanContent.value.isNotEmpty) {
-      // Success state - show real API content
-      return Container(
-        padding: EdgeInsets.all(16.w),
-        decoration: BoxDecoration(
-          color: Colors.grey[50],
-          borderRadius: BorderRadius.circular(12.r),
-          border: Border.all(color: Colors.grey[200]!),
-        ),
+      // Success state - show real API content (no background)
+      return Padding(
+        padding: EdgeInsets.symmetric(horizontal: 4.w),
         child: _buildMarkdownContent(controller.tongQuanContent.value),
       );
     } else {
-      // Initial state - no content generated yet
-      return Container(
+      // Initial state - no content generated yet (no background)
+      return Padding(
         padding: EdgeInsets.all(20.w),
-        decoration: BoxDecoration(
-          color: Colors.grey.shade50,
-          borderRadius: BorderRadius.circular(12.r),
-          border: Border.all(color: Colors.grey[300]!),
-        ),
         child: Column(
           children: [
             Icon(
@@ -402,7 +338,7 @@ class _OverviewContentWidget extends StatelessWidget {
             Text(
               'Chưa có nội dung tổng quan',
               style: TextStyle(
-                fontSize: 16.sp,
+                fontSize: 18.sp,
                 fontWeight: FontWeight.w600,
                 color: Colors.grey.shade700,
               ),
@@ -412,7 +348,7 @@ class _OverviewContentWidget extends StatelessWidget {
             Text(
               'Nội dung sẽ được tạo tự động sau khi hoàn tất lá số',
               style: TextStyle(
-                fontSize: 14.sp,
+                fontSize: 16.sp,
                 color: Colors.grey.shade600,
               ),
               textAlign: TextAlign.center,
@@ -442,7 +378,7 @@ class _OverviewContentWidget extends StatelessWidget {
           child: Text(
             text,
             style: TextStyle(
-              fontSize: 16.sp,
+              fontSize: 18.sp,
               fontWeight: FontWeight.w700,
               color: const Color(0xFF1A1A1A),
             ),
@@ -469,7 +405,7 @@ class _OverviewContentWidget extends StatelessWidget {
                 child: Text(
                   text,
                   style: TextStyle(
-                    fontSize: 15.sp,
+                    fontSize: 18.sp,
                     fontWeight: FontWeight.w500,
                     color: const Color(0xFF2E2E2E),
                     height: 1.4,
@@ -486,7 +422,7 @@ class _OverviewContentWidget extends StatelessWidget {
           child: Text(
             line,
             style: TextStyle(
-              fontSize: 15.sp,
+              fontSize: 18.sp,
               fontWeight: FontWeight.w500,
               color: const Color(0xFF2E2E2E),
               height: 1.5,

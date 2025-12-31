@@ -65,103 +65,143 @@ class TongQuanService {
     }
   }
 
-  /// Call the tổng quan API endpoint
+  /// Call the tổng quan API endpoint with fallback strategy
   static Future<TongQuanResponse> _callTongQuanAPI(
     int lasoId,
     Map<String, dynamic> apiData,
   ) async {
-    try {
-      debugPrint('🚀 [API CALL] Sending tổng quan request');
-      debugPrint('🔑 [API CALL] laso_id: $lasoId');
-      debugPrint('📦 [API CALL] api_data type: ${apiData['type']}');
-      debugPrint('📦 [API CALL] api_data cung_tongquan count: ${(apiData['cung_tongquan'] as List?)?.length ?? 0}');
-      debugPrint('📦 [API CALL] api_data info_ten: ${apiData['info_ten']}');
-      debugPrint('🌐 [API CALL] URL: $_baseUrl/api/laso/generate-tongquan');
+    // Define fallback endpoints to handle server configuration issues
+    final endpoints = [
+      '/api/laso/generate-tongquan', // Original endpoint
+      '/generate',                   // Lich-am style endpoint
+      '/api/generate',              // Alternative endpoint
+    ];
 
-      final dio = Dio();
+    debugPrint('🚀 [API CALL] Sending tổng quan request with fallback strategy');
+    debugPrint('🔑 [API CALL] laso_id: $lasoId');
+    debugPrint('📦 [API CALL] api_data type: ${apiData['type']}');
+    debugPrint('📦 [API CALL] api_data cung_tongquan count: ${(apiData['cung_tongquan'] as List?)?.length ?? 0}');
+    debugPrint('📦 [API CALL] api_data info_ten: ${apiData['info_ten']}');
 
-      // ✅ FIX: Match lich-am payload structure exactly
-      // Wrap api_data in "info" field and stringify it, then add laso_id at root level
-      final requestData = {
-        'laso_id': lasoId,
-        'api_data': {
-          'info': json.encode(apiData), // Stringify the payload and wrap in "info" field like lich-am
-        },
-      };
+    // Try each endpoint with different payload structures
+    for (int i = 0; i < endpoints.length; i++) {
+      final endpoint = endpoints[i];
+      final url = '$_baseUrl$endpoint';
+      debugPrint('🌐 [API CALL] Trying endpoint ${i + 1}/${endpoints.length}: $url');
 
-      // Log full request payload for debugging
-      debugPrint('📋 [API CALL] Full request payload: ${json.encode(requestData)}');
-      debugPrint('📋 [API CALL] Inner api_data.info content: ${apiData.toString()}');
+      try {
+        final dio = Dio();
 
-      final response = await dio.post(
-        '$_baseUrl/api/laso/generate-tongquan',
-        data: requestData,
-        options: Options(
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': '*/*',
-            'Authorization': _getAuthToken(),
-          },
-          sendTimeout: Duration(milliseconds: AppConfig.apiTimeout),
-          receiveTimeout: Duration(milliseconds: AppConfig.apiTimeout),
-        ),
-      );
+        // Different payload structures for different endpoints
+        Map<String, dynamic> requestData;
 
-      debugPrint('📡 [API CALL] Response status: ${response.statusCode}');
-      debugPrint('📡 [API CALL] Response body: ${response.data}');
-
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        final responseData = response.data as Map<String, dynamic>;
-        debugPrint('🟢 [API CALL] API SUCCESS - Response data: ${json.encode(responseData)}');
-        return TongQuanResponse.fromJson(responseData);
-      } else {
-        debugPrint('❌ [API CALL] API Error: ${response.statusCode} - ${response.data}');
-        return TongQuanResponse(
-          success: false,
-          message: 'API Error: ${response.statusCode}',
-        );
-      }
-    } on DioException catch (e) {
-      debugPrint('❌ [API CALL] DioException: ${e.message}');
-      debugPrint('📊 [API CALL] Request: ${e.requestOptions.method} ${e.requestOptions.uri}');
-      debugPrint('📊 [API CALL] Request data: ${e.requestOptions.data}');
-      debugPrint('📊 [API CALL] Request headers: ${e.requestOptions.headers}');
-
-      if (e.response != null) {
-        debugPrint('📊 [API CALL] Response status: ${e.response!.statusCode}');
-        debugPrint('📊 [API CALL] Response data: ${e.response!.data}');
-        debugPrint('📊 [API CALL] Response headers: ${e.response!.headers}');
-
-        // Try to extract error message from response
-        final responseData = e.response!.data;
-        String errorMessage = 'API Error: ${e.response!.statusCode}';
-
-        if (responseData is Map<String, dynamic>) {
-          final serverMessage = responseData['message'] ?? responseData['error'] ?? responseData['detail'];
-          if (serverMessage != null) {
-            errorMessage += ' - $serverMessage';
-          }
-        } else if (responseData is String) {
-          errorMessage += ' - $responseData';
+        if (endpoint == '/api/laso/generate-tongquan') {
+          // Original structure - wrap api_data in "info" field and stringify
+          requestData = {
+            'laso_id': lasoId,
+            'api_data': {
+              'info': json.encode(apiData), // Stringify the payload and wrap in "info" field like lich-am
+            },
+          };
+        } else if (endpoint == '/generate') {
+          // Lich-am style structure
+          requestData = {
+            'laso_id': lasoId,
+            'api_data': apiData, // Direct structure like lich-am
+          };
+        } else {
+          // Alternative structure for /api/generate
+          requestData = {
+            'laso_id': lasoId,
+            'info': json.encode(apiData), // Direct stringified info
+          };
         }
 
-        return TongQuanResponse(
-          success: false,
-          message: errorMessage,
-        );
-      }
+        // Log payload for current endpoint
+        debugPrint('📋 [API CALL] Payload for $endpoint: ${json.encode(requestData)}');
 
-      return TongQuanResponse(
-        success: false,
-        message: 'Network Error: ${e.message}',
-      );
-    } catch (e) {
-      debugPrint('❌ [API CALL] Unexpected error: $e');
-      return TongQuanResponse(
-        success: false,
-        message: 'Unexpected Error: $e',
-      );
+        final response = await dio.post(
+          url,
+          data: requestData,
+          options: Options(
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': '*/*',
+              'Authorization': _getAuthToken(),
+            },
+            sendTimeout: Duration(milliseconds: AppConfig.apiTimeout),
+            receiveTimeout: Duration(milliseconds: AppConfig.apiTimeout),
+          ),
+        );
+
+        debugPrint('📡 [API CALL] Response status: ${response.statusCode} for $endpoint');
+        debugPrint('📡 [API CALL] Response body: ${response.data}');
+
+        if (response.statusCode == 200 || response.statusCode == 201) {
+          final responseData = response.data as Map<String, dynamic>;
+          debugPrint('🟢 [API CALL] API SUCCESS with endpoint: $endpoint');
+          debugPrint('🟢 [API CALL] Response data: ${json.encode(responseData)}');
+          return TongQuanResponse.fromJson(responseData);
+        } else {
+          debugPrint('❌ [API CALL] Non-200 status ${response.statusCode} for $endpoint, trying next...');
+          continue;
+        }
+      } on DioException catch (e) {
+        debugPrint('❌ [API CALL] DioException for $endpoint: ${e.message}');
+        debugPrint('📊 [API CALL] Request: ${e.requestOptions.method} ${e.requestOptions.uri}');
+
+        if (e.response != null) {
+          debugPrint('📊 [API CALL] Response status: ${e.response!.statusCode}');
+          debugPrint('📊 [API CALL] Response data: ${e.response!.data}');
+
+          // If this is the last endpoint, return the error
+          if (i == endpoints.length - 1) {
+            // Try to extract error message from response
+            final responseData = e.response!.data;
+            String errorMessage = 'API Error: ${e.response!.statusCode}';
+
+            if (responseData is Map<String, dynamic>) {
+              final serverMessage = responseData['message'] ?? responseData['error'] ?? responseData['detail'];
+              if (serverMessage != null) {
+                errorMessage += ' - $serverMessage';
+              }
+            } else if (responseData is String) {
+              errorMessage += ' - $responseData';
+            }
+
+            return TongQuanResponse(
+              success: false,
+              message: errorMessage,
+            );
+          }
+        }
+
+        // Continue to next endpoint if not the last one
+        debugPrint('🔄 [API CALL] Trying next endpoint after error...');
+        continue;
+      } catch (e) {
+        debugPrint('❌ [API CALL] Unexpected error for $endpoint: $e');
+
+        // If this is the last endpoint, return the error
+        if (i == endpoints.length - 1) {
+          return TongQuanResponse(
+            success: false,
+            message: 'Unexpected Error: $e',
+          );
+        }
+
+        // Continue to next endpoint
+        debugPrint('🔄 [API CALL] Trying next endpoint after unexpected error...');
+        continue;
+      }
     }
+
+    // If all endpoints fail
+    debugPrint('❌ [API CALL] All endpoints failed');
+    return TongQuanResponse(
+      success: false,
+      message: 'Tất cả endpoints đều thất bại. Vui lòng kiểm tra kết nối mạng.',
+    );
   }
 
   /// Extract laso_id from create horoscope response

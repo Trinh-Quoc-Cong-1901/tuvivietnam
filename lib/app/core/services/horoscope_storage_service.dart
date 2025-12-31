@@ -19,6 +19,7 @@ class SavedHoroscopeItem {
   final Map<String, dynamic>? horoscopeData; // Dữ liệu chi tiết lá số từ API
   final String? imageUrl;
   final String? localImagePath;
+  final int? lasoId; // ID của lá số từ API
 
   const SavedHoroscopeItem({
     required this.id,
@@ -36,6 +37,7 @@ class SavedHoroscopeItem {
     this.horoscopeData,
     this.imageUrl,
     this.localImagePath,
+    this.lasoId,
   });
 
   /// Convert to JSON for storage
@@ -56,6 +58,7 @@ class SavedHoroscopeItem {
       'horoscopeData': horoscopeData,
       if (imageUrl != null) 'imageUrl': imageUrl,
       if (localImagePath != null) 'localImagePath': localImagePath,
+      if (lasoId != null) 'lasoId': lasoId,
     };
   }
 
@@ -77,6 +80,7 @@ class SavedHoroscopeItem {
       horoscopeData: json['horoscopeData'],
       imageUrl: json['imageUrl'],
       localImagePath: json['localImagePath'],
+      lasoId: json['lasoId'] is int ? json['lasoId'] : int.tryParse(json['lasoId']?.toString() ?? ''),
     );
   }
 
@@ -97,6 +101,7 @@ class SavedHoroscopeItem {
     Map<String, dynamic>? horoscopeData,
     String? imageUrl,
     String? localImagePath,
+    int? lasoId,
   }) {
     return SavedHoroscopeItem(
       id: id ?? this.id,
@@ -114,6 +119,7 @@ class SavedHoroscopeItem {
       horoscopeData: horoscopeData ?? this.horoscopeData,
       imageUrl: imageUrl ?? this.imageUrl,
       localImagePath: localImagePath ?? this.localImagePath,
+      lasoId: lasoId ?? this.lasoId,
     );
   }
 }
