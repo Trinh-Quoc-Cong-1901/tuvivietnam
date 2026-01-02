@@ -5,9 +5,11 @@ import 'package:get/get.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/services/horoscope_storage_service.dart';
 import '../../../core/services/storage_service.dart';
+import '../../../core/services/horoscope_api_service.dart';
+import '../../../core/services/device_registration_service.dart';
+import '../../../core/models/horoscope_api_models.dart';
 import '../controllers/horoscope_create_controller.dart';
 import '../../horoscope/controllers/horoscope_controller.dart';
-import '../../main/controllers/main_controller.dart';
 
 /// Dialog to confirm horoscope creation information
 class HoroscopeConfirmationDialog extends StatelessWidget {
@@ -198,15 +200,104 @@ class HoroscopeConfirmationDialog extends StatelessWidget {
       // Close dialog
       Get.back();
 
-      // Create horoscope item data
+      // Show loading dialog
+      Get.dialog(
+        PopScope(
+          canPop: false,
+          child: Center(
+            child: Container(
+              padding: EdgeInsets.all(24.w),
+              margin: EdgeInsets.symmetric(horizontal: 32.w),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16.r),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CircularProgressIndicator(
+                    color: AppColors.primary,
+                    strokeWidth: 3.w,
+                  ),
+                  SizedBox(height: 16.h),
+                  Text(
+                    'Đang tạo lá số mới',
+                    style: TextStyle(
+                      fontSize: 18.sp,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  SizedBox(height: 8.h),
+                  Text(
+                    'Vui lòng đợi trong giây lát...',
+                    style: TextStyle(
+                      fontSize: 14.sp,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  SizedBox(height: 4.h),
+                  Text(
+                    'Hệ thống đang xử lý và tạo ảnh...',
+                    style: TextStyle(
+                      fontSize: 12.sp,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        barrierDismissible: false,
+      );
+
+      // Get device ID
+      final deviceId = await DeviceRegistrationService.getDeviceId();
+
+      // Prepare API input data
+      final birthHourString = controller.selectedBirthHour?.displayText ?? controller.birthTime.value;
+      final apiInput = HoroscopeInput(
+        deviceId: deviceId,
+        hoTen: controller.nameController.text,
+        gioiTinh: controller.selectedGenderDisplay == 'Nam' ? 'Nam' : 'Nữ',
+        namXem: int.parse(controller.selectedViewYear.value),
+        dlNgay: controller.selectedDate.value.day,
+        dlThang: controller.selectedDate.value.month,
+        dlNam: controller.selectedDate.value.year,
+        dlGio: HoroscopeApiService.getHourFromString(birthHourString),
+        dlPhut: HoroscopeApiService.getMinuteFromString(birthHourString),
+        location: controller.birthPlaceController.text,
+      );
+
+      debugPrint('🚀 Calling /laso/create API...');
+
+      // Call first API: /laso/create
+      final apiService = HoroscopeApiService();
+      final createResponse = await apiService.createHoroscope(apiInput);
+
+      if (!createResponse.success) {
+        Get.back();
+        Get.snackbar(
+          'Lỗi tạo lá số',
+          createResponse.message ?? 'Không thể tạo lá số, vui lòng thử lại',
+          backgroundColor: const Color(0xFFFF5252),
+          colorText: Colors.white,
+        );
+        return;
+      }
+
+      debugPrint('✅ /laso/create successful, laso_id: ${createResponse.lasoId}');
+
+      // Calculate cung mệnh và cung thân from API data
+      final cungMenh = _calculateCungMenh(createResponse.data?.horoscopeDetails);
+      final cungThan = _calculateCungThan(createResponse.data?.horoscopeDetails);
+
+      debugPrint('🔮 Calculated - Cung Mệnh: $cungMenh, Cung Thân: $cungThan');
+
+      // Save to local storage for offline access
       final storageService = HoroscopeStorageService.instance;
       final existingItems = await storageService.loadHoroscopeList();
-
-      // Calculate cung mệnh và cung thân from birth data
-      final cungMenh = _calculateCungMenh();
-      final cungThan = _calculateCungThan();
-
-      print('🔮 Calculated - Cung Mệnh: $cungMenh, Cung Thân: $cungThan');
 
       final horoscopeItem = SavedHoroscopeItem(
         id: storageService.generateId(),
@@ -218,11 +309,11 @@ class HoroscopeConfirmationDialog extends StatelessWidget {
         birthPlace: controller.birthPlaceController.text,
         viewYear: controller.selectedViewYear.value.toString(),
         isLunar: controller.selectedIsLunar.value,
-        cungMenh: cungMenh, // ✅ Thêm cung mệnh
-        cungThan: cungThan, // ✅ Thêm cung thân
+        cungMenh: cungMenh,
+        cungThan: cungThan,
         createdAt: DateTime.now(),
         horoscopeData: {
-          // Additional data for horoscope calculation
+          // Include original form data
           'name': controller.nameController.text,
           'gender': controller.selectedGenderDisplay,
           'birthDate': controller.selectedDate.value.toIso8601String(),
@@ -232,6 +323,12 @@ class HoroscopeConfirmationDialog extends StatelessWidget {
           'isLunar': controller.selectedIsLunar.value,
           'cungMenh': cungMenh,
           'cungThan': cungThan,
+          // Include API response data
+          'laso_id': createResponse.lasoId,
+          'api_response': createResponse.data?.toJson(),
+          'image_url': createResponse.data?.imageUrl,
+          'input_summary': createResponse.data?.inputSummary,
+          'horoscope_details': createResponse.data?.horoscopeDetails,
         },
       );
 
@@ -241,10 +338,13 @@ class HoroscopeConfirmationDialog extends StatelessWidget {
       // Mark first time login as completed if this is the first horoscope
       if (StorageService.isFirstTimeLogin) {
         await StorageService.markFirstLoginCompleted();
-        print('✅ Marked first time login as completed');
+        debugPrint('✅ Marked first time login as completed');
       }
 
-      // Navigate to horoscope detail view first
+      // Hide loading dialog
+      Get.back();
+
+      // Navigate to horoscope detail view
       Get.offNamed(
         '/horoscope-detail',
         arguments: {
@@ -258,6 +358,8 @@ class HoroscopeConfirmationDialog extends StatelessWidget {
           'cungMenh': cungMenh,
           'cungThan': cungThan,
           'horoscopeData': horoscopeItem.horoscopeData,
+          // Pass API data for immediate use
+          'apiResponse': createResponse,
         },
       );
 
@@ -267,22 +369,36 @@ class HoroscopeConfirmationDialog extends StatelessWidget {
         await horoscopeController.refreshData();
       }
 
-      // MainController no longer needs horoscope check reset
-      // Navigation logic has been moved to splash screen
-
-      print('✅ Successfully saved horoscope: ${horoscopeItem.name}');
+      debugPrint('✅ Successfully created horoscope via API: ${controller.nameController.text}');
     } catch (e) {
-      print('❌ Error saving horoscope: $e');
+      debugPrint('❌ Error creating horoscope via API: $e');
 
-      // Still navigate but show error
+      // Log specific error types for better debugging
+      if (e.toString().contains('500')) {
+        debugPrint('🔍 Server error detected (500) - backend issue, not client issue');
+      } else if (e.toString().contains('timeout')) {
+        debugPrint('🔍 Timeout error detected - network or server response too slow');
+      } else if (e.toString().contains('connection')) {
+        debugPrint('🔍 Connection error detected - network connectivity issue');
+      }
+
+      debugPrint('🚨 App will continue with local fallback calculation');
+
+      // Hide loading dialog
+      Get.back();
+
+      // Show error and navigate anyway with local calculation
       Get.snackbar(
-        'Lưu dữ liệu thất bại',
-        'Không thể lưu lá số, nhưng bạn vẫn có thể xem kết quả',
+        'Lỗi kết nối',
+        'Không thể tạo lá số qua mạng, sẽ sử dụng tính toán cục bộ',
         backgroundColor: const Color(0xFFFF9800),
         colorText: Colors.white,
       );
 
-      // Navigate anyway
+      // Fallback: navigate with local calculation
+      final cungMenh = _calculateCungMenh();
+      final cungThan = _calculateCungThan();
+
       Get.offNamed('/horoscope-detail', arguments: {
         'source': 'horoscope_create',
         'name': controller.nameController.text,
@@ -291,8 +407,8 @@ class HoroscopeConfirmationDialog extends StatelessWidget {
         'birthHour': _getFormattedBirthTime(),
         'birthPlace': controller.birthPlaceController.text,
         'viewYear': controller.selectedViewYear.value,
-        'cungMenh': _calculateCungMenh(),
-        'cungThan': _calculateCungThan(),
+        'cungMenh': cungMenh,
+        'cungThan': cungThan,
         'horoscopeData': {
           'name': controller.nameController.text,
           'gender': controller.selectedGenderDisplay,
@@ -301,6 +417,8 @@ class HoroscopeConfirmationDialog extends StatelessWidget {
           'birthPlace': controller.birthPlaceController.text,
           'viewYear': controller.selectedViewYear.value,
           'isLunar': controller.selectedIsLunar.value,
+          'cungMenh': cungMenh,
+          'cungThan': cungThan,
         },
       });
     }
@@ -325,7 +443,7 @@ class HoroscopeConfirmationDialog extends StatelessWidget {
       final remainder = birthYear % 12;
       return mainStars[remainder];
     } catch (e) {
-      print('❌ Error calculating Cung Mệnh: $e');
+      debugPrint('❌ Error calculating Cung Mệnh: $e');
       return 'Thiên Phủ';
     }
   }
@@ -358,7 +476,7 @@ class HoroscopeConfirmationDialog extends StatelessWidget {
 
       return hourToPalaceMapping[birthHour] ?? 'Mệnh';
     } catch (e) {
-      print('❌ Error calculating Cung Thân: $e');
+      debugPrint('❌ Error calculating Cung Thân: $e');
       return 'Mệnh';
     }
   }
@@ -407,7 +525,7 @@ class HoroscopeConfirmationDialog extends StatelessWidget {
             if (firstStar is Map<String, dynamic>) {
               final starName = firstStar['name']?.toString() ?? '';
               if (starName.isNotEmpty) {
-                print('✅ Found Cung Mệnh from API: $starName');
+                debugPrint('✅ Found Cung Mệnh from API: $starName');
                 return starName;
               }
             }
@@ -417,7 +535,7 @@ class HoroscopeConfirmationDialog extends StatelessWidget {
 
       return 'Vô chính diệu';
     } catch (e) {
-      print('❌ Error extracting Cung Mệnh from API: $e');
+      debugPrint('❌ Error extracting Cung Mệnh from API: $e');
       return 'Thiên Phủ';
     }
   }
@@ -462,7 +580,7 @@ class HoroscopeConfirmationDialog extends StatelessWidget {
           // Extract palace name by removing (THÂN)
           String palaceName = cungChucNang.replaceAll('(THÂN)', '').trim();
           if (palaceName.isNotEmpty) {
-            print('✅ Found Cung Thân from API: $palaceName');
+            debugPrint('✅ Found Cung Thân from API: $palaceName');
             return palaceName;
           }
         }
@@ -470,7 +588,7 @@ class HoroscopeConfirmationDialog extends StatelessWidget {
 
       return 'Mệnh';
     } catch (e) {
-      print('❌ Error extracting Cung Thân from API: $e');
+      debugPrint('❌ Error extracting Cung Thân from API: $e');
       return 'Mệnh';
     }
   }

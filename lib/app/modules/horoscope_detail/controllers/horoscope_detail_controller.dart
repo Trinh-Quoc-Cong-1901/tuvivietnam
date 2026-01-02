@@ -13,9 +13,9 @@ import '../../../core/services/horoscope_premium_service.dart';
 import '../../../core/services/image_download_service.dart';
 import '../../../core/widgets/premium_usage_dialog.dart';
 import '../../horoscope/controllers/horoscope_controller.dart';
-import '../services/tongquan_service.dart';
 import '../services/horoscope_creation_service.dart';
 import '../services/horoscope_detail_service.dart';
+import '../services/tongquan_service.dart';
 import 'dart:async';
 
 class HoroscopeDetailController extends GetxController {
@@ -130,6 +130,20 @@ class HoroscopeDetailController extends GetxController {
       // Extract laso_id for existing horoscope
       _parseLasoId(args['lasoId']);
 
+      // Check if we have apiResponse from create flow - generate tongquan in background
+      final apiResponseArg = args['apiResponse'];
+      if (apiResponseArg != null && apiResponseArg is HoroscopeResponse) {
+        debugPrint('🔍 [PARSE ARGS] Found apiResponse - will generate tongquan in background');
+        // Set loading state immediately so UI shows loading from start
+        isLoadingTongQuan.value = true;
+        tongQuanError.value = '';
+        tongQuanGenerated.value = false;
+        // Extract laso_id from apiResponse
+        _extractLasoIdFromApiResponse(apiResponseArg);
+        // Generate tongquan in background without blocking UI
+        _generateTongQuanInBackground(apiResponseArg);
+      }
+
       // Update hasImage state if we have any image source
       if (imageUrl.value.isNotEmpty || localImagePath.value.isNotEmpty) {
         hasImage.value = true;
@@ -188,6 +202,14 @@ class HoroscopeDetailController extends GetxController {
     } catch (e) {
       debugPrint('Warning: Could not parse lasoId: $lasoIdArg, error: $e');
       lasoId.value = null;
+    }
+  }
+
+  /// Extract laso_id from apiResponse if available
+  void _extractLasoIdFromApiResponse(HoroscopeResponse apiResponse) {
+    if (apiResponse.lasoId != null) {
+      lasoId.value = apiResponse.lasoId;
+      debugPrint('🔗 [API RESPONSE] Extracted laso_id: ${lasoId.value}');
     }
   }
 
@@ -369,8 +391,7 @@ class HoroscopeDetailController extends GetxController {
         // Best-effort cache save; ignore errors
         _downloadAndCacheImage(result.imageUrl!);
 
-        // ✅ Generate overview content after horoscope creation success
-        await _generateTongQuan(result.response!);
+        // API calls moved to horoscope_confirmation_dialog.dart
       } else {
         imageError.value = result.errorMessage ?? 'Không thể tạo lá số';
       }
@@ -819,8 +840,7 @@ class HoroscopeDetailController extends GetxController {
           _safeDownloadAndCacheImage(result.imageUrl!);
         }
 
-        // ✅ Generate fresh tổng quan content after refresh
-        await _generateTongQuan(result.response!);
+        // API calls moved to horoscope_confirmation_dialog.dart
 
         // Show success message
         Get.snackbar(
@@ -1518,90 +1538,68 @@ class HoroscopeDetailController extends GetxController {
     }
   }
 
-  /// Generate tổng quan content after horoscope creation success
-  Future<void> _generateTongQuan(HoroscopeResponse response) async {
-    if (isLoadingTongQuan.value) {
-      debugPrint('⚠️ [CONTROLLER] Tổng quan generation already in progress, skipping...');
-      return; // Prevent concurrent calls
-    }
-
-    debugPrint('🚀 [CONTROLLER] Setting loading state and starting tổng quan generation...');
+  /// Generate tổng quan content in background after page load
+  Future<void> _generateTongQuanInBackground(HoroscopeResponse response) async {
+    // Start loading state immediately
     isLoadingTongQuan.value = true;
     tongQuanError.value = '';
     tongQuanGenerated.value = false;
 
+    debugPrint('🚀 [BACKGROUND] Starting background tổng quan generation...');
+
     try {
-      debugPrint('🔮 [CONTROLLER] Starting tổng quan generation using service...');
-      debugPrint('📊 [CONTROLLER] Response data: ${response.toJson()}');
+      // Add small delay to let UI render first
+      await Future.delayed(const Duration(milliseconds: 500));
 
-      // Add timeout to prevent infinite loading
       final tongQuanResponse = await TongQuanService.generateTongQuan(response)
-          .timeout(const Duration(seconds: 60)); // 1 minute timeout
-
-      debugPrint('📡 [CONTROLLER] Service returned: success=${tongQuanResponse.success}');
+          .timeout(const Duration(seconds: 60));
 
       if (tongQuanResponse.success) {
-        debugPrint('✅ [CONTROLLER] Overview generation successful!');
-
         if (tongQuanResponse.content != null && tongQuanResponse.content!.isNotEmpty) {
           tongQuanContent.value = tongQuanResponse.content!;
           tongQuanGenerated.value = true;
-          debugPrint('📝 [CONTROLLER] Generated overview content length: ${tongQuanResponse.content!.length} characters');
-          debugPrint('📄 [CONTROLLER] Content preview: ${tongQuanResponse.content!.substring(0, tongQuanResponse.content!.length > 100 ? 100 : tongQuanResponse.content!.length)}...');
+          debugPrint('✅ [BACKGROUND] Tổng quan generation successful: ${tongQuanResponse.content!.length} characters');
         } else {
-          final errorMsg = 'API trả về thành công nhưng không có nội dung';
-          tongQuanError.value = errorMsg;
-          debugPrint('❌ [CONTROLLER] $errorMsg');
+          tongQuanError.value = 'API trả về thành công nhưng không có nội dung';
+          debugPrint('❌ [BACKGROUND] Empty content returned');
         }
       } else {
         final errorMessage = tongQuanResponse.message ?? 'Không thể tạo nội dung tổng quan';
         tongQuanError.value = errorMessage;
-        debugPrint('❌ [CONTROLLER] Overview generation failed: $errorMessage');
+        debugPrint('❌ [BACKGROUND] Generation failed: $errorMessage');
       }
     } catch (e) {
       final errorMessage = 'Lỗi khi tạo nội dung tổng quan: $e';
       tongQuanError.value = errorMessage;
-      debugPrint('❌ [CONTROLLER] Error generating overview: $e');
-      debugPrint('❌ [CONTROLLER] Stack trace: ${StackTrace.current}');
+      debugPrint('❌ [BACKGROUND] Exception: $e');
     } finally {
-      debugPrint('🔚 [CONTROLLER] Resetting loading state...');
       isLoadingTongQuan.value = false;
-
-      // Failsafe: If still loading after 65 seconds, force reset
-      Future.delayed(const Duration(seconds: 65), () {
-        if (isLoadingTongQuan.value) {
-          debugPrint('⚠️ [CONTROLLER FAILSAFE] Forcing loading state reset after timeout');
-          isLoadingTongQuan.value = false;
-          if (tongQuanError.value.isEmpty && tongQuanContent.value.isEmpty) {
-            tongQuanError.value = 'Quá thời gian chờ - vui lòng thử lại';
-          }
-        }
-      });
+      debugPrint('🔚 [BACKGROUND] Background generation completed');
     }
   }
 
-  /// Retry generating tổng quan content
+  /// Retry generating tổng quan content using current horoscope data
   Future<void> retryGenerateTongQuan() async {
     if (isLoadingTongQuan.value) return;
 
     // Clear previous error
     tongQuanError.value = '';
 
-    // Create a mock response from current data to retry
+    // Create mock response from current data to retry
     if (horoscopeData.value.isNotEmpty) {
       try {
         final mockResponse = HoroscopeResponse(
           success: true,
-          lasoId: _extractLasoIdFromHoroscopeData(),
+          lasoId: lasoId.value ?? _extractLasoIdFromHoroscopeData(),
           data: HoroscopeData(
             horoscopeDetails: horoscopeData.value,
           ),
         );
 
-        await _generateTongQuan(mockResponse);
+        await _generateTongQuanInBackground(mockResponse);
       } catch (e) {
         tongQuanError.value = 'Không thể thử lại. Vui lòng tạo lá số mới.';
-        debugPrint('❌ [RETRY OVERVIEW] Error: $e');
+        debugPrint('❌ [RETRY] Error: $e');
       }
     } else {
       tongQuanError.value = 'Không có dữ liệu lá số để thử lại';
