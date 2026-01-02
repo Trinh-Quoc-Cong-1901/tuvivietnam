@@ -76,15 +76,25 @@ class HoroscopeDetailController extends GetxController {
     try {
       final args = Get.arguments;
       debugPrint('🔍 HoroscopeDetailController received args: $args');
+      bool hasApiResponse = false;
+
       if (args != null && args is Map<String, dynamic>) {
+        // Check if we have apiResponse BEFORE parsing arguments
+        hasApiResponse = args['apiResponse'] != null && args['apiResponse'] is HoroscopeResponse;
         _parseArguments(args);
       }
-      if (lasoId.value != null) {
+
+      // ✅ FIXED: Don't fetch existing horoscope if we just created a new one with apiResponse
+      if (lasoId.value != null && !hasApiResponse) {
         // Existing horoscope - fetch details from API
+        debugPrint('📋 [INIT] Fetching existing horoscope detail for laso_id: ${lasoId.value}');
         await _fetchExistingHoroscopeDetail();
-      } else if (imageUrl.value.isEmpty && localImagePath.value.isEmpty) {
+      } else if (!hasApiResponse && imageUrl.value.isEmpty && localImagePath.value.isEmpty) {
         // New horoscope - generate from scratch
+        debugPrint('🚀 [INIT] Generating new horoscope image');
         await _generateSimpleHoroscopeImage();
+      } else if (hasApiResponse) {
+        debugPrint('✅ [INIT] Skipping existing fetch - using fresh apiResponse data');
       }
     } catch (e) {
       debugPrint('❌ [INIT SIMPLE] Failed to initialize: $e');
@@ -133,11 +143,13 @@ class HoroscopeDetailController extends GetxController {
       // Check if we have apiResponse from create flow - generate tongquan in background
       final apiResponseArg = args['apiResponse'];
       if (apiResponseArg != null && apiResponseArg is HoroscopeResponse) {
-        debugPrint('🔍 [PARSE ARGS] Found apiResponse - will generate tongquan in background');
+        debugPrint('✅ [PARSE ARGS] Found apiResponse - will generate tongquan in background');
+
         // Set loading state immediately so UI shows loading from start
         isLoadingTongQuan.value = true;
         tongQuanError.value = '';
         tongQuanGenerated.value = false;
+
         // Extract laso_id from apiResponse
         _extractLasoIdFromApiResponse(apiResponseArg);
         // Generate tongquan in background without blocking UI
@@ -1540,12 +1552,12 @@ class HoroscopeDetailController extends GetxController {
 
   /// Generate tổng quan content in background after page load
   Future<void> _generateTongQuanInBackground(HoroscopeResponse response) async {
+    debugPrint('🚀 [BACKGROUND] Starting background tổng quan generation...');
+
     // Start loading state immediately
     isLoadingTongQuan.value = true;
     tongQuanError.value = '';
     tongQuanGenerated.value = false;
-
-    debugPrint('🚀 [BACKGROUND] Starting background tổng quan generation...');
 
     try {
       // Add small delay to let UI render first
