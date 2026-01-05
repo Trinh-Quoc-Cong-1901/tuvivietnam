@@ -1,7 +1,7 @@
 class AppConfig {
   // API Configuration
   static const String baseApiUrl = 'https://cloudrun-v2.xemlicham.com';
-  static const int apiTimeout = 30000;
+  static const int apiTimeout = 45000; // Increased from 30s to 45s for generate-field calls
   static const String authBaseUrl = 'http://192.168.1.19:8000';
 
   // Horoscope API Configuration (New)

@@ -324,34 +324,57 @@ class _OverviewContentWidget extends StatelessWidget {
         child: _buildMarkdownContent(controller.tongQuanContent.value),
       );
     } else {
-      // Initial state - no content generated yet (no background)
-      return Padding(
+      // Default to error state if not loading and no content
+      return Container(
         padding: EdgeInsets.all(20.w),
+        decoration: BoxDecoration(
+          color: Colors.red[50],
+          borderRadius: BorderRadius.circular(12.r),
+          border: Border.all(color: Colors.red[200]!),
+        ),
         child: Column(
           children: [
             Icon(
-              Icons.psychology_outlined,
-              color: AppColors.textSecondary,
-              size: 32.sp,
+              Icons.error_outline,
+              color: Colors.red[600],
+              size: 40.sp,
             ),
             SizedBox(height: 12.h),
             Text(
-              'Chưa có nội dung tổng quan',
+              'Không thể tạo nội dung tổng quan',
               style: TextStyle(
-                fontSize: 18.sp,
+                fontSize: 16.sp,
                 fontWeight: FontWeight.w600,
-                color: Colors.grey.shade700,
+                color: Colors.red[700],
               ),
               textAlign: TextAlign.center,
             ),
             SizedBox(height: 8.h),
             Text(
-              'Nội dung sẽ được tạo tự động sau khi hoàn tất lá số',
+              controller.tongQuanError.value.isNotEmpty
+                ? controller.tongQuanError.value
+                : 'Vui lòng thử lại để tạo nội dung tổng quan',
               style: TextStyle(
-                fontSize: 16.sp,
-                color: Colors.grey.shade600,
+                fontSize: 14.sp,
+                color: Colors.red[600],
               ),
               textAlign: TextAlign.center,
+            ),
+            SizedBox(height: 16.h),
+            ElevatedButton.icon(
+              onPressed: controller.isLoadingTongQuan.value
+                  ? null
+                  : controller.retryGenerateTongQuan,
+              icon: Icon(Icons.refresh, size: 18.sp),
+              label: Text('Thử lại'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8.r),
+                ),
+              ),
             ),
           ],
         ),
@@ -379,7 +402,7 @@ class _OverviewContentWidget extends StatelessWidget {
             text,
             style: TextStyle(
               fontSize: 18.sp,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w500,
               color: const Color(0xFF1A1A1A),
             ),
           ),
@@ -406,7 +429,7 @@ class _OverviewContentWidget extends StatelessWidget {
                   text,
                   style: TextStyle(
                     fontSize: 18.sp,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w400,
                     color: const Color(0xFF2E2E2E),
                     height: 1.4,
                   ),
@@ -423,7 +446,7 @@ class _OverviewContentWidget extends StatelessWidget {
             line,
             style: TextStyle(
               fontSize: 18.sp,
-              fontWeight: FontWeight.w500,
+              fontWeight: FontWeight.w400,
               color: const Color(0xFF2E2E2E),
               height: 1.5,
             ),

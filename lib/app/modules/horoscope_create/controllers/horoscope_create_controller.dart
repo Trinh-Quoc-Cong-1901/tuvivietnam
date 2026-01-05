@@ -19,7 +19,7 @@ class HoroscopeCreateController extends GetxController implements FormController
 
   final Rx<CalendarType> calendarType = CalendarType.solar.obs;
   final RxString birthTime = 'Tý sớm'.obs;
-  final RxString viewYear = '2025'.obs;
+  final RxString viewYear = DateTime.now().year.toString().obs;
   final Rx<HoroscopeGender> gender = HoroscopeGender.male.obs;
 
   // Interface required fields

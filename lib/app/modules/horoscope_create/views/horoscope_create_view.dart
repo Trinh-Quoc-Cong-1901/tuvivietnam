@@ -31,7 +31,9 @@ class HoroscopeCreateView extends GetView<HoroscopeCreateController> {
               ),
               // Positioned avatar
               PositionedUserAvatar(
-                top: 210, // Adjust based on header height
+                top: Navigator.canPop(context)
+                    ? 210 // With back button
+                    : 170, // Without back button (adjust for shorter header)
                 left: 0,
                 right: 0,
                 avatarSize: 86,

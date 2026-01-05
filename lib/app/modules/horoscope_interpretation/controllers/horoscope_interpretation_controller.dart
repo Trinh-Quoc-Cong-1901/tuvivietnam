@@ -13,6 +13,9 @@ class HoroscopeInterpretationController extends GetxController {
   final RxString source = ''.obs; // Track navigation source
   final RxBool isPremiumAccess = false.obs;
 
+  // ✅ ADD: Store laso_id from navigation arguments
+  final RxnInt lasoId = RxnInt();
+
   // Horoscope image data
   final RxString imageUrl = ''.obs;
   final RxString localImagePath = ''.obs;
@@ -35,6 +38,15 @@ class HoroscopeInterpretationController extends GetxController {
       birthPlace.value = arguments['birthPlace'] as String? ?? '';
       viewYear.value = arguments['viewYear'] as String? ?? '';
       isPremiumAccess.value = arguments['isPremiumAccess'] as bool? ?? false;
+
+      // ✅ ADD: Read lasoId from navigation arguments
+      if (arguments.containsKey('lasoId') && arguments['lasoId'] != null) {
+        if (arguments['lasoId'] is int) {
+          lasoId.value = arguments['lasoId'] as int;
+        } else if (arguments['lasoId'] is String) {
+          lasoId.value = int.tryParse(arguments['lasoId'] as String);
+        }
+      }
 
       // Initialize image data
       imageUrl.value = arguments['imageUrl'] as String? ?? '';
@@ -69,6 +81,7 @@ class HoroscopeInterpretationController extends GetxController {
       'imageUrl': imageUrl.value,
       'localImagePath': localImagePath.value,
       'isPremiumAccess': isPremiumAccess.value,
+      'lasoId': lasoId.value, // ✅ ADD: Pass lasoId to palace detail
     });
   }
 

@@ -206,43 +206,79 @@ class HoroscopeConfirmationDialog extends StatelessWidget {
           canPop: false,
           child: Center(
             child: Container(
-              padding: EdgeInsets.all(24.w),
+              padding: EdgeInsets.all(28.w),
               margin: EdgeInsets.symmetric(horizontal: 32.w),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(16.r),
+                borderRadius: BorderRadius.circular(20.r),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.1),
+                    blurRadius: 20.r,
+                    offset: Offset(0, 8.h),
+                  ),
+                ],
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  CircularProgressIndicator(
-                    color: AppColors.primary,
-                    strokeWidth: 3.w,
+                  // Loading indicator with gradient background
+                  Container(
+                    width: 64.w,
+                    height: 64.w,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          AppColors.primary.withValues(alpha: 0.1),
+                          AppColors.primary.withValues(alpha: 0.05),
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Center(
+                      child: CircularProgressIndicator(
+                        color: AppColors.primary,
+                        strokeWidth: 3.w,
+                      ),
+                    ),
                   ),
-                  SizedBox(height: 16.h),
+                  SizedBox(height: 20.h),
                   Text(
                     'Đang tạo lá số mới',
                     style: TextStyle(
                       fontSize: 18.sp,
                       fontWeight: FontWeight.w600,
                       color: AppColors.textPrimary,
+                      decoration: TextDecoration.none,
+                      letterSpacing: 0.2,
                     ),
+                    textAlign: TextAlign.center,
                   ),
                   SizedBox(height: 8.h),
                   Text(
-                    'Vui lòng đợi trong giây lát...',
+                    'Vui lòng đợi trong giây lát',
                     style: TextStyle(
                       fontSize: 14.sp,
+                      fontWeight: FontWeight.w400,
                       color: AppColors.textSecondary,
+                      decoration: TextDecoration.none,
+                      height: 1.4,
                     ),
+                    textAlign: TextAlign.center,
                   ),
                   SizedBox(height: 4.h),
                   Text(
-                    'Hệ thống đang xử lý và tạo ảnh...',
+                    'Hệ thống đang xử lý và tạo ảnh',
                     style: TextStyle(
                       fontSize: 12.sp,
-                      color: AppColors.textSecondary,
+                      fontWeight: FontWeight.w400,
+                      color: AppColors.textSecondary.withValues(alpha: 0.8),
+                      decoration: TextDecoration.none,
+                      height: 1.3,
                     ),
+                    textAlign: TextAlign.center,
                   ),
                 ],
               ),

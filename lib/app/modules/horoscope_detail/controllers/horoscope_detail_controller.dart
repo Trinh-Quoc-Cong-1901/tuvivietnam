@@ -86,15 +86,20 @@ class HoroscopeDetailController extends GetxController {
 
       // ✅ FIXED: Don't fetch existing horoscope if we just created a new one with apiResponse
       if (lasoId.value != null && !hasApiResponse) {
-        // Existing horoscope - fetch details from API
+        // Existing horoscope with laso_id - fetch details from API
         debugPrint('📋 [INIT] Fetching existing horoscope detail for laso_id: ${lasoId.value}');
         await _fetchExistingHoroscopeDetail();
-      } else if (!hasApiResponse && imageUrl.value.isEmpty && localImagePath.value.isEmpty) {
-        // New horoscope - generate from scratch
+      } else if (hasApiResponse) {
+        // Fresh horoscope with apiResponse - use background generation
+        debugPrint('✅ [INIT] Skipping existing fetch - using fresh apiResponse data');
+      } else if (_isExistingHoroscope()) {
+        // Existing horoscope but missing laso_id - try to generate from local data
+        debugPrint('⚠️ [INIT] Existing horoscope without laso_id - will try to generate tổng quan from local data');
+        _generateTongQuanFromLocalData();
+      } else if (imageUrl.value.isEmpty && localImagePath.value.isEmpty) {
+        // Completely new horoscope - generate from scratch
         debugPrint('🚀 [INIT] Generating new horoscope image');
         await _generateSimpleHoroscopeImage();
-      } else if (hasApiResponse) {
-        debugPrint('✅ [INIT] Skipping existing fetch - using fresh apiResponse data');
       }
     } catch (e) {
       debugPrint('❌ [INIT SIMPLE] Failed to initialize: $e');
@@ -161,6 +166,15 @@ class HoroscopeDetailController extends GetxController {
         hasImage.value = true;
       }
 
+      // ✅ RETRY: If laso_id is still null after parsing all data, try fallback again
+      if (lasoId.value == null && horoscopeData.value.isNotEmpty) {
+        final fallbackId = _extractLasoIdFromHoroscopeDataFallback();
+        if (fallbackId != null) {
+          lasoId.value = fallbackId;
+          debugPrint('🔗 [RETRY] Successfully extracted laso_id after parsing: ${lasoId.value}');
+        }
+      }
+
     } catch (e) {
       debugPrint('⚠️ [PARSE ARGS] Error parsing arguments: $e');
       // Set default values on error
@@ -200,7 +214,7 @@ class HoroscopeDetailController extends GetxController {
     }
   }
 
-  /// Parse laso_id for existing horoscope
+  /// Parse laso_id for existing horoscope with fallback
   void _parseLasoId(dynamic lasoIdArg) {
     try {
       if (lasoIdArg is int) {
@@ -210,11 +224,71 @@ class HoroscopeDetailController extends GetxController {
       } else {
         lasoId.value = null;
       }
+
+      // ✅ FALLBACK: If laso_id is still null, try to extract from horoscope data
+      if (lasoId.value == null && horoscopeData.value.isNotEmpty) {
+        lasoId.value = _extractLasoIdFromHoroscopeDataFallback();
+      }
+
       debugPrint('🔍 [PARSE LASO ID] Extracted laso_id: ${lasoId.value}');
     } catch (e) {
       debugPrint('Warning: Could not parse lasoId: $lasoIdArg, error: $e');
       lasoId.value = null;
     }
+  }
+
+  /// Fallback method to extract laso_id from horoscope data
+  int? _extractLasoIdFromHoroscopeDataFallback() {
+    try {
+      // Strategy 1: Check direct laso_id field
+      if (horoscopeData.value['laso_id'] is int) {
+        final id = horoscopeData.value['laso_id'] as int;
+        debugPrint('🔗 [FALLBACK] Found laso_id in horoscope data: $id');
+        return id;
+      }
+
+      // Strategy 2: Check api_response.laso_id
+      final apiResponse = horoscopeData.value['api_response'];
+      if (apiResponse is Map<String, dynamic> && apiResponse['laso_id'] is int) {
+        final id = apiResponse['laso_id'] as int;
+        debugPrint('🔗 [FALLBACK] Found laso_id in api_response: $id');
+        return id;
+      }
+
+      // Strategy 3: Check nested data structures
+      final data = horoscopeData.value['horoscope_details'];
+      if (data is Map<String, dynamic> && data['laso_id'] is int) {
+        final id = data['laso_id'] as int;
+        debugPrint('🔗 [FALLBACK] Found laso_id in horoscope_details: $id');
+        return id;
+      }
+
+      debugPrint('⚠️ [FALLBACK] No laso_id found in horoscope data');
+      return null;
+    } catch (e) {
+      debugPrint('❌ [FALLBACK] Error extracting laso_id from horoscope data: $e');
+      return null;
+    }
+  }
+
+  /// Check if this is an existing horoscope (has data but no apiResponse)
+  bool _isExistingHoroscope() {
+    // If we have name and birth data, this is likely an existing horoscope
+    if (name.value.isNotEmpty && birthDate.value != null) {
+      return true;
+    }
+
+    // If we have horoscope data, this is likely existing
+    if (horoscopeData.value.isNotEmpty) {
+      return true;
+    }
+
+    // If we have image URL or local path, this is likely existing
+    if (imageUrl.value.isNotEmpty || localImagePath.value.isNotEmpty) {
+      return true;
+    }
+
+    return false;
   }
 
   /// Extract laso_id from apiResponse if available
@@ -782,6 +856,7 @@ class HoroscopeDetailController extends GetxController {
       'imageUrl': imageUrl.value,
       'localImagePath': localImagePath.value,
       'isPremiumAccess': isPremiumAccess,
+      'lasoId': lasoId.value, // ✅ Pass real laso_id to palace detail
     });
   }
 
@@ -1550,6 +1625,40 @@ class HoroscopeDetailController extends GetxController {
     }
   }
 
+  /// Generate tổng quan from local horoscope data (for old horoscopes without laso_id)
+  Future<void> _generateTongQuanFromLocalData() async {
+    if (horoscopeData.value.isEmpty) {
+      debugPrint('❌ [LOCAL DATA] No horoscope data available for tổng quan generation');
+      tongQuanError.value = 'Không có dữ liệu lá số để tạo tổng quan';
+      return;
+    }
+
+    debugPrint('🚀 [LOCAL DATA] Generating tổng quan from local horoscope data...');
+
+    // Set loading state
+    isLoadingTongQuan.value = true;
+    tongQuanError.value = '';
+    tongQuanGenerated.value = false;
+
+    try {
+      // Create mock response from local data
+      final mockResponse = HoroscopeResponse(
+        success: true,
+        lasoId: DateTime.now().millisecondsSinceEpoch % 100000, // Mock ID
+        data: HoroscopeData(
+          horoscopeDetails: horoscopeData.value,
+        ),
+      );
+
+      // Generate using core logic (without duplicate loading state setting)
+      await _generateTongQuanCore(mockResponse);
+    } catch (e) {
+      debugPrint('❌ [LOCAL DATA] Error: $e');
+      tongQuanError.value = 'Không thể tạo tổng quan từ dữ liệu cũ';
+      isLoadingTongQuan.value = false;
+    }
+  }
+
   /// Generate tổng quan content in background after page load
   Future<void> _generateTongQuanInBackground(HoroscopeResponse response) async {
     debugPrint('🚀 [BACKGROUND] Starting background tổng quan generation...');
@@ -1559,6 +1668,11 @@ class HoroscopeDetailController extends GetxController {
     tongQuanError.value = '';
     tongQuanGenerated.value = false;
 
+    await _generateTongQuanCore(response);
+  }
+
+  /// Core tổng quan generation logic
+  Future<void> _generateTongQuanCore(HoroscopeResponse response) async {
     try {
       // Add small delay to let UI render first
       await Future.delayed(const Duration(milliseconds: 500));
@@ -1594,27 +1708,23 @@ class HoroscopeDetailController extends GetxController {
   Future<void> retryGenerateTongQuan() async {
     if (isLoadingTongQuan.value) return;
 
+    debugPrint('🔄 [RETRY] Retrying tổng quan generation...');
+
     // Clear previous error
     tongQuanError.value = '';
 
-    // Create mock response from current data to retry
-    if (horoscopeData.value.isNotEmpty) {
-      try {
-        final mockResponse = HoroscopeResponse(
-          success: true,
-          lasoId: lasoId.value ?? _extractLasoIdFromHoroscopeData(),
-          data: HoroscopeData(
-            horoscopeDetails: horoscopeData.value,
-          ),
-        );
-
-        await _generateTongQuanInBackground(mockResponse);
-      } catch (e) {
-        tongQuanError.value = 'Không thể thử lại. Vui lòng tạo lá số mới.';
-        debugPrint('❌ [RETRY] Error: $e');
-      }
+    // Try with different approaches
+    if (lasoId.value != null) {
+      // If we have laso_id, try fetching from API
+      debugPrint('🔄 [RETRY] Retrying with API fetch (laso_id: ${lasoId.value})');
+      await _fetchExistingHoroscopeDetail();
+    } else if (horoscopeData.value.isNotEmpty) {
+      // If we have local data, generate from local
+      debugPrint('🔄 [RETRY] Retrying with local data generation');
+      await _generateTongQuanFromLocalData();
     } else {
       tongQuanError.value = 'Không có dữ liệu lá số để thử lại';
+      debugPrint('❌ [RETRY] No data available for retry');
     }
   }
 

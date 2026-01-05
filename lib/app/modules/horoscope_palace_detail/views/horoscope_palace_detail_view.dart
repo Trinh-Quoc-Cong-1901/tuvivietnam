@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:tu_vi_dau_so/app/core/widgets/premium_locked_content.dart';
 
 import '../../../core/constants/app_colors.dart';
@@ -327,14 +328,57 @@ class HoroscopePalaceDetailView extends GetView<HoroscopePalaceDetailController>
       );
     }
 
-    return Text(
-      controller.interpretationContent.value,
-      style: TextStyle(
-        fontSize: 18.sp,
-        color: const Color(0xFF2E2E2E),
-        height: 1.6,
-        fontFamily: 'SVN-Gilroy',
+    return MarkdownBody(
+      data: controller.interpretationContent.value,
+      styleSheet: MarkdownStyleSheet(
+        p: TextStyle(
+          fontSize: 18.sp,
+          color: const Color(0xFF2E2E2E),
+          height: 1.6,
+          fontFamily: 'SVN-Gilroy',
+        ),
+        h1: TextStyle(
+          fontSize: 19.sp,
+          fontWeight: FontWeight.w700,
+          color: const Color(0xFF2E2E2E),
+          fontFamily: 'SVN-Gilroy',
+          height: 1.4,
+        ),
+        h2: TextStyle(
+          fontSize: 19.sp,
+          fontWeight: FontWeight.w600,
+          color: const Color(0xFF2E2E2E),
+          fontFamily: 'SVN-Gilroy',
+          height: 1.4,
+        ),
+        h3: TextStyle(
+          fontSize: 19.sp,
+          fontWeight: FontWeight.w600,
+          color: const Color(0xFF2E2E2E),
+          fontFamily: 'SVN-Gilroy',
+          height: 1.4,
+        ),
+        strong: TextStyle(
+          fontSize: 18.sp,
+          fontWeight: FontWeight.w700,
+          color: const Color(0xFF2E2E2E),
+          fontFamily: 'SVN-Gilroy',
+        ),
+        em: TextStyle(
+          fontSize: 18.sp,
+          fontStyle: FontStyle.italic,
+          color: const Color(0xFF2E2E2E),
+          fontFamily: 'SVN-Gilroy',
+        ),
+        blockSpacing: 12.h,
+        listBullet: TextStyle(
+          fontSize: 18.sp,
+          color: const Color(0xFF6172F3),
+          fontWeight: FontWeight.w600,
+        ),
+        listIndent: 16.w,
       ),
+      selectable: true,
     );
   }
 
@@ -386,7 +430,13 @@ class HoroscopePalaceDetailView extends GetView<HoroscopePalaceDetailController>
         'source': 'palace_detail_lock'
       });
       if (result == true) {
-        await controller.unlockPremiumForSheet();
+        // ✅ After successful premium purchase, start auto interpretation without asking
+        debugPrint('🎉 [PREMIUM SUCCESS] Premium purchase successful - starting auto interpretation...');
+        controller.isPremiumAccessSet.value = true;
+        controller.isPremiumAccess.value = true;
+
+        // ✅ Start parallel loading of all 15 pages immediately
+        await controller.startParallelContentGeneration();
       }
     } catch (e) {
       debugPrint('❌ Navigation to premium failed: $e');

@@ -219,6 +219,250 @@ class HoroscopeApiService {
     }
   }
 
+  /// Get full horoscope detail (all 15 pages content in one call)
+  Future<HoroscopeDetailResponse> getHoroscopeDetail(int lasoId) async {
+    try {
+      debugPrint('🚀 [HOROSCOPE DETAIL] Fetching full detail for laso_id: $lasoId');
+
+      final dio = Dio();
+      final requestData = {
+        'laso_id': lasoId,
+      };
+
+      final response = await dio.post(
+        '$_baseUrl/api/laso/detail',
+        data: requestData,
+        options: Options(
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': '*/*',
+            'Authorization': _getAuthToken(),
+          },
+          sendTimeout: Duration(milliseconds: AppConfig.apiTimeout),
+          receiveTimeout: Duration(milliseconds: AppConfig.apiTimeout),
+        ),
+      );
+
+      debugPrint('📡 [HOROSCOPE DETAIL] Response status: ${response.statusCode}');
+      debugPrint('📡 [HOROSCOPE DETAIL] Response data size: ${response.data.toString().length} bytes');
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final responseData = response.data as Map<String, dynamic>;
+        debugPrint('🟢 [HOROSCOPE DETAIL] API SUCCESS');
+
+        // Log response structure for debugging
+        if (responseData.containsKey('data')) {
+          final data = responseData['data'] as Map<String, dynamic>?;
+          if (data != null) {
+            debugPrint('📊 [HOROSCOPE DETAIL] Response contains: ${data.keys.toList()}');
+
+            // Check if it has the expected fields
+            final hasLasoData = data.containsKey('laso');
+            final hasIsPremium = data.containsKey('ispremium');
+            debugPrint('📊 [HOROSCOPE DETAIL] Has laso: $hasLasoData, Has isPremium: $hasIsPremium');
+          }
+        }
+
+        return HoroscopeDetailResponse.fromJson(responseData);
+      } else {
+        debugPrint('❌ [HOROSCOPE DETAIL] API Error: ${response.statusCode} - ${response.data}');
+        return HoroscopeDetailResponse(
+          success: false,
+          message: 'API Error: ${response.statusCode}',
+        );
+      }
+    } catch (e) {
+      debugPrint('❌ [HOROSCOPE DETAIL] Error: $e');
+      return HoroscopeDetailResponse(
+        success: false,
+        message: 'Error: $e',
+      );
+    }
+  }
+
+  /// Generate field-specific content for horoscope palaces
+  Future<GenerateFieldResponse> generateField({
+    required int lasoId,
+    required String fieldName,
+    required Map<String, dynamic> apiData,
+  }) async {
+    return await _generateFieldWithRetry(lasoId, fieldName, apiData, retryCount: 2);
+  }
+
+  /// Generate field with retry logic for server errors
+  Future<GenerateFieldResponse> _generateFieldWithRetry(
+    int lasoId,
+    String fieldName,
+    Map<String, dynamic> apiData, {
+    required int retryCount,
+  }) async {
+    try {
+      debugPrint('🚀 [GENERATE-FIELD] Sending request - laso_id: $lasoId, field_name: $fieldName');
+
+      // ✅ Validate request data size - format like TongQuanService
+      final requestData = {
+        'laso_id': lasoId,
+        'field_name': fieldName,
+        'api_data': apiData, // apiData already contains {'info': jsonEncoded(...)}
+      };
+
+      final requestJson = json.encode(requestData);
+      final requestSize = requestJson.length;
+
+      debugPrint('📊 [GENERATE-FIELD] Request size: $requestSize bytes');
+      if (requestSize > 100000) { // 100KB limit
+        debugPrint('⚠️ [GENERATE-FIELD] Large request detected: $requestSize bytes');
+      }
+
+      // Truncate large debug output
+      if (requestSize < 5000) {
+        debugPrint('📋 [GENERATE-FIELD] Full request: $requestJson');
+      } else {
+        debugPrint('📋 [GENERATE-FIELD] Request preview: ${requestJson.substring(0, 500)}...[TRUNCATED]');
+      }
+
+      final dio = Dio();
+
+      // ✅ Configure Dio to handle redirects properly
+      dio.options.followRedirects = true;
+      dio.options.maxRedirects = 3;
+
+      // ✅ Validate auth token before making request
+      final authToken = _getAuthToken();
+      debugPrint('🔐 [GENERATE-FIELD] Auth token: ${authToken.isEmpty ? 'MISSING' : 'Present'}');
+
+      final response = await dio.post(
+        '$_baseUrl/api/laso/generate-field',
+        data: requestData,
+        options: Options(
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': authToken,
+          },
+          sendTimeout: Duration(milliseconds: AppConfig.apiTimeout),
+          receiveTimeout: Duration(milliseconds: AppConfig.apiTimeout),
+          // ✅ Allow redirects in options as well
+          followRedirects: true,
+          maxRedirects: 3,
+          validateStatus: (status) {
+            // ✅ Accept success status codes, handle errors manually
+            return status != null && status >= 200 && status < 600;
+          },
+        ),
+      );
+
+      debugPrint('📡 [GENERATE-FIELD] Response status: ${response.statusCode}');
+      debugPrint('📡 [GENERATE-FIELD] Response headers: ${response.headers}');
+      debugPrint('📡 [GENERATE-FIELD] Response data type: ${response.data.runtimeType}');
+
+      // ✅ Handle different status codes properly
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        // ✅ Check if response is valid JSON
+        if (response.data is! Map<String, dynamic>) {
+          debugPrint('❌ [GENERATE-FIELD] Response is not JSON: ${response.data}');
+          return GenerateFieldResponse(
+            success: false,
+            message: 'Invalid response format - expected JSON but got ${response.data.runtimeType}',
+          );
+        }
+
+        final responseData = response.data as Map<String, dynamic>;
+        debugPrint('🟢 [GENERATE-FIELD] API SUCCESS - Response data: ${json.encode(responseData)}');
+        return GenerateFieldResponse.fromJson(responseData);
+      } else if (response.statusCode == 302) {
+        // ✅ Handle redirect case specifically
+        debugPrint('🔄 [GENERATE-FIELD] Received redirect (302)');
+        debugPrint('📊 [GENERATE-FIELD] Response body: ${response.data}');
+        return GenerateFieldResponse(
+          success: false,
+          message: 'Redirect error - This may indicate authentication issues. Please try logging in again.',
+        );
+      } else if (response.statusCode == 500) {
+        // ✅ Handle 500 server errors with retry logic
+        debugPrint('❌ [GENERATE-FIELD] Server error (500): ${response.data}');
+
+        if (retryCount > 0) {
+          debugPrint('🔄 [GENERATE-FIELD] Retrying in 2 seconds... ($retryCount retries left)');
+          await Future.delayed(Duration(seconds: 2));
+          return await _generateFieldWithRetry(lasoId, fieldName, apiData, retryCount: retryCount - 1);
+        }
+
+        // Extract server error message if available
+        String errorMessage = 'Lỗi máy chủ. Vui lòng thử lại sau.';
+        if (response.data is Map<String, dynamic>) {
+          final serverResponse = response.data as Map<String, dynamic>;
+          final serverMessage = serverResponse['message']?.toString() ?? '';
+
+          if (serverMessage.isNotEmpty) {
+            if (serverMessage.toLowerCase().contains('external api')) {
+              errorMessage = 'Dịch vụ tạm thời không khả dụng. Vui lòng thử lại sau ít phút.';
+            } else {
+              errorMessage = 'Lỗi máy chủ: $serverMessage';
+            }
+          }
+        }
+
+        return GenerateFieldResponse(
+          success: false,
+          message: errorMessage,
+        );
+      } else {
+        debugPrint('❌ [GENERATE-FIELD] API Error: ${response.statusCode} - ${response.data}');
+        return GenerateFieldResponse(
+          success: false,
+          message: 'API Error: ${response.statusCode}',
+        );
+      }
+    } on DioException catch (e) {
+      debugPrint('❌ [GENERATE-FIELD] DioException: ${e.message}');
+      debugPrint('📊 [GENERATE-FIELD] Request: ${e.requestOptions.method} ${e.requestOptions.uri}');
+      debugPrint('📊 [GENERATE-FIELD] Request data: ${e.requestOptions.data}');
+      debugPrint('📊 [GENERATE-FIELD] Request headers: ${e.requestOptions.headers}');
+
+      if (e.response != null) {
+        debugPrint('📊 [GENERATE-FIELD] Response status: ${e.response!.statusCode}');
+        debugPrint('📊 [GENERATE-FIELD] Response data: ${e.response!.data}');
+        debugPrint('📊 [GENERATE-FIELD] Response headers: ${e.response!.headers}');
+
+        // ✅ Handle 302 redirect error specifically
+        if (e.response!.statusCode == 302) {
+          return GenerateFieldResponse(
+            success: false,
+            message: 'Authentication required - Please log in again',
+          );
+        }
+
+        // ✅ Handle other HTTP errors
+        return GenerateFieldResponse(
+          success: false,
+          message: 'HTTP Error ${e.response!.statusCode}: ${e.response!.statusMessage}',
+        );
+      }
+
+      // ✅ Handle network and other errors
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.sendTimeout) {
+        return GenerateFieldResponse(
+          success: false,
+          message: 'Network timeout - Please check your connection',
+        );
+      }
+
+      return GenerateFieldResponse(
+        success: false,
+        message: 'Network error: ${e.message}',
+      );
+    } catch (e) {
+      debugPrint('❌ [GENERATE-FIELD] Unexpected error: $e');
+      return GenerateFieldResponse(
+        success: false,
+        message: 'Unexpected error: $e',
+      );
+    }
+  }
+
   /// Test horoscope API with sample data
   static Future<HoroscopeResponse> testHoroscopeAPI() async {
     debugPrint('🧪 Testing new Horoscope API...');

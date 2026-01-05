@@ -361,8 +361,7 @@ class PremiumService extends GetxService {
       // Grant premium based on plan type
       await _grantPremium(planType);
 
-      // Show success message
-      _showPurchaseSuccess(planType);
+      
 
       debugPrint('🎉 Purchase completed: \${purchase.productID}');
     } catch (e) {
@@ -426,17 +425,7 @@ class PremiumService extends GetxService {
     debugPrint('📱 UI should now automatically update via Obx listener!');
   }
 
-  /// Show purchase success message
-  void _showPurchaseSuccess(PremiumPlanType planType) {
-    Get.snackbar(
-      'Mua thành công!',
-      'Bạn đã mua \${planType.name} thành công.',
-      backgroundColor: const Color(0xFF4CAF50),
-      colorText: Colors.white,
-      duration: const Duration(seconds: 3),
-      snackPosition: SnackPosition.TOP,
-    );
-  }
+ 
 
   /// Handle purchase error
   void _handlePurchaseError(PurchaseDetails purchase) {
@@ -542,7 +531,7 @@ class PremiumService extends GetxService {
         // Simulate successful purchase in debug mode
         await Future.delayed(const Duration(seconds: 2));
         await _grantPremium(plan.type);
-        _showPurchaseSuccess(plan.type);
+      
         isPurchasing.value = false;
         success = true;
       } else {
